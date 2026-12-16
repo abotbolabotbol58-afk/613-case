@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>613 CASE | מגנים לטלפון עם נשמה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 40%22%3E%3Crect x=%221%22 y=%221%22 width=%2224%22 height=%2238%22 rx=%224.5%22 fill=%22white%22 stroke=%22black%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<meta name="description" content="613 CASE – מגנים לטלפון בעיצוב תורה ובעיצוב אישי. זוגות, שלישיות וחבילות משפחה במחירים משתלמים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111;
+    --ink-2:#3a3a3a;
+    --muted:#77736c;
+    --paper:#fbfaf7;
+    --cream:#f2eee6;
+    --line:#e3ded4;
+    --gold:#b08d57;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Heebo",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .serif{font-family:"Frank Ruhl Libre",serif}
+  .latin{direction:ltr;unicode-bidi:isolate;font-family:"Cormorant Garamond",serif;letter-spacing:.08em}
+
+  /* announcement */
+  .announce{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:9px 12px;letter-spacing:.02em}
+
+  /* header */
+  header{position:sticky;top:0;z-index:40;background:rgba(251,250,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand svg{width:26px;height:40px}
+  .brand span{direction:ltr;unicode-bidi:isolate;font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;letter-spacing:.12em}
+  .links{display:flex;gap:34px;font-size:15px;color:var(--ink-2)}
+  .links a{position:relative}
+  .links a::after{content:"";position:absolute;right:0;bottom:-4px;width:0;height:1px;background:var(--ink);transition:width .3s}
+  .links a:hover::after{width:100%}
+  .cart-btn{position:relative;background:none;border:1px solid var(--ink);border-radius:999px;padding:9px 18px;font-size:15px;display:flex;align-items:center;gap:8px;transition:.2s}
+  .cart-btn:hover{background:var(--ink);color:#fff}
+  .cart-count{background:var(--ink);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+  .cart-btn:hover .cart-count{background:#fff;color:var(--ink)}
+
+  /* hero */
+  .hero{padding:90px 0 80px;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--gold)}
+  .hero h1{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:clamp(40px,5.6vw,70px);line-height:1.12;margin:20px 0 22px}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero p.lead{font-size:19px;color:var(--ink-2);max-width:520px;font-weight:300}
+  .cta-row{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 32px;border-radius:999px;font-size:16px;font-weight:500;border:1px solid var(--ink);transition:.25s}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{background:#2c2c2c;transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+  .btn-light{background:transparent;color:var(--ink)}
+  .btn-light:hover{background:var(--ink);color:#fff}
+  .trust{display:flex;gap:28px;margin-top:44px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+  .trust div{display:flex;align-items:center;gap:8px}
+  .trust b{color:var(--ink);font-weight:500}
+
+  .hero-visual{position:relative;height:520px}
+  .hero-visual .glow{position:absolute;inset:40px 30px;background:radial-gradient(circle at 50% 45%,#ebe4d6 0%,transparent 65%);border-radius:50%}
+  .hero-visual .case{position:absolute}
+  .hero-visual .c1{right:16%;top:20px;transform:rotate(-7deg);animation:float 7s ease-in-out infinite}
+  .hero-visual .c2{left:12%;top:80px;transform:rotate(8deg);animation:float 7s ease-in-out infinite 1.4s}
+
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -14px}}
+
+  /* case mockup */
+  .case{width:200px;height:400px;border-radius:38px;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
+  .case .cam{position:absolute;top:18px;left:18px;width:62px;height:62px;border-radius:18px;background:rgba(0,0,0,.18);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+  .case .cam i{border-radius:50%;background:#1a1a1a;box-shadow:inset 0 0 0 3px #2d2d2d}
+  .case.torah{background:linear-gradient(160deg,#f7f2e8,#e9dfcc)}
+  .case.torah .cam{background:rgba(0,0,0,.08)}
+  .case .verse{position:absolute;inset:auto 0 0 0;top:110px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px;color:#3b2f1f}
+  .case .verse .star{width:34px;height:34px;margin-bottom:14px;color:var(--gold)}
+  .case .verse .line1{font-family:"Frank Ruhl Libre",serif;font-size:25px;font-weight:700;line-height:1.25}
+  .case .verse .line2{font-family:"Frank Ruhl Libre",serif;font-size:13px;margin-top:10px;color:#6b5a40;line-height:1.6}
+  .case .verse .rule{width:50px;height:1px;background:var(--gold);margin:16px 0}
+  .case.personal{background:linear-gradient(160deg,#1c1c1c,#050505);color:#fff}
+  .case.personal .cam{background:rgba(255,255,255,.08)}
+  .case .persona{position:absolute;top:120px;left:0;right:0;text-align:center}
+  .case .persona .nm{font-family:"Cormorant Garamond",serif;font-size:46px;font-weight:600;letter-spacing:.06em}
+  .case .persona .sub{font-size:12px;letter-spacing:.3em;color:#bfa77c;margin-top:4px}
+  .case .persona .heart{margin-top:30px;font-family:"Frank Ruhl Libre",serif;font-size:15px;color:#ddd}
+  .case .logo-mark{direction:ltr;position:absolute;bottom:22px;left:0;right:0;text-align:center;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.3em;opacity:.55}
+
+  /* sections */
+  section{padding:100px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 60px}
+  .sec-head h2{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:clamp(32px,4vw,46px);line-height:1.2;margin:14px 0 14px}
+  .sec-head p{color:var(--muted);font-size:17px}
+  .sec-head .eyebrow{justify-content:center}
+  .sec-head .eyebrow::after{content:"";width:34px;height:1px;background:var(--gold)}
+
+  /* two styles */
+  .styles{background:var(--cream)}
+  .style-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .style-card{background:#fff;border-radius:var(--radius);padding:44px;display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center;border:1px solid var(--line);transition:.3s}
+  .style-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -24px rgba(0,0,0,.2)}
+  .style-card .case{width:130px;height:260px;border-radius:26px}
+  .style-card .case .cam{width:42px;height:42px;top:12px;left:12px;border-radius:12px;padding:5px;gap:4px}
+  .style-card .case .verse{top:72px;padding:0 12px}
+  .style-card .case .verse .star{width:22px;height:22px;margin-bottom:8px}
+  .style-card .case .verse .line1{font-size:16px}
+  .style-card .case .verse .line2{font-size:9px}
+  .style-card .case .verse .rule{margin:10px 0;width:34px}
+  .style-card .case .persona{top:80px}
+  .style-card .case .persona .nm{font-size:30px}
+  .style-card .case .persona .sub{font-size:8px}
+  .style-card .case .persona .heart{font-size:10px;margin-top:18px}
+  .style-card .case .logo-mark{font-size:8px;bottom:14px}
+  .style-card h3{font-family:"Frank Ruhl Libre",serif;font-size:28px;font-weight:500}
+  .style-card .price{font-size:15px;color:var(--muted);margin:4px 0 14px}
+  .style-card .price b{color:var(--ink);font-size:22px;font-weight:500}
+  .style-card ul{list-style:none;color:var(--ink-2);font-size:15px}
+  .style-card li{padding:5px 0;display:flex;gap:10px}
+  .style-card li::before{content:"✦";color:var(--gold);font-size:11px;padding-top:5px}
+  .style-card .btn{margin-top:22px;padding:12px 24px;font-size:15px}
+
+  /* products */
+  .filters{display:flex;justify-content:center;gap:10px;margin-bottom:44px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 22px;font-size:15px;color:var(--ink-2);transition:.2s}
+  .chip.on,.chip:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+  .products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .prod{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:.3s;position:relative}
+  .prod:hover{transform:translateY(-5px);box-shadow:0 26px 50px -26px rgba(0,0,0,.28)}
+  .prod .stage{height:220px;background:var(--cream);display:flex;align-items:center;justify-content:center;position:relative}
+  .prod .stage .mini{width:62px;height:124px;border-radius:14px;margin:0 -9px;box-shadow:0 14px 26px -10px rgba(0,0,0,.35);position:relative}
+  .prod .stage .mini::before{content:"";position:absolute;top:7px;left:7px;width:20px;height:20px;border-radius:6px;background:rgba(0,0,0,.12)}
+  .prod .stage .mini.t{background:linear-gradient(160deg,#f7f2e8,#e2d5bd)}
+  .prod .stage .mini.t::after{content:"✡";position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-size:20px}
+  .prod .stage .mini.p{background:linear-gradient(160deg,#262626,#060606)}
+  .prod .stage .mini.p::before{background:rgba(255,255,255,.12)}
+  .prod .stage .mini.p::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;color:#d8c39b;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600}
+  .prod .stage .mini:nth-child(1){transform:rotate(-8deg)}
+  .prod .stage .mini:nth-child(2){transform:rotate(0) translateY(-6px);z-index:2}
+  .prod .stage .mini:nth-child(3){transform:rotate(8deg)}
+  .prod .stage .mini:nth-child(4){transform:rotate(14deg)}
+  .prod .stage .mini:only-child{transform:rotate(-4deg)}
+  .badge{position:absolute;top:14px;right:14px;background:var(--ink);color:#fff;font-size:12px;padding:5px 12px;border-radius:999px;z-index:3}
+  .badge.gold{background:var(--gold)}
+  .prod .info{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
+  .prod h3{font-size:17px;font-weight:500;line-height:1.35}
+  .prod h3 .en{direction:ltr;unicode-bidi:isolate;text-align:right;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;letter-spacing:.06em;display:block}
+  .prod .contains{font-size:13px;color:var(--muted);margin-top:6px}
+  .prod .bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;padding-top:18px}
+  .prod .pr{font-size:24px;font-weight:500;line-height:1}
+  .prod .save{font-size:12.5px;color:#2f7a4c;margin-top:6px}
+  .prod .add{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;transition:.2s}
+  .prod .add:hover{background:#fff;color:var(--ink)}
+  .prod .add.done{background:#2f7a4c;border-color:#2f7a4c;color:#fff}
+
+  /* how */
+  .how{background:var(--ink);color:#fff}
+  .how .sec-head p{color:#a9a49b}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:s}
+  .step{border-top:1px solid #333;padding-top:26px}
+  .step::before{counter-increment:s;content:"0" counter(s);font-family:"Cormorant Garamond",serif;font-size:44px;color:var(--gold);display:block;line-height:1;margin-bottom:14px}
+  .step h4{font-size:19px;font-weight:500;margin-bottom:8px}
+  .step p{color:#a9a49b;font-size:15px}
+
+  /* values */
+  .values{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .val{text-align:center;padding:34px 22px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+  .val .ic{width:54px;height:54px;border-radius:50%;background:var(--cream);display:grid;place-items:center;margin:0 auto 16px;font-size:22px}
+  .val h4{font-size:18px;font-weight:500;margin-bottom:6px}
+  .val p{font-size:14.5px;color:var(--muted)}
+
+  /* story band */
+  .story{background:var(--cream);text-align:center}
+  .story blockquote{font-family:"Frank Ruhl Libre",serif;font-size:clamp(24px,3vw,36px);line-height:1.5;max-width:820px;margin:0 auto;font-weight:400}
+  .story .sig{margin-top:24px;color:var(--muted);font-size:15px}
+
+  /* faq */
+  .faq{max-width:780px;margin:0 auto}
+  details{border-bottom:1px solid var(--line);padding:22px 4px}
+  summary{list-style:none;cursor:pointer;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:20px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:26px;font-weight:300;transition:.3s;color:var(--gold)}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--ink-2);margin-top:12px;font-size:16px}
+
+  /* final cta */
+  .final{text-align:center;padding:110px 0;background:radial-gradient(circle at 50% 0%,#efe8da,transparent 70%)}
+  .final h2{font-family:"Frank Ruhl Libre",serif;font-size:clamp(34px,4.6vw,54px);font-weight:500;line-height:1.2;margin-bottom:16px}
+  .final p{color:var(--muted);font-size:18px;margin-bottom:34px}
+
+  footer{border-top:1px solid var(--line);padding:46px 0;color:var(--muted);font-size:14px}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .foot .brand span{font-size:20px;color:var(--ink)}
+  .foot nav{display:flex;gap:22px}
+
+  /* cart drawer */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:60}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;left:0;height:100%;width:min(440px,100%);background:var(--paper);z-index:70;transform:translateX(-100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:20px 0 60px rgba(0,0,0,.15)}
+  .drawer.show{transform:translateX(0)}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;border-bottom:1px solid var(--line)}
+  .drawer-head h3{font-family:"Frank Ruhl Libre",serif;font-size:24px;font-weight:500}
+  .x{background:none;border:none;font-size:28px;line-height:1;color:var(--ink-2)}
+  .drawer-body{flex:1;overflow:auto;padding:18px 26px}
+  .empty{text-align:center;color:var(--muted);padding:60px 0}
+  .line-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .line-item .nm{font-weight:500}
+  .line-item .sm{font-size:13px;color:var(--muted)}
+  .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .qty button{background:none;border:none;width:32px;height:32px;font-size:17px}
+  .qty span{min-width:22px;text-align:center;font-size:15px}
+  .drawer-foot{padding:20px 26px 26px;border-top:1px solid var(--line);background:#fff}
+  .total{display:flex;justify-content:space-between;font-size:19px;margin-bottom:16px}
+  .total b{font-weight:600}
+  .ship-note{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .form{display:grid;gap:10px;margin-bottom:16px}
+  .form input,.form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px;background:var(--paper)}
+  .form input:focus,.form textarea:focus{outline:none;border-color:var(--ink)}
+  .form textarea{min-height:76px;resize:vertical}
+  .drawer-foot .btn{width:100%}
+  .wa{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+  .wa:hover{background:#17633e}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,40px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:999px;font-size:15px;opacity:0;transition:.35s;z-index:80;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:1000px){
+    .products{grid-template-columns:repeat(2,1fr)}
+    .steps,.values{grid-template-columns:repeat(2,1fr)}
+    .style-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:820px){
+    .links{display:none}
+    .hero{padding:50px 0 40px}
+    .hero-grid{grid-template-columns:1fr;gap:20px}
+    .hero-visual{height:420px}
+    .hero-visual .case{width:170px;height:340px}
+    .hero-visual .c1{right:8%}
+    .hero-visual .c2{left:6%}
+    section{padding:70px 0}
+  }
+  @media (max-width:560px){
+    .products,.steps,.values{grid-template-columns:1fr}
+    .style-card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:32px 24px}
+    .style-card li{justify-content:center}
+    .hero-visual .case{width:150px;height:300px;border-radius:30px}
+    .hero-visual .case .verse{top:84px}
+    .hero-visual .case .verse .line1{font-size:20px}
+    .hero-visual .case .persona .nm{font-size:36px}
+  }
+  /* images from dashboard */
+  .hero-img{position:absolute;inset:20px 10%;width:80%;height:calc(100% - 40px);object-fit:cover;border-radius:28px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+  .style-img{width:130px;height:260px;object-fit:cover;border-radius:26px;box-shadow:0 20px 40px -18px rgba(0,0,0,.35)}
+  .prod .stage img{width:100%;height:100%;object-fit:cover}
+  /* reviews */
+  .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .review{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;display:flex;flex-direction:column;gap:14px}
+  .review .stars{color:var(--gold);letter-spacing:3px;font-size:15px}
+  .review p{font-family:"Frank Ruhl Libre",serif;font-size:18px;line-height:1.6;color:var(--ink-2);flex:1}
+  .review .who{display:flex;align-items:center;gap:12px;font-weight:500}
+  .review .who img,.review .who .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--cream);display:grid;place-items:center;color:var(--gold);font-size:18px}
+  .review .who small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+  @media (max-width:1000px){.reviews{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.reviews{grid-template-columns:1fr}}
+</style>
+<script src="content.js"></script>
+</head>
+<body>
+
+<div class="announce" id="announce"></div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand">
+      <svg viewBox="0 0 26 40" fill="none" stroke="#111" stroke-width="1.6">
+        <rect x="1" y="1" width="24" height="38" rx="4.5"/>
+        <circle cx="20" cy="6" r="1.6"/>
+        <path d="M13 15.5 L16.3 21.2 L9.7 21.2 Z M13 23.5 L9.7 17.8 L16.3 17.8 Z" stroke-width="1"/>
+      </svg>
+      <span data-brand></span>
+    </a>
+    <nav class="links">
+      <a href="#styles">העיצובים</a>
+      <a href="#shop">חנות</a>
+      <a href="#how">איך זה עובד</a>
+      <a href="#reviews" id="navReviews">ממליצים</a>
+      <a href="#faq">שאלות</a>
+    </nav>
+    <button class="cart-btn" onclick="openCart()" aria-label="סל קניות">
+      סל <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <div class="eyebrow"><span dir="ltr" id="heroEyebrow"></span></div>
+      <h1 id="heroTitle"></h1>
+      <p class="lead" id="heroLead"></p>
+      <div class="cta-row">
+        <a href="#shop" class="btn btn-dark">לבחירת המגן שלי ←</a>
+        <a href="#styles" class="btn btn-light">לראות את העיצובים</a>
+      </div>
+      <div class="trust" id="trust"></div>
+    </div>
+    <div class="hero-visual reveal" id="heroVisual"></div>
+  </div>
+</section>
+
+<!-- STYLES -->
+<section class="styles" id="styles">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">שני עיצובים</div>
+      <h2 data-h="stylesTitle"></h2>
+      <p data-h="stylesSub"></p>
+    </div>
+    <div class="style-grid" id="styleGrid"></div>
+  </div>
+</section>
+
+<!-- SHOP -->
+<section id="shop">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">החנות</div>
+      <h2 data-h="shopTitle"></h2>
+      <p data-h="shopSub"></p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="products" id="products"></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">איך זה עובד</div>
+      <h2 data-h="howTitle"></h2>
+      <p data-h="howSub"></p>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">למה <span data-brand></span></div>
+      <h2>מגן שעושה יותר</h2>
+    </div>
+    <div class="values">
+      <div class="val reveal"><div class="ic">✡</div><h4>עם משמעות</h4><p>עיצוב שמזכיר לכם, בכל פעם שאתם מרימים את הטלפון, את מה שחשוב.</p></div>
+      <div class="val reveal"><div class="ic">◈</div><h4>הגנה אמיתית</h4><p>מגן איכותי שמחבק את הטלפון ושומר עליו מנפילות ושריטות.</p></div>
+      <div class="val reveal"><div class="ic">✎</div><h4>אישי לגמרי</h4><p>כל מגן מודפס במיוחד לפי ההזמנה שלכם, אחרי אישור הדמיה.</p></div>
+      <div class="val reveal"><div class="ic">❤</div><h4>מתנה שזוכרים</h4><p>לבר מצווה, לחתונה, לחג או סתם כי בא לכם לשמח מישהו.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS (shown only when there are real reviews) -->
+<section id="reviews" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">ממליצים</div>
+      <h2 data-h="reviewsTitle"></h2>
+    </div>
+    <div class="reviews" id="reviewList"></div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="story">
+  <div class="wrap reveal">
+    <div class="eyebrow" style="justify-content:center;margin-bottom:22px" id="storyTitle"></div>
+    <blockquote id="storyText"></blockquote>
+    <div class="sig latin">— <span data-brand></span></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">שאלות נפוצות</div>
+      <h2 data-h="faqTitle"></h2>
+    </div>
+    <div class="faq reveal" id="faqList"></div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final">
+  <div class="wrap reveal">
+    <h2 id="finalTitle"></h2>
+    <p id="finalText"></p>
+    <a href="#shop" class="btn btn-dark">לחנות ←</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a href="#" class="brand">
+      <svg viewBox="0 0 26 40" fill="none" stroke="#111" stroke-width="1.6" style="width:20px;height:31px"><rect x="1" y="1" width="24" height="38" rx="4.5"/><circle cx="20" cy="6" r="1.6"/><path d="M13 15.5 L16.3 21.2 L9.7 21.2 Z M13 23.5 L9.7 17.8 L16.3 17.8 Z" stroke-width="1"/></svg>
+      <span data-brand></span>
+    </a>
+    <nav>
+      <a href="#shop">חנות</a>
+      <a href="#how">איך זה עובד</a>
+      <a href="#faq">שאלות</a>
+      <a href="#" onclick="openWhatsApp('שלום, יש לי שאלה על המגנים');return false">וואטסאפ</a>
+    </nav>
+    <div>© <span id="year"></span> <span data-brand dir="ltr"></span>. כל הזכויות שמורות.</div>
+  </div>
+</footer>
+
+<!-- CART -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer" aria-label="סל קניות">
+  <div class="drawer-head">
+    <h3>הסל שלי</h3>
+    <button class="x" onclick="closeCart()" aria-label="סגירה">×</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot">
+    <div class="total"><span>סה״כ</span><b id="cartTotal">₪0</b></div>
+    <div class="form">
+      <input id="fName" placeholder="שם מלא" autocomplete="name">
+      <input id="fPhone" placeholder="טלפון" inputmode="tel" autocomplete="tel">
+      <input id="fCity" placeholder="עיר וכתובת למשלוח" autocomplete="street-address">
+      <textarea id="fNotes" placeholder="דגם/י טלפון + הפסוק או העיצוב האישי לכל מגן"></textarea>
+    </div>
+    <button class="btn wa" onclick="checkout()">שליחת הזמנה בוואטסאפ</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // כל התוכן מגיע מהקובץ content.js – עורכים אותו דרך admin.html
+  let C = window.SITE_CONTENT;
+  const PREVIEW = new URLSearchParams(location.search).has("preview");
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const nl = s => esc(s).replace(/\n/g, "<br>");
+  const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL");
+  const visible = () => C.products.filter(p => p.visible !== false);
+  const byId = id => C.products.find(p => p.id === id);
+  const single = (id, fallback) => (byId(id) ? Number(byId(id).price) : fallback);
+  const fullValue = p => p.t * single("torah", 69) + p.p * single("personal", 75);
+  const count = p => Number(p.t || 0) + Number(p.p || 0);
+  const cat = p => { const n = count(p); return n <= 1 ? "single" : n === 2 ? "duo" : n === 3 ? "trio" : "family"; };
+  const CATS = { single: "מגן בודד", duo: "זוגות", trio: "שלישיות", family: "משפחה" };
+  const label = p => p.en ? `${p.en} – ${p.he}` : p.he;
+  const labelHtml = p => p.en ? `<bdi>${esc(p.en)}</bdi> – ${esc(p.he)}` : esc(p.he);
+  const contains = p => [p.t ? `${p.t} תורה` : "", p.p ? `${p.p} אישי${p.p > 1 ? "ים" : ""}` : ""].filter(Boolean).join(" · ");
+  const waNumber = () => { let d = String(C.settings.whatsapp || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "972" + d.slice(1); return d; };
+
+  const STAR = `<svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2 L20.66 17 L3.34 17 Z M12 22 L3.34 7 L20.66 7 Z"/></svg>`;
+  const mockTorah = (cls = "") => `<div class="case torah ${cls}"><div class="cam"><i></i><i></i><i></i><i></i></div>
+      <div class="verse">${STAR}<div class="line1">שְׁמַע<br>יִשְׂרָאֵל</div><div class="rule"></div><div class="line2">ה׳ אֱלֹהֵינוּ<br>ה׳ אֶחָד</div></div>
+      <div class="logo-mark">${esc(C.settings.brand)}</div></div>`;
+  const mockPersonal = (cls = "") => `<div class="case personal ${cls}"><div class="cam"><i></i><i></i><i></i><i></i></div>
+      <div class="persona"><div class="nm">NOA</div><div class="sub">PERSONAL EDITION</div><div class="heart">״העיצוב שלך״</div></div>
+      <div class="logo-mark">${esc(C.settings.brand)}</div></div>`;
+
+  let filter = "all";
+
+  function renderAll() {
+    const S = C.settings, H = C.headings || {};
+    document.title = `${S.brand} | מגנים לטלפון עם נשמה`;
+    document.querySelectorAll("[data-brand]").forEach(el => el.textContent = S.brand);
+    document.querySelectorAll("[data-h]").forEach(el => el.innerHTML = nl(H[el.dataset.h]));
+    $("#year").textContent = new Date().getFullYear();
+
+    $("#announce").textContent = S.announce || "";
+    $("#announce").style.display = S.announce ? "" : "none";
+    $("#heroEyebrow").textContent = S.heroEyebrow || "";
+    let title = nl(S.heroTitle);
+    if (S.heroHighlight) title = title.replace(esc(S.heroHighlight), `<em>${esc(S.heroHighlight)}</em>`);
+    $("#heroTitle").innerHTML = title;
+    $("#heroLead").innerHTML = nl(S.heroLead);
+
+    const vis = visible();
+    const minPrice = Math.min(...vis.map(p => Number(p.price)));
+    const maxSave = Math.max(0, ...vis.map(p => fullValue(p) - p.price));
+    $("#trust").innerHTML = [
+      vis.length ? `<div>✦ <b>החל מ-${ils(minPrice)}</b></div>` : "",
+      maxSave > 0 ? `<div>✦ <b>עד ${ils(maxSave)} חיסכון</b> בחבילות</div>` : "",
+      S.trustNote ? `<div>✦ <b>${esc(S.trustNote)}</b></div>` : ""
+    ].join("");
+
+    $("#heroVisual").innerHTML = S.heroImage
+      ? `<img class="hero-img" src="${esc(S.heroImage)}" alt="">`
+      : `<div class="glow"></div>${mockPersonal("c2")}${mockTorah("c1")}`;
+
+    // style cards
+    $("#styleGrid").innerHTML = ["torah", "personal"].map(key => {
+      const st = C.styles[key], prod = byId(key);
+      const visual = st.image ? `<img class="style-img" src="${esc(st.image)}" alt="">` : (key === "torah" ? mockTorah() : mockPersonal());
+      const bullets = String(st.bullets || "").split("\n").filter(s => s.trim()).map(b => `<li>${esc(b)}</li>`).join("");
+      return `<div class="style-card reveal in">${visual}<div>
+        <h3>${esc(st.title)}</h3>
+        ${prod ? `<div class="price"><b>${ils(prod.price)}</b> למגן</div>` : ""}
+        <ul>${bullets}</ul>
+        ${prod && prod.visible !== false ? `<button class="btn btn-dark" onclick="addToCart('${key}')">הוספה לסל</button>` : ""}
+      </div></div>`;
+    }).join("");
+
+    // filters + products
+    const present = [...new Set(vis.map(cat))];
+    if (filter !== "all" && !present.includes(filter)) filter = "all";
+    $("#filters").innerHTML = [`<button class="chip ${filter === "all" ? "on" : ""}" data-f="all">הכל</button>`,
+      ...Object.keys(CATS).filter(k => present.includes(k)).map(k => `<button class="chip ${filter === k ? "on" : ""}" data-f="${k}">${CATS[k]}</button>`)].join("");
+    renderProducts();
+
+    $("#steps").innerHTML = (C.steps || []).map(s => `<div class="step reveal in"><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div>`).join("");
+
+    const reviews = C.testimonials || [];
+    $("#reviews").style.display = reviews.length ? "" : "none";
+    $("#navReviews").style.display = reviews.length ? "" : "none";
+    $("#reviewList").innerHTML = reviews.map(r => `<div class="review reveal in">
+      <div class="stars">${"★".repeat(Number(r.stars || 5))}</div>
+      <p>״${esc(r.text)}״</p>
+      <div class="who">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : `<span class="av">${esc((r.name || "?").trim()[0] || "?")}</span>`}
+        <div>${esc(r.name)}${r.detail ? `<small>${esc(r.detail)}</small>` : ""}</div></div>
+    </div>`).join("");
+
+    $("#storyTitle").textContent = C.story.title || "";
+    $("#storyText").innerHTML = nl(C.story.text);
+    $("#faqList").innerHTML = (C.faq || []).map((f, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(f.q)}</summary><p>${nl(f.a)}</p></details>`).join("");
+    $("#finalTitle").innerHTML = nl(C.final.title);
+    $("#finalText").innerHTML = nl(C.final.text);
+
+    // drop cart items that no longer exist
+    Object.keys(cart).forEach(id => { const p = byId(id); if (!p || p.visible === false) delete cart[id]; });
+    updateCart();
+    if (PREVIEW) document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
+  }
+
+  function renderProducts() {
+    $("#products").innerHTML = visible().filter(p => filter === "all" || cat(p) === filter).map(p => {
+      const save = fullValue(p) - p.price;
+      const minis = p.image ? `<img src="${esc(p.image)}" alt="${esc(label(p))}">`
+        : "<div class='mini t'></div>".repeat(Math.min(p.t, 4)) + "<div class='mini p'></div>".repeat(Math.min(p.p, Math.max(0, 4 - p.t)));
+      return `<article class="prod">
+        ${p.badge ? `<span class="badge ${p.gold ? "gold" : ""}">${esc(p.badge)}</span>` : ""}
+        <div class="stage">${minis}</div>
+        <div class="info">
+          <h3>${p.en ? `<span class="en">${esc(p.en)}</span>` : ""}${esc(p.he)}</h3>
+          <div class="contains">${contains(p)}</div>
+          <div class="bottom">
+            <div>
+              <div class="pr">${ils(p.price)}</div>
+              ${save > 0 && count(p) > 1 ? `<div class="save">חוסכים ${ils(save)}</div>` : ""}
+            </div>
+            <button class="add" onclick="addToCart('${esc(p.id)}', this)">הוספה לסל</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  $("#filters").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    filter = c.dataset.f;
+    document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    renderProducts();
+  });
+
+  // cart
+  let cart = {};
+  try { cart = JSON.parse(localStorage.getItem("613cart") || "{}"); } catch (e) {}
+  const save = () => { try { localStorage.setItem("613cart", JSON.stringify(cart)); } catch (e) {} };
+
+  function addToCart(id, btn) {
+    cart[id] = (cart[id] || 0) + 1; save(); updateCart();
+    const p = byId(id);
+    toast(`נוסף לסל ✓ ${p.en || p.he}`);
+    if (btn) { btn.classList.add("done"); btn.textContent = "נוסף ✓"; setTimeout(() => { btn.classList.remove("done"); btn.textContent = "הוספה לסל"; }, 1400); }
+  }
+  function changeQty(id, d) {
+    cart[id] = (cart[id] || 0) + d;
+    if (cart[id] <= 0) delete cart[id];
+    save(); updateCart();
+  }
+  const cartTotal = () => Object.entries(cart).reduce((s, [id, q]) => s + Number(byId(id).price) * q, 0);
+
+  function updateCart() {
+    const n = Object.values(cart).reduce((a, b) => a + b, 0);
+    $("#cartCount").textContent = n;
+    if (!n) {
+      $("#cartBody").innerHTML = `<div class="empty">הסל ריק כרגע.<br><br><a href="#shop" class="btn btn-dark" onclick="closeCart()">לחנות</a></div>`;
+      $("#cartFoot").style.display = "none"; return;
+    }
+    $("#cartFoot").style.display = "";
+    $("#cartBody").innerHTML = Object.entries(cart).map(([id, q]) => {
+      const p = byId(id);
+      return `<div class="line-item">
+        <div><div class="nm">${labelHtml(p)}</div><div class="sm">${contains(p)} · ${ils(p.price)}</div></div>
+        <div class="qty"><button onclick="changeQty('${esc(id)}',1)">+</button><span>${q}</span><button onclick="changeQty('${esc(id)}',-1)">−</button></div>
+      </div>`;
+    }).join("");
+    $("#cartTotal").textContent = ils(cartTotal());
+  }
+
+  function openCart() { $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
+  function closeCart() { $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
+
+  function openWhatsApp(text) {
+    const num = waNumber();
+    if (!num) { toast("מספר הוואטסאפ עוד לא הוגדר"); return; }
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
+  }
+
+  function checkout() {
+    const v = id => document.getElementById(id).value.trim();
+    if (!v("fName") || !v("fPhone")) { toast("נא למלא שם וטלפון"); return; }
+    const lines = Object.entries(cart).map(([id, q]) => { const p = byId(id); return `• ${label(p)} ×${q} – ${ils(p.price * q)}`; });
+    const msg = [
+      `שלום ${C.settings.brand}! אני רוצה להזמין:`, "", ...lines, "",
+      `סה״כ: ${ils(cartTotal())}`, "",
+      `שם: ${v("fName")}`, `טלפון: ${v("fPhone")}`,
+      v("fCity") ? `כתובת: ${v("fCity")}` : "",
+      v("fNotes") ? `פרטי העיצוב: ${v("fNotes")}` : ""
+    ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+    openWhatsApp(msg);
+  }
+
+  let tt;
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2000); }
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+
+  // live preview from the dashboard
+  if (PREVIEW) window.addEventListener("message", e => {
+    if (e.data && e.data.type === "613-content") { C = e.data.content; renderAll(); }
+  });
+
+  renderAll();
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

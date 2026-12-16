@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>ניהול האתר | 613 CASE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<script src="content.js"></script>
+<style>
+  :root{--ink:#111;--ink-2:#3a3a3a;--muted:#7a766f;--bg:#f4f2ee;--card:#fff;--line:#e4e0d8;--gold:#b08d57;--ok:#1f7a4d;--danger:#b23b3b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Heebo",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  button{font-family:inherit;cursor:pointer}
+  input,textarea,select{font-family:inherit;font-size:15px}
+
+  /* top bar */
+  .top{height:64px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:14px}
+  .logo{font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.12em;direction:ltr;unicode-bidi:isolate}
+  .logo small{font-family:"Heebo";font-size:13px;letter-spacing:0;color:#bbb;margin-inline-start:10px}
+  .top-actions{display:flex;align-items:center;gap:10px}
+  .status{font-size:13px;color:#bbb;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .status i{width:8px;height:8px;border-radius:50%;background:#7fd1a2;display:inline-block}
+  .status.dirty i{background:#f0b45b}
+  .tbtn{border:1px solid #444;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap}
+  .tbtn:hover{border-color:#fff}
+  .tbtn.primary{background:#fff;color:var(--ink);border-color:#fff;font-weight:500}
+  .tbtn.primary:hover{background:#e9e4da}
+
+  .layout{flex:1;display:grid;grid-template-columns:210px minmax(380px,520px) 1fr;min-height:0}
+
+  /* side nav */
+  .side{background:#fff;border-left:1px solid var(--line);padding:16px 10px;overflow:auto}
+  .side button{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:none;padding:11px 14px;border-radius:10px;font-size:15px;color:var(--ink-2)}
+  .side button:hover{background:var(--bg)}
+  .side button.on{background:var(--ink);color:#fff}
+  .side .ico{width:20px;text-align:center}
+  .side hr{border:none;border-top:1px solid var(--line);margin:12px 6px}
+  .side .tools button{font-size:13.5px;color:var(--muted);padding:8px 14px}
+
+  /* editor */
+  .editor{overflow:auto;padding:24px 22px 80px}
+  .editor h2{font-size:22px;font-weight:500;margin-bottom:4px}
+  .editor .hint{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.55}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+  .card-head b{font-weight:500;font-size:15.5px}
+  .mini-btns{display:flex;gap:4px}
+  .mini-btns button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--ink-2)}
+  .mini-btns button:hover{border-color:var(--ink)}
+  .mini-btns button.del:hover{border-color:var(--danger);color:var(--danger)}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+  .field input[type=text],.field input[type=number],.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfbf9}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--ink);background:#fff}
+  .field textarea{min-height:74px;resize:vertical;line-height:1.5}
+  .field .note{font-size:12px;color:var(--muted);margin-top:4px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);cursor:pointer}
+  .check input{width:17px;height:17px;accent-color:var(--ink)}
+  .add-btn{width:100%;border:1.5px dashed #c9c3b7;background:transparent;border-radius:14px;padding:14px;font-size:15px;color:var(--ink-2)}
+  .add-btn:hover{border-color:var(--ink);color:var(--ink);background:#fff}
+  .pill{font-size:12px;background:#e8f3ec;color:var(--ok);border-radius:999px;padding:3px 10px}
+  .pill.off{background:#f3e8e8;color:var(--danger)}
+
+  /* image field */
+  .img-field{display:flex;align-items:center;gap:12px}
+  .thumb{width:64px;height:64px;border-radius:10px;background:var(--bg) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:#b5afa4;font-size:22px;flex:none}
+  .img-field .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .sbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:13.5px}
+  .sbtn:hover{border-color:var(--ink)}
+  .sbtn.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+  /* preview */
+  .preview{background:#e6e2da;display:flex;flex-direction:column;min-width:0}
+  .pv-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:13px;color:var(--muted)}
+  .seg{display:flex;background:#fff;border-radius:999px;padding:3px;border:1px solid var(--line)}
+  .seg button{border:none;background:none;border-radius:999px;padding:5px 14px;font-size:13px;color:var(--ink-2)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .pv-stage{flex:1;display:flex;justify-content:center;padding:0 16px 16px;min-height:0}
+  .pv-stage iframe{width:100%;height:100%;border:none;border-radius:12px;background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.25);transition:width .3s}
+  .pv-stage.mobile iframe{width:390px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-size:14.5px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* save dialog */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:18px;max-width:480px;width:100%;padding:28px}
+  .modal h3{font-size:21px;font-weight:500;margin-bottom:10px}
+  .modal p,.modal li{color:var(--ink-2);font-size:15px;line-height:1.65}
+  .modal ol{padding-right:20px;margin:10px 0 18px}
+  .modal .acts{display:flex;gap:10px;justify-content:flex-start}
+  .modal .acts button{padding:11px 20px;border-radius:999px;font-size:15px;border:1px solid var(--ink);background:#fff}
+  .modal .acts button.dark{background:var(--ink);color:#fff}
+
+  @media (max-width:1100px){
+    .layout{grid-template-columns:180px 1fr}
+    .preview{display:none}
+    .layout.show-preview .editor{display:none}
+    .layout.show-preview .preview{display:flex}
+    #pvToggle{display:inline-block !important}
+  }
+  @media (max-width:700px){
+    .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .side{display:flex;overflow-x:auto;padding:8px;border-left:none;border-bottom:1px solid var(--line)}
+    .side button{white-space:nowrap;width:auto}
+    .side hr,.side .tools{display:none}
+    .status span{display:none}
+    .logo small{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo"><span id="brandTop">613 CASE</span><small>ניהול האתר</small></div>
+  <div class="top-actions">
+    <div class="status" id="status"><i></i><span id="statusText">הכל שמור</span></div>
+    <button class="tbtn" id="pvToggle" style="display:none" onclick="togglePreview()">תצוגה</button>
+    <button class="tbtn" onclick="window.open('index.html','_blank')">לאתר ↗</button>
+    <button class="tbtn primary" onclick="saveSite()">שמירה</button>
+  </div>
+</div>
+
+<div class="layout" id="layout">
+  <nav class="side" id="side">
+    <button data-tab="general" class="on"><span class="ico">⚙</span>כללי ופתיחה</button>
+    <button data-tab="products"><span class="ico">₪</span>מוצרים ומחירים</button>
+    <button data-tab="styles"><span class="ico">✡</span>שני העיצובים</button>
+    <button data-tab="reviews"><span class="ico">★</span>ממליצים</button>
+    <button data-tab="faq"><span class="ico">?</span>שאלות נפוצות</button>
+    <button data-tab="texts"><span class="ico">✎</span>טקסטים נוספים</button>
+    <hr>
+    <div class="tools">
+      <button onclick="downloadBackup()">⤓ הורדת גיבוי</button>
+      <button onclick="document.getElementById('importFile').click()">⤒ טעינת גיבוי</button>
+      <button onclick="discardDraft()">↺ ביטול שינויים</button>
+    </div>
+    <input type="file" id="importFile" accept=".js,.json" hidden>
+  </nav>
+
+  <main class="editor" id="editor"></main>
+
+  <section class="preview">
+    <div class="pv-bar">
+      <span>תצוגה חיה – כל שינוי מופיע כאן מיד</span>
+      <div class="seg"><button class="on" data-dev="desktop">מחשב</button><button data-dev="mobile">טלפון</button></div>
+    </div>
+    <div class="pv-stage" id="pvStage"><iframe id="pv" src="index.html?preview=1" title="תצוגה מקדימה"></iframe></div>
+  </section>
+</div>
+
+<div class="modal-bg" id="saveModal">
+  <div class="modal">
+    <h3>הקובץ ירד למחשב ✓</h3>
+    <p>כדי שהשינויים יופיעו באתר:</p>
+    <ol>
+      <li>פתחו את תיקיית <b>ההורדות</b> ומצאו את הקובץ <b>content.js</b></li>
+      <li>העבירו אותו לתיקיית האתר <b>613-case</b> במקום הקובץ הקיים</li>
+    </ol>
+    <p style="font-size:13.5px;color:var(--muted)">בדפדפן Chrome או Edge אפשר לשמור ישר לתיקייה בלי לגרור קבצים.</p>
+    <div class="acts" style="margin-top:18px"><button class="dark" onclick="closeModal()">הבנתי</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="ghModal">
+  <div class="modal">
+    <h3>חיבור הדשבורד לאתר שבאוויר</h3>
+    <p>עושים את זה פעם אחת בלבד, בכל מחשב או טלפון שממנו עורכים.</p>
+    <div class="field" style="margin-top:14px"><label>שם המאגר ב-GitHub</label>
+      <input type="text" id="ghRepo" dir="ltr" placeholder="user-name/613-case"></div>
+    <div class="field"><label>מפתח גישה (Token)</label>
+      <input type="password" id="ghToken" dir="ltr" autocomplete="off" placeholder="github_pat_..."></div>
+    <p style="font-size:13px;color:var(--muted)">המפתח נשמר רק בדפדפן הזה ונשלח רק ל-GitHub.</p>
+    <div class="acts" style="margin-top:18px">
+      <button class="dark" onclick="ghConnect()">חיבור ושמירה</button>
+      <button onclick="document.getElementById('ghModal').classList.remove('show')">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DRAFT_KEY = "613-admin-draft";
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let ORIGINAL = clone(window.SITE_CONTENT);
+  let C = clone(ORIGINAL);
+  let dirty = false;
+  let tab = "general";
+  let dirHandle = null;
+
+  // load a saved draft (unsaved work from last time)
+  try {
+    const d = localStorage.getItem(DRAFT_KEY);
+    if (d) { C = JSON.parse(d); dirty = true; }
+  } catch (e) {}
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const get = path => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), C);
+  function set(path, val) {
+    const ks = path.split("."); let o = C;
+    ks.slice(0, -1).forEach(k => o = o[k]);
+    o[ks[ks.length - 1]] = val;
+    changed();
+  }
+
+  /* ---------- field helpers ---------- */
+  const text = (label, path, opts = {}) => `<div class="field"><label>${label}</label>
+      <input type="text" data-path="${path}" value="${esc(get(path))}" placeholder="${esc(opts.ph || "")}" ${opts.dir ? `dir="${opts.dir}"` : ""}>
+      ${opts.note ? `<div class="note">${opts.note}</div>` : ""}</div>`;
+  const area = (label, path, opts = {}) => `<div class="field"><label>${label}</label>
+      <textarea data-path="${path}" placeholder="${esc(opts.ph || "")}">${esc(get(path))}</textarea>
+      ${opts.note ? `<div class="note">${opts.note}</div>` : ""}</div>`;
+  const num = (label, path, opts = {}) => `<div class="field"><label>${label}</label>
+      <input type="number" min="${opts.min ?? 0}" step="1" data-path="${path}" data-type="num" value="${esc(get(path))}"></div>`;
+  const check = (label, path) => `<label class="check"><input type="checkbox" data-path="${path}" data-type="bool" ${get(path) ? "checked" : ""}> ${label}</label>`;
+  const select = (label, path, options) => `<div class="field"><label>${label}</label><select data-path="${path}" data-type="num">
+      ${options.map(([v, t]) => `<option value="${v}" ${String(get(path)) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select></div>`;
+  const image = (label, path, opts = {}) => {
+    const v = get(path);
+    return `<div class="field"><label>${label}</label><div class="img-field">
+      <div class="thumb" style="${v ? `background-image:url('${esc(v)}')` : ""}">${v ? "" : "🖼"}</div>
+      <div class="acts">
+        <button class="sbtn" data-upload="${path}">${v ? "החלפת תמונה" : "העלאת תמונה"}</button>
+        ${v ? `<button class="sbtn danger" data-clear="${path}">הסרה</button>` : ""}
+      </div></div>${opts.note ? `<div class="note">${opts.note}</div>` : ""}</div>`;
+  };
+  const listBtns = (list, i, len) => `<div class="mini-btns">
+      <button title="למעלה" data-act="up" data-list="${list}" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+      <button title="למטה" data-act="down" data-list="${list}" data-i="${i}" ${i === len - 1 ? "disabled" : ""}>↓</button>
+      <button title="מחיקה" class="del" data-act="del" data-list="${list}" data-i="${i}">✕</button></div>`;
+
+  const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL");
+  const priceOf = id => { const p = C.products.find(x => x.id === id); return p ? Number(p.price) : 0; };
+
+  /* ---------- tabs ---------- */
+  const TABS = {
+    general: () => `
+      <h2>כללי ופתיחה</h2>
+      <div class="hint">הפרטים הבסיסיים של העסק והחלק הראשון שרואים כשנכנסים לאתר.</div>
+      <div class="card">
+        ${text("שם המותג", "settings.brand", { dir: "ltr" })}
+        ${text("מספר וואטסאפ להזמנות", "settings.whatsapp", { ph: "לדוגמה: 0521234567", dir: "ltr", note: "לכאן יגיעו כל ההזמנות מהאתר." })}
+        ${text("פס הודעה עליון", "settings.announce", { note: "השאירו ריק כדי להסתיר את הפס." })}
+      </div>
+      <div class="card">
+        <div class="card-head"><b>אזור הפתיחה</b></div>
+        ${text("שורה קטנה מעל הכותרת", "settings.heroEyebrow", { dir: "ltr" })}
+        ${area("כותרת ראשית", "settings.heroTitle", { note: "Enter = ירידת שורה." })}
+        ${text("מילים בצבע זהב (מתוך הכותרת)", "settings.heroHighlight")}
+        ${area("טקסט מתחת לכותרת", "settings.heroLead")}
+        ${text("שורת אמון קטנה", "settings.trustNote")}
+        ${image("תמונה ראשית (לא חובה)", "settings.heroImage", { note: "בלי תמונה – יוצגו שני המגנים המעוצבים." })}
+      </div>`,
+
+    products: () => `
+      <h2>מוצרים ומחירים</h2>
+      <div class="hint">החיסכון והסינון באתר מחושבים לבד לפי כמות המגנים. מוצר מוסתר לא יופיע באתר אבל לא נמחק.</div>
+      ${C.products.map((p, i) => {
+        const save = p.t * priceOf("torah") + p.p * priceOf("personal") - p.price;
+        const n = Number(p.t) + Number(p.p);
+        return `<div class="card">
+          <div class="card-head">
+            <b>${esc(p.en || p.he || "מוצר חדש")} ${p.visible === false ? '<span class="pill off">מוסתר</span>' : (n > 1 && save > 0 ? `<span class="pill">חוסכים ${ils(save)}</span>` : "")}</b>
+            ${listBtns("products", i, C.products.length)}
+          </div>
+          <div class="row">${text("שם באנגלית (לא חובה)", `products.${i}.en`, { dir: "ltr" })}${text("שם בעברית", `products.${i}.he`)}</div>
+          <div class="row3">${num("מחיר ₪", `products.${i}.price`)}${num("מגני תורה", `products.${i}.t`)}${num("מגנים אישיים", `products.${i}.p`)}</div>
+          <div class="row">${text("תגית (לא חובה)", `products.${i}.badge`, { ph: "למשל: מבצע!" })}
+            <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:4px">${check("תגית בזהב", `products.${i}.gold`)}${check("מוצג באתר", `products.${i}.visible`)}</div></div>
+          ${image("תמונת מוצר (לא חובה)", `products.${i}.image`)}
+        </div>`;
+      }).join("")}
+      <button class="add-btn" data-add="products">+ הוספת מוצר</button>`,
+
+    styles: () => `
+      <h2>שני העיצובים</h2>
+      <div class="hint">הכרטיסים של "עיצוב תורה" ו"עיצוב אישי". המחיר נלקח אוטומטית מהמוצר הבודד בלשונית המוצרים.</div>
+      ${[["torah", "עיצוב תורה"], ["personal", "עיצוב אישי"]].map(([k, name]) => `<div class="card">
+        <div class="card-head"><b>${name}</b><span class="pill">${ils(priceOf(k))}</span></div>
+        ${text("כותרת", `styles.${k}.title`)}
+        ${area("נקודות (כל שורה = נקודה)", `styles.${k}.bullets`)}
+        ${image("תמונה (לא חובה)", `styles.${k}.image`, { note: "בלי תמונה – יוצג מגן מעוצב." })}
+      </div>`).join("")}`,
+
+    reviews: () => `
+      <h2>ממליצים</h2>
+      <div class="hint">רק המלצות אמיתיות מלקוחות. כל עוד אין המלצות – האזור לא מופיע באתר בכלל.</div>
+      ${(C.testimonials || []).map((r, i) => `<div class="card">
+        <div class="card-head"><b>${esc(r.name || "המלצה חדשה")}</b>${listBtns("testimonials", i, C.testimonials.length)}</div>
+        <div class="row">${text("שם", `testimonials.${i}.name`)}${text("פרט קטן (לא חובה)", `testimonials.${i}.detail`, { ph: "למשל: ירושלים · MIX DUO" })}</div>
+        ${area("מה כתבו", `testimonials.${i}.text`)}
+        <div class="row">${select("כוכבים", `testimonials.${i}.stars`, [[5, "★★★★★"], [4, "★★★★"], [3, "★★★"]])}${image("תמונה (לא חובה)", `testimonials.${i}.photo`)}</div>
+      </div>`).join("")}
+      <button class="add-btn" data-add="testimonials">+ הוספת ממליץ</button>`,
+
+    faq: () => `
+      <h2>שאלות נפוצות</h2>
+      <div class="hint">אפשר להוסיף, למחוק ולשנות סדר עם החצים.</div>
+      <div class="card">${text("כותרת האזור", "headings.faqTitle")}</div>
+      ${C.faq.map((f, i) => `<div class="card">
+        <div class="card-head"><b>שאלה ${i + 1}</b>${listBtns("faq", i, C.faq.length)}</div>
+        ${text("שאלה", `faq.${i}.q`)}
+        ${area("תשובה", `faq.${i}.a`)}
+      </div>`).join("")}
+      <button class="add-btn" data-add="faq">+ הוספת שאלה</button>`,
+
+    texts: () => `
+      <h2>טקסטים נוספים</h2>
+      <div class="hint">כותרות של האזורים באתר, שלבי "איך זה עובד", הסיפור וסיום העמוד.</div>
+      <div class="card"><div class="card-head"><b>כותרות האזורים</b></div>
+        ${text("עיצובים – כותרת", "headings.stylesTitle")}${text("עיצובים – משפט", "headings.stylesSub")}
+        ${text("חנות – כותרת", "headings.shopTitle")}${text("חנות – משפט", "headings.shopSub")}
+        ${text("איך זה עובד – כותרת", "headings.howTitle")}${text("איך זה עובד – משפט", "headings.howSub")}
+        ${text("ממליצים – כותרת", "headings.reviewsTitle")}
+      </div>
+      ${C.steps.map((s, i) => `<div class="card">
+        <div class="card-head"><b>שלב ${i + 1}</b>${listBtns("steps", i, C.steps.length)}</div>
+        ${text("כותרת", `steps.${i}.title`)}${area("הסבר", `steps.${i}.text`)}
+      </div>`).join("")}
+      <button class="add-btn" data-add="steps" style="margin-bottom:14px">+ הוספת שלב</button>
+      <div class="card"><div class="card-head"><b>הסיפור</b></div>
+        ${text("כותרת קטנה", "story.title")}${area("טקסט", "story.text")}</div>
+      <div class="card"><div class="card-head"><b>סיום העמוד</b></div>
+        ${area("כותרת", "final.title")}${area("טקסט", "final.text")}</div>`
+  };
+
+  const NEW_ITEMS = {
+    products: () => ({ id: "p" + Date.now(), en: "", he: "מוצר חדש", t: 1, p: 0, price: 69, badge: "", gold: false, image: "", visible: true }),
+    testimonials: () => ({ name: "", detail: "", text: "", stars: 5, photo: "" }),
+    faq: () => ({ q: "", a: "" }),
+    steps: () => ({ title: "", text: "" })
+  };
+
+  function renderTab(keepScroll) {
+    const ed = $("#editor"), y = ed.scrollTop;
+    ed.innerHTML = TABS[tab]();
+    if (keepScroll) ed.scrollTop = y;
+  }
+
+  /* ---------- events ---------- */
+  $("#side").addEventListener("click", e => {
+    const b = e.target.closest("[data-tab]"); if (!b) return;
+    tab = b.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+    renderTab(); $("#editor").scrollTop = 0;
+    if (document.getElementById("layout").classList.contains("show-preview")) togglePreview();
+  });
+
+  $("#editor").addEventListener("input", e => {
+    const el = e.target, path = el.dataset.path; if (!path) return;
+    let v = el.value;
+    if (el.dataset.type === "num") v = Number(v) || 0;
+    if (el.dataset.type === "bool") v = el.checked;
+    set(path, v);
+  });
+  // refresh labels (savings, hidden tag, card titles) once a field is finished, so typing keeps focus
+  $("#editor").addEventListener("change", e => { if (e.target.dataset.type === "bool") renderTab(true); });
+
+  $("#editor").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.add) { C[t.dataset.add] = C[t.dataset.add] || []; C[t.dataset.add].push(NEW_ITEMS[t.dataset.add]()); changed(); renderTab(true); setTimeout(() => $("#editor").scrollTop = 1e6, 0); return; }
+    if (t.dataset.act) {
+      const arr = C[t.dataset.list], i = +t.dataset.i;
+      if (t.dataset.act === "del") {
+        const name = arr[i].en || arr[i].he || arr[i].name || arr[i].q || arr[i].title || "הפריט";
+        if (!confirm(`למחוק את "${name}"?`)) return;
+        arr.splice(i, 1);
+      }
+      if (t.dataset.act === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+      if (t.dataset.act === "down" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+      changed(); renderTab(true); return;
+    }
+    if (t.dataset.clear) { set(t.dataset.clear, ""); renderTab(true); return; }
+    if (t.dataset.upload) pickImage(t.dataset.upload);
+  });
+
+  // images are shrunk in the browser and kept inside the content file
+  function pickImage(path) {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const max = 1000, r = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        set(path, c.toDataURL("image/jpeg", 0.82));
+        URL.revokeObjectURL(img.src);
+        renderTab(true); toast("התמונה עלתה ✓");
+      };
+      img.onerror = () => toast("לא הצלחתי לקרוא את התמונה");
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click();
+  }
+
+  /* ---------- state + preview ---------- */
+  let pvTimer;
+  function changed() {
+    dirty = true; updateStatus();
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(C)); } catch (e) {}
+    clearTimeout(pvTimer); pvTimer = setTimeout(pushPreview, 150);
+  }
+  function pushPreview() {
+    const f = $("#pv"); if (f.contentWindow) f.contentWindow.postMessage({ type: "613-content", content: C }, "*");
+    $("#brandTop").textContent = C.settings.brand || "613 CASE";
+  }
+  $("#pv").addEventListener("load", pushPreview);
+
+  function updateStatus() {
+    $("#status").classList.toggle("dirty", dirty);
+    $("#statusText").textContent = dirty ? "יש שינויים שלא נשמרו" : "הכל שמור";
+  }
+
+  document.querySelectorAll("[data-dev]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-dev]").forEach(x => x.classList.toggle("on", x === b));
+    $("#pvStage").classList.toggle("mobile", b.dataset.dev === "mobile");
+  }));
+  function togglePreview() {
+    const l = $("#layout"); l.classList.toggle("show-preview");
+    $("#pvToggle").textContent = l.classList.contains("show-preview") ? "עריכה" : "תצוגה";
+  }
+
+  /* ---------- save / backup ---------- */
+  const fileText = () => "window.SITE_CONTENT = " + JSON.stringify(C, null, 2) + ";\n";
+
+  function problems() {
+    const out = [];
+    if (!String(C.settings.whatsapp || "").replace(/\D/g, "")) out.push("לא הוזן מספר וואטסאפ – לקוחות לא יוכלו לשלוח הזמנה.");
+    C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם בעברית."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); });
+    return out;
+  }
+
+  /* ---------- online saving (site on the internet) ---------- */
+  // On the live site, "save" writes content.js into the GitHub repo, and Render publishes it within about a minute.
+  const GH_KEY = "613-github";
+  const ONLINE = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY) || "null"); } catch (e) { return null; } };
+  const ghUrl = g => `https://api.github.com/repos/${g.repo}/contents/content.js`;
+  const ghHeaders = g => ({ "Authorization": `Bearer ${g.token}`, "X-GitHub-Api-Version": "2022-11-28" });
+  const parseContent = t => JSON.parse(t.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
+
+  function toBase64(str) {
+    const bytes = new TextEncoder().encode(str); let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
+  async function ghSave(g) {
+    toast("שומר…");
+    const head = await fetch(ghUrl(g) + "?ref=main", { headers: ghHeaders(g), cache: "no-store" });
+    if (head.status === 401 || head.status === 403) throw new Error("auth");
+    if (head.status === 404 && !(await fetch(`https://api.github.com/repos/${g.repo}`, { headers: ghHeaders(g) })).ok) throw new Error("repo");
+    const sha = head.ok ? (await head.json()).sha : undefined;
+    const res = await fetch(ghUrl(g), {
+      method: "PUT", headers: { ...ghHeaders(g), "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "עדכון תוכן מהדשבורד", content: toBase64(fileText()), sha, branch: "main" })
+    });
+    if (res.status === 401 || res.status === 403 || res.status === 404) throw new Error("auth");
+    if (res.status === 409) throw new Error("conflict");
+    if (!res.ok) throw new Error("other");
+    ORIGINAL = clone(C);
+    markSaved(); toast("נשמר! האתר יתעדכן תוך דקה בערך ✓");
+  }
+  function ghError(e) {
+    const m = { auth: "המפתח לא תקין או שאין לו הרשאה לשמור. נסו לחבר מחדש.", repo: "לא מצאתי את המאגר – בדקו את השם.", conflict: "מישהו שמר בדיוק עכשיו. רעננו את הדף ונסו שוב." }[e.message];
+    toast(m || "השמירה נכשלה – בדקו את החיבור לאינטרנט ונסו שוב");
+    if (e.message === "auth" || e.message === "repo") openGh();
+  }
+  function openGh() {
+    const g = gh() || {};
+    $("#ghRepo").value = g.repo || ""; $("#ghToken").value = "";
+    $("#ghModal").classList.add("show");
+  }
+  async function ghConnect() {
+    const repo = $("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
+    const token = $("#ghToken").value.trim() || (gh() || {}).token;
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { toast("צריך למלא שם מאגר ומפתח"); return; }
+    const g = { repo, token };
+    try { localStorage.setItem(GH_KEY, JSON.stringify(g)); } catch (e) {}
+    $("#ghModal").classList.remove("show");
+    try { await ghSave(g); } catch (e) { ghError(e); }
+  }
+  // start from the newest saved content on GitHub, never from an older copy
+  async function ghLoadLatest() {
+    const g = gh(); if (!ONLINE || !g || dirty) return;
+    try {
+      const r = await fetch(ghUrl(g) + "?ref=main", { headers: { ...ghHeaders(g), "Accept": "application/vnd.github.raw+json" }, cache: "no-store" });
+      if (!r.ok) return;
+      const data = parseContent(await r.text());
+      if (data.settings && data.products && !dirty) { ORIGINAL = clone(data); C = clone(data); renderTab(); pushPreview(); }
+    } catch (e) {}
+  }
+
+  async function saveSite() {
+    const warn = problems();
+    if (warn.length && !confirm("שימו לב:\n\n• " + warn.join("\n• ") + "\n\nלשמור בכל זאת?")) return;
+    if (ONLINE) {
+      const g = gh();
+      if (!g) { openGh(); return; }
+      try { await ghSave(g); } catch (e) { ghError(e); }
+      return;
+    }
+    if (window.showDirectoryPicker) {
+      try {
+        if (!dirHandle) {
+          toast("בחרו את תיקיית האתר 613-case");
+          const h = await window.showDirectoryPicker({ mode: "readwrite", id: "site613" });
+          try { await h.getFileHandle("index.html"); }
+          catch (e) { toast("זו לא תיקיית האתר – בחרו את התיקייה 613-case"); return; }
+          dirHandle = h;
+        }
+        const fh = await dirHandle.getFileHandle("content.js", { create: true });
+        const w = await fh.createWritable(); await w.write(fileText()); await w.close();
+        ORIGINAL = clone(C); markSaved(); toast("נשמר! האתר מעודכן ✓"); return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        dirHandle = null;
+      }
+    }
+    download("content.js", fileText());
+    markSaved();
+    $("#saveModal").classList.add("show");
+  }
+  function markSaved() { dirty = false; updateStatus(); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function closeModal() { $("#saveModal").classList.remove("show"); }
+
+  function download(name, content) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type: "text/javascript" }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function downloadBackup() {
+    const d = new Date(), stamp = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    download(`content-backup-${stamp}.js`, fileText()); toast("הגיבוי ירד למחשב ✓");
+  }
+  $("#importFile").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(t => {
+      try {
+        const json = t.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, "");
+        const data = JSON.parse(json);
+        if (!data.settings || !data.products) throw 0;
+        C = data; changed(); renderTab(); toast("הגיבוי נטען ✓ – לחצו שמירה כדי לעדכן את האתר");
+      } catch (err) { toast("הקובץ הזה לא נראה כמו גיבוי של האתר"); }
+      e.target.value = "";
+    });
+  });
+  function discardDraft() {
+    if (!confirm("לבטל את כל השינויים שלא נשמרו ולחזור למה שיש עכשיו באתר?")) return;
+    C = clone(ORIGINAL); dirty = false;
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    updateStatus(); renderTab(); pushPreview(); toast("חזרנו לגרסה השמורה");
+  }
+
+  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  let tt;
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
+
+  renderTab(); updateStatus(); ghLoadLatest();
+  if (ONLINE) $("#side .tools").insertAdjacentHTML("beforeend", `<button onclick="openGh()">🔑 חיבור ל-GitHub</button>`);
+  if (dirty) toast("המשכנו מאיפה שעצרתם – יש שינויים שעוד לא נשמרו");
+</script>
+</body>
+</html>
