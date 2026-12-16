@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>613 CASE | מגנים לטלפון עם נשמה</title>
+<meta name="claude:search" content="חנות אונליין של מגנים לטלפון בעיצוב תורה ובעיצוב אישי, עם חבילות זוג, שלישייה ומשפחה. הלקוח בוחר מוצרים, מוסיף לסל ושולח הזמנה בוואטסאפ. עיצוב נקי בשחור, לבן וזהב, בעברית.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 40%22%3E%3Crect x=%221%22 y=%221%22 width=%2224%22 height=%2238%22 rx=%224.5%22 fill=%22white%22 stroke=%22black%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <meta name="description" content="613 CASE – מגנים לטלפון בעיצוב תורה ובעיצוב אישי. זוגות, שלישיות וחבילות משפחה במחירים משתלמים.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -271,7 +272,7 @@
   @media (max-width:1000px){.reviews{grid-template-columns:1fr 1fr}}
   @media (max-width:560px){.reviews{grid-template-columns:1fr}}
 </style>
-<script src="content.js"></script>
+<script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
 </head>
 <body>
 
@@ -420,7 +421,8 @@
       <a href="#shop">חנות</a>
       <a href="#how">איך זה עובד</a>
       <a href="#faq">שאלות</a>
-      <a href="#" onclick="openWhatsApp('שלום, יש לי שאלה על המגנים');return false">וואטסאפ</a>
+      <a href="https://wa.me/" data-wa="question" target="_blank" rel="noopener">וואטסאפ</a>
+      <a href="admin.html" style="opacity:.55">ניהול</a>
     </nav>
     <div>© <span id="year"></span> <span data-brand dir="ltr"></span>. כל הזכויות שמורות.</div>
   </div>
@@ -442,7 +444,7 @@
       <input id="fCity" placeholder="עיר וכתובת למשלוח" autocomplete="street-address">
       <textarea id="fNotes" placeholder="דגם/י טלפון + הפסוק או העיצוב האישי לכל מגן"></textarea>
     </div>
-    <button class="btn wa" onclick="checkout()">שליחת הזמנה בוואטסאפ</button>
+    <a class="btn wa" href="https://wa.me/" data-wa="order" target="_blank" rel="noopener">שליחת הזמנה בוואטסאפ</a>
   </div>
 </aside>
 
@@ -451,7 +453,7 @@
 <script>
   // כל התוכן מגיע מהקובץ content.js – עורכים אותו דרך admin.html
   let C = window.SITE_CONTENT;
-  const PREVIEW = new URLSearchParams(location.search).has("preview");
+  const PREVIEW = location.hash === "#preview" || new URLSearchParams(location.search).has("preview");
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -620,15 +622,19 @@
   function openCart() { $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
   function closeCart() { $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
 
-  function openWhatsApp(text) {
+  // WhatsApp links are real <a> links (popups are blocked in many places); the address is filled in on click
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[data-wa]"); if (!a) return;
     const num = waNumber();
-    if (!num) { toast("מספר הוואטסאפ עוד לא הוגדר"); return; }
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
-  }
+    if (!num) { e.preventDefault(); toast("מספר הוואטסאפ עוד לא הוגדר"); return; }
+    const text = a.dataset.wa === "order" ? orderMessage() : "שלום, יש לי שאלה על המגנים";
+    if (text === null) { e.preventDefault(); return; }
+    a.href = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+  });
 
-  function checkout() {
+  function orderMessage() {
     const v = id => document.getElementById(id).value.trim();
-    if (!v("fName") || !v("fPhone")) { toast("נא למלא שם וטלפון"); return; }
+    if (!v("fName") || !v("fPhone")) { toast("נא למלא שם וטלפון"); return null; }
     const lines = Object.entries(cart).map(([id, q]) => { const p = byId(id); return `• ${label(p)} ×${q} – ${ils(p.price * q)}`; });
     const msg = [
       `שלום ${C.settings.brand}! אני רוצה להזמין:`, "", ...lines, "",
@@ -637,7 +643,7 @@
       v("fCity") ? `כתובת: ${v("fCity")}` : "",
       v("fNotes") ? `פרטי העיצוב: ${v("fNotes")}` : ""
     ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
-    openWhatsApp(msg);
+    return msg;
   }
 
   let tt;

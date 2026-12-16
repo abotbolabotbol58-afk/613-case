@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>ניהול האתר | 613 CASE</title>
+<meta name="claude:search" content="דשבורד ניהול לחנות מגנים לטלפון: עורכים מוצרים, מחירים, תמונות, שאלות נפוצות וממליצים בלי קוד, ורואים את האתר מתעדכן בתצוגה חיה. פאנל ניהול בעברית עם תפריט צד וטפסים.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
-<script src="content.js"></script>
+<script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
 <style>
   :root{--ink:#111;--ink-2:#3a3a3a;--muted:#7a766f;--bg:#f4f2ee;--card:#fff;--line:#e4e0d8;--gold:#b08d57;--ok:#1f7a4d;--danger:#b23b3b}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -123,7 +125,7 @@
   <div class="top-actions">
     <div class="status" id="status"><i></i><span id="statusText">הכל שמור</span></div>
     <button class="tbtn" id="pvToggle" style="display:none" onclick="togglePreview()">תצוגה</button>
-    <button class="tbtn" onclick="window.open('index.html','_blank')">לאתר ↗</button>
+    <a class="tbtn" href="index.html" target="_blank" rel="noopener" style="text-decoration:none">לאתר ↗</a>
     <button class="tbtn primary" onclick="saveSite()">שמירה</button>
   </div>
 </div>
@@ -152,7 +154,7 @@
       <span>תצוגה חיה – כל שינוי מופיע כאן מיד</span>
       <div class="seg"><button class="on" data-dev="desktop">מחשב</button><button data-dev="mobile">טלפון</button></div>
     </div>
-    <div class="pv-stage" id="pvStage"><iframe id="pv" src="index.html?preview=1" title="תצוגה מקדימה"></iframe></div>
+    <div class="pv-stage" id="pvStage"><iframe id="pv" src="index.html#preview" title="תצוגה מקדימה"></iframe></div>
   </section>
 </div>
 
@@ -166,6 +168,25 @@
     </ol>
     <p style="font-size:13.5px;color:var(--muted)">בדפדפן Chrome או Edge אפשר לשמור ישר לתיקייה בלי לגרור קבצים.</p>
     <div class="acts" style="margin-top:18px"><button class="dark" onclick="closeModal()">הבנתי</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="askModal">
+  <div class="modal">
+    <p id="askText" style="white-space:pre-line;font-size:16px"></p>
+    <div class="acts" style="margin-top:20px">
+      <button class="dark" id="askYes">אישור</button>
+      <button id="askNo">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="demoModal">
+  <div class="modal">
+    <h3>זו גרסת הדגמה</h3>
+    <p>כאן אפשר לנסות הכל ולראות את האתר משתנה בתצוגה החיה, אבל השינויים לא נשמרים באתר.</p>
+    <p style="margin-top:8px">השמירה האמיתית תעבוד כשהאתר יעלה לאחסון הקבוע שלו.</p>
+    <div class="acts" style="margin-top:18px"><button class="dark" onclick="document.getElementById('demoModal').classList.remove('show')">הבנתי</button></div>
   </div>
 </div>
 
@@ -365,14 +386,14 @@
   // refresh labels (savings, hidden tag, card titles) once a field is finished, so typing keeps focus
   $("#editor").addEventListener("change", e => { if (e.target.dataset.type === "bool") renderTab(true); });
 
-  $("#editor").addEventListener("click", e => {
+  $("#editor").addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.add) { C[t.dataset.add] = C[t.dataset.add] || []; C[t.dataset.add].push(NEW_ITEMS[t.dataset.add]()); changed(); renderTab(true); setTimeout(() => $("#editor").scrollTop = 1e6, 0); return; }
     if (t.dataset.act) {
       const arr = C[t.dataset.list], i = +t.dataset.i;
       if (t.dataset.act === "del") {
         const name = arr[i].en || arr[i].he || arr[i].name || arr[i].q || arr[i].title || "הפריט";
-        if (!confirm(`למחוק את "${name}"?`)) return;
+        if (!(await ask(`למחוק את "${name}"?`, "מחיקה"))) return;
         arr.splice(i, 1);
       }
       if (t.dataset.act === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
@@ -442,9 +463,21 @@
     return out;
   }
 
+  // our own yes/no dialog (the browser's confirm() is blocked in many places)
+  function ask(text, yesLabel = "אישור") {
+    return new Promise(resolve => {
+      $("#askText").textContent = text; $("#askYes").textContent = yesLabel;
+      const m = $("#askModal"); m.classList.add("show");
+      const done = v => { m.classList.remove("show"); $("#askYes").onclick = $("#askNo").onclick = null; resolve(v); };
+      $("#askYes").onclick = () => done(true); $("#askNo").onclick = () => done(false);
+    });
+  }
+
   /* ---------- online saving (site on the internet) ---------- */
   // On the live site, "save" writes content.js into the GitHub repo, and Render publishes it within about a minute.
   const GH_KEY = "613-github";
+  // inside a shared Claude page the dashboard is a demo: edits show in the preview but are not saved
+  const DEMO = !!window.claude || /claude/i.test(location.hostname);
   const ONLINE = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY) || "null"); } catch (e) { return null; } };
   const ghUrl = g => `https://api.github.com/repos/${g.repo}/contents/content.js`;
@@ -505,7 +538,8 @@
 
   async function saveSite() {
     const warn = problems();
-    if (warn.length && !confirm("שימו לב:\n\n• " + warn.join("\n• ") + "\n\nלשמור בכל זאת?")) return;
+    if (warn.length && !(await ask("שימו לב:\n\n• " + warn.join("\n• ") + "\n\nלשמור בכל זאת?", "לשמור בכל זאת"))) return;
+    if (DEMO) { $("#demoModal").classList.add("show"); return; }
     if (ONLINE) {
       const g = gh();
       if (!g) { openGh(); return; }
@@ -558,8 +592,8 @@
       e.target.value = "";
     });
   });
-  function discardDraft() {
-    if (!confirm("לבטל את כל השינויים שלא נשמרו ולחזור למה שיש עכשיו באתר?")) return;
+  async function discardDraft() {
+    if (!(await ask("לבטל את כל השינויים שלא נשמרו ולחזור למה שיש עכשיו באתר?", "ביטול השינויים"))) return;
     C = clone(ORIGINAL); dirty = false;
     try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
     updateStatus(); renderTab(); pushPreview(); toast("חזרנו לגרסה השמורה");
@@ -571,7 +605,8 @@
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
 
   renderTab(); updateStatus(); ghLoadLatest();
-  if (ONLINE) $("#side .tools").insertAdjacentHTML("beforeend", `<button onclick="openGh()">🔑 חיבור ל-GitHub</button>`);
+  if (DEMO) { $("#statusText").textContent = "גרסת הדגמה"; }
+  if (ONLINE && !DEMO) $("#side .tools").insertAdjacentHTML("beforeend", `<button onclick="openGh()">🔑 חיבור ל-GitHub</button>`);
   if (dirty) toast("המשכנו מאיפה שעצרתם – יש שינויים שעוד לא נשמרו");
 </script>
 </body>
