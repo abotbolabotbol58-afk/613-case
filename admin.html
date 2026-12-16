@@ -56,7 +56,7 @@
   .field{margin-bottom:12px}
   .field:last-child{margin-bottom:0}
   .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
-  .field input[type=text],.field input[type=number],.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfbf9}
+  .field input[type=text],.field input[type=password],.field input[type=number],.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfbf9}
   .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--ink);background:#fff}
   .field textarea{min-height:74px;resize:vertical;line-height:1.5}
   .field .note{font-size:12px;color:var(--muted);margin-top:4px}
@@ -511,9 +511,14 @@
     toast(m || "השמירה נכשלה – בדקו את החיבור לאינטרנט ונסו שוב");
     if (e.message === "auth" || e.message === "repo") openGh();
   }
+  // on GitHub Pages the address tells us the repo: owner.github.io/repo/
+  function guessRepo() {
+    const m = location.hostname.match(/^([\w-]+)\.github\.io$/i), seg = location.pathname.split("/")[1];
+    return m && seg && !seg.includes(".") ? `${m[1]}/${seg}` : "";
+  }
   function openGh() {
     const g = gh() || {};
-    $("#ghRepo").value = g.repo || ""; $("#ghToken").value = "";
+    $("#ghRepo").value = g.repo || guessRepo(); $("#ghToken").value = "";
     $("#ghModal").classList.add("show");
   }
   async function ghConnect() {
