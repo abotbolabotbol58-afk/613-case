@@ -202,6 +202,7 @@
     <hr>
     <button data-tab="general" class="on"><span class="ico">⚙</span>כללי ופתיחה</button>
     <button data-tab="products"><span class="ico">₪</span>מוצרים ומחירים</button>
+    <button data-tab="designs"><span class="ico">✡</span>עיצובי תורה</button>
     <button data-tab="styles"><span class="ico">✡</span>שני העיצובים</button>
     <button data-tab="reviews"><span class="ico">★</span>ממליצים</button>
     <button data-tab="faq"><span class="ico">?</span>שאלות נפוצות</button>
@@ -309,7 +310,7 @@ function handle_(p) {
     if (p.action === "new") return out_(newOrder_(p));
     if (p.action === "paid") return out_(markPaid_(p));
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true, version: 2 });
+    if (p.action === "ping") return out_({ ok: true, version: 3 });
     if (p.action === "list") return out_(list_());
     if (p.action === "update") return out_(update_(p));
     if (p.action === "image") return out_(image_(p));
@@ -355,18 +356,19 @@ function folder_() {
 function products_() {
   const text = UrlFetchApp.fetch(SITE + "content.js?t=" + Date.now()).getContentText();
   const c = JSON.parse(text.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
-  const m = {};
+  const m = {}, designs = {};
   c.products.forEach(function (p) {
     if (p.visible !== false) m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, t: Number(p.t) || 0, p: Number(p.p) || 0 };
   });
-  return m;
+  (c.torahDesigns || []).forEach(function (d) { designs[d.id] = d.name || d.id; });
+  return { prods: m, designs: designs };
 }
 
 function newOrder_(p) {
   if (p.website) return { ok: true, id: "0", total: 0 };   // spam trap
   const name = clean_(p.name, 80), phone = clean_(p.phone, 30);
   if (!name || String(phone).replace(/\D/g, "").length < 9) return { ok: false, error: "details" };
-  const prods = products_();
+  const site = products_(), prods = site.prods;
   let total = 0;
   const lines = [], cases = [];
   (Array.isArray(p.items) ? p.items : []).slice(0, 30).forEach(function (it) {
@@ -389,8 +391,10 @@ function newOrder_(p) {
   const data = cases.map(function (c, i) {
     const d = sent[c.key] || {};
     const img = String(d.image || "");
+    const designId = c.kind === "t" && d.design && site.designs[d.design] ? String(d.design) : "";
     return { n: i + 1, product: c.product, kind: c.kind, model: clean_(d.model, 60),
-      verse: c.kind === "t" ? clean_(d.verse, 200) : "", text: c.kind === "p" ? clean_(d.text, 120) : "",
+      design: designId, designName: designId ? clean_(site.designs[designId], 120) : "",
+      verse: c.kind === "t" && !designId ? clean_(d.verse, 200) : "", text: c.kind === "p" ? clean_(d.text, 120) : "",
       image: c.kind === "p" && /^data:image\/(jpeg|png|webp);base64,/.test(img) && img.length < 12e6 ? img : "", file: "" };
   });
 
@@ -429,7 +433,7 @@ function newOrder_(p) {
   }
   const readable = data.map(function (d) {
     return "מגן " + d.n + " · " + (d.kind === "t" ? "תורה" : "אישי") + " · " + d.product + " · דגם: " + (d.model || "—") +
-      (d.kind === "t" ? " · " + (d.verse || "—") : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
+      (d.kind === "t" ? " · " + (d.designName ? "עיצוב: " + d.designName : (d.verse || "—")) : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
   }).join("\n");
   data.forEach(function (d) { delete d.image; });
   const sh = sheet_();
@@ -525,6 +529,10 @@ function markPaid_(p) {
     s.payment = Object.assign({ provider: "", url: "PAYMENT_LINK_HERE", button: "לתשלום" }, s.payment || {});
     if (!s.payment.url) s.payment.url = "PAYMENT_LINK_HERE";
     delete s.payment.enabled; delete s.whatsapp;
+    if (!Array.isArray(c.torahDesigns)) c.torahDesigns = [];
+    c.headings = c.headings || {};
+    if (c.headings.catalogTitle == null) c.headings.catalogTitle = "עיצובי תורה";
+    if (c.headings.catalogSub == null) c.headings.catalogSub = "בחרו את העיצוב שמדבר אליכם – כל העיצובים באותו מחיר.";
     return c;
   }
   norm(ORIGINAL); norm(C);
@@ -640,6 +648,18 @@ function markPaid_(p) {
       </div>`).join("")}
       <button class="add-btn" data-add="faq">+ הוספת שאלה</button>`,
 
+    designs: () => `
+      <h2>עיצובי תורה</h2>
+      <div class="hint">כל עיצוב מופיע באתר בגלריה "${esc(C.headings.catalogTitle || "עיצובי תורה")}", במחיר של מגן תורה בודד (${ils(priceOf("torah"))}). בחבילות, הלקוח בוחר עיצוב לכל מגן תורה מתוך התמונות. כל עוד אין עיצובים, הלקוח בוחר פסוק מרשימה.</div>
+      <div class="card">${text("כותרת הגלריה", "headings.catalogTitle")}${text("משפט מתחת לכותרת", "headings.catalogSub")}</div>
+      ${C.torahDesigns.map((x, i) => `<div class="card">
+        <div class="card-head"><b>${esc(x.name || "עיצוב חדש")} ${x.visible === false ? '<span class="pill off">מוסתר</span>' : ""}${!x.image ? ' <span class="pill off">חסרה תמונה</span>' : ""}</b>${listBtns("torahDesigns", i, C.torahDesigns.length)}</div>
+        ${image("תמונת העיצוב", `torahDesigns.${i}.image`, { note: "תמונה לאורך, כמו מגן, נראית הכי טוב." })}
+        ${text("שם העיצוב", `torahDesigns.${i}.name`, { ph: "למשל: הרב עובדיה – אמונה" })}
+        ${check("מוצג באתר", `torahDesigns.${i}.visible`)}
+      </div>`).join("")}
+      <button class="add-btn" data-add="torahDesigns">+ הוספת עיצוב</button>`,
+
     texts: () => `
       <h2>טקסטים נוספים</h2>
       <div class="hint">כותרות של האזורים באתר, שלבי "איך זה עובד", הסיפור וסיום העמוד.</div>
@@ -740,6 +760,8 @@ function markPaid_(p) {
       return !q || [o.id, o.name, o.phone].some(x => String(x).toLowerCase().includes(q));
     });
   }
+  // the picture of a catalog design, taken from the site's own design list
+  const designImg = c => { const d = c.design && (C.torahDesigns || []).find(x => x.id === c.design); return d ? d.image : ""; };
   function ordList() {
     if (ORD.error) return `<div class="card warn">${esc(ORD.error)}</div>`;
     if (!ORD.list) return `<div class="empty-o">טוען הזמנות…</div>`;
@@ -754,10 +776,11 @@ function markPaid_(p) {
       <div class="o-items">${esc(o.items)}</div>
       ${(o.cases || []).length ? `<div class="cases">${o.cases.map(c => `<div class="cs">
         ${c.file ? `<button class="cs-img" data-full="${esc(c.file)}" title="הגדלה והורדה"><img data-file="${esc(c.file)}" alt="תמונה למגן ${esc(c.n)}"></button>`
+          : designImg(c) ? `<div class="cs-img"><img src="${esc(designImg(c))}" alt="${esc(c.designName)}"></div>`
           : `<div class="cs-ph ${c.kind === "t" ? "t" : "p"}">${c.kind === "t" ? "✡" : "✎"}</div>`}
         <div class="cs-t"><b>מגן ${esc(c.n)}</b> · ${c.kind === "t" ? "תורה" : "אישי"} <small>${esc(c.product)}</small>
           <div>📱 <span dir="ltr">${esc(c.model || "—")}</span></div>
-          ${c.kind === "t" ? `<div class="cs-verse">״${esc(c.verse || "—")}״</div>` : (c.text ? `<div>✎ ${esc(c.text)}</div>` : "")}
+          ${c.kind === "t" ? (c.designName ? `<div class="cs-verse">עיצוב: ${esc(c.designName)}</div>` : `<div class="cs-verse">״${esc(c.verse || "—")}״</div>`) : (c.text ? `<div>✎ ${esc(c.text)}</div>` : "")}
           ${c.fileError ? `<div class="o-memo">התמונה לא נשמרה – בקשו אותה מהלקוח</div>` : ""}
         </div></div>`).join("")}</div>` : ""}
       ${o.notes ? `<div class="o-notes">${esc(o.notes)}</div>` : ""}
@@ -896,7 +919,8 @@ function markPaid_(p) {
     products: () => ({ id: "p" + Date.now(), en: "", he: "מוצר חדש", t: 1, p: 0, price: 69, badge: "", gold: false, image: "", visible: true }),
     testimonials: () => ({ name: "", detail: "", text: "", stars: 5, photo: "" }),
     faq: () => ({ q: "", a: "" }),
-    steps: () => ({ title: "", text: "" })
+    steps: () => ({ title: "", text: "" }),
+    torahDesigns: () => ({ id: "d" + Date.now().toString(36), name: "", image: "", visible: true })
   };
 
   function renderTab(keepScroll) {
@@ -995,12 +1019,42 @@ function markPaid_(p) {
   }
 
   /* ---------- save / backup ---------- */
-  const fileText = () => "window.SITE_CONTENT = " + JSON.stringify(C, null, 2) + ";\n";
+  const textOf = data => "window.SITE_CONTENT = " + JSON.stringify(data, null, 2) + ";\n";
+  const fileText = () => textOf(C);   // backups keep the pictures inside, so one file restores everything
+
+  // When saving to the site, every picture uploaded in the dashboard becomes its own file (media/…),
+  // so content.js stays small and the site loads fast even with many designs.
+  // The name comes from the picture itself, so an unchanged picture is never uploaded twice.
+  const MEDIA_RE = /^data:image\/(jpeg|png|webp|gif);base64,/;
+  function hashStr(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+  async function withMediaFiles(writeFile) {
+    const out = clone(C);
+    const walk = async o => {
+      for (const k of Object.keys(o)) {
+        const v = o[k];
+        if (typeof v === "string" && MEDIA_RE.test(v)) {
+          const ext = { jpeg: "jpg", png: "png", webp: "webp", gif: "gif" }[v.match(MEDIA_RE)[1]];
+          const path = `media/${hashStr(v)}.${ext}`;
+          await writeFile(path, v.slice(v.indexOf(",") + 1));
+          o[k] = path;
+        } else if (v && typeof v === "object") await walk(v);
+      }
+    };
+    await walk(out);
+    return out;
+  }
 
   function problems() {
     const out = [];
     C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם בעברית."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); });
     if (!payLive()) out.push("עדיין אין קישור תשלום אמיתי – לקוחות לא יוכלו לשלם באתר.");
+    C.torahDesigns.forEach(x => { if (x.visible !== false && !x.image) out.push(`לעיצוב "${x.name || "בלי שם"}" אין תמונה, ולכן הוא לא יוצג באתר.`); });
     return out;
   }
 
@@ -1031,6 +1085,18 @@ function markPaid_(p) {
     return btoa(bin);
   }
 
+  async function ghPutMedia(g, path, b64) {
+    const url = `https://api.github.com/repos/${g.repo}/contents/${path}`;
+    const head = await fetch(url + "?ref=main", { headers: ghHeaders(g), cache: "no-store" });
+    if (head.ok) return;                                   // already on the site
+    if (head.status === 401 || head.status === 403) throw new Error("auth");
+    toast("מעלה תמונות…");
+    const res = await fetch(url, { method: "PUT", headers: { ...ghHeaders(g), "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "תמונה מהדשבורד", content: b64, branch: "main" }) });
+    if (res.status === 401 || res.status === 403) throw new Error("auth");
+    if (!res.ok && res.status !== 422) throw new Error("other");   // 422 = the same picture was just uploaded
+  }
+
   async function ghSave(g) {
     toast("שומר…");
     const head = await fetch(ghUrl(g) + "?ref=main", { headers: ghHeaders(g), cache: "no-store" });
@@ -1039,7 +1105,7 @@ function markPaid_(p) {
     const sha = head.ok ? (await head.json()).sha : undefined;
     const res = await fetch(ghUrl(g), {
       method: "PUT", headers: { ...ghHeaders(g), "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "עדכון תוכן מהדשבורד", content: toBase64(fileText()), sha, branch: "main" })
+      body: JSON.stringify({ message: "עדכון תוכן מהדשבורד", content: toBase64(textOf(await withMediaFiles((path, b64) => ghPutMedia(g, path, b64)))), sha, branch: "main" })
     });
     if (res.status === 401 || res.status === 403 || res.status === 404) throw new Error("auth");
     if (res.status === 409) throw new Error("conflict");
@@ -1101,8 +1167,15 @@ function markPaid_(p) {
           catch (e) { toast("זו לא תיקיית האתר – בחרו את התיקייה 613-case"); return; }
           dirHandle = h;
         }
+        const data = await withMediaFiles(async (path, b64) => {
+          const dir = await dirHandle.getDirectoryHandle("media", { create: true });
+          const name = path.split("/")[1];
+          try { await dir.getFileHandle(name); return; } catch (e) {}      // already there
+          const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+          const f = await (await dir.getFileHandle(name, { create: true })).createWritable(); await f.write(bin); await f.close();
+        });
         const fh = await dirHandle.getFileHandle("content.js", { create: true });
-        const w = await fh.createWritable(); await w.write(fileText()); await w.close();
+        const w = await fh.createWritable(); await w.write(textOf(data)); await w.close();
         ORIGINAL = clone(C); markSaved(); toast("נשמר! האתר מעודכן ✓"); return;
       } catch (e) {
         if (e && e.name === "AbortError") return;

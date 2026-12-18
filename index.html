@@ -234,6 +234,28 @@
   .done .num b{color:var(--ink);font-size:18px}
   .done p{color:var(--ink-2);margin-bottom:22px}
   .done .btn{width:100%;margin-bottom:10px}
+  /* Torah designs catalog */
+  #catalog{padding-top:90px}
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
+  .dcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:.3s}
+  .dcard:hover{transform:translateY(-5px);box-shadow:0 26px 50px -26px rgba(0,0,0,.28)}
+  .dimg{aspect-ratio:3/4;background:var(--cream);overflow:hidden}
+  .dimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .dinfo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .dinfo h3{font-size:16px;font-weight:500;line-height:1.4}
+  .dbottom{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+  .dbottom b{font-size:20px;font-weight:500}
+  .dbottom .add{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;transition:.2s}
+  .dbottom .add:hover{background:#fff;color:var(--ink)}
+  .dbottom .add.done{background:#2f7a4c;border-color:#2f7a4c;color:#fff}
+  @media (max-width:560px){.dgrid{grid-template-columns:1fr 1fr;gap:12px}.dinfo{padding:12px}.dbottom{flex-direction:column;align-items:stretch;gap:8px}.dbottom b{font-size:17px}}
+  /* design picker in the cart */
+  .dpick{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 8px;margin-top:4px;border-radius:12px;border:1px solid transparent}
+  .dp{flex:none;width:74px;scroll-snap-align:start;border:2px solid transparent;border-radius:12px;padding:0;background:none;cursor:pointer;overflow:hidden}
+  .dp img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:10px}
+  .dp.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--gold)}
+  .dname{color:var(--ink);font-weight:500}
+
   /* cart: design per case */
   .cart-sec{font-family:"Frank Ruhl Libre",serif;font-size:19px;font-weight:500;margin:22px 0 10px}
   .case-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
@@ -324,6 +346,7 @@
       <span data-brand></span>
     </a>
     <nav class="links">
+      <a href="#catalog" id="navCatalog">עיצובי תורה</a>
       <a href="#styles">העיצובים</a>
       <a href="#shop">חנות</a>
       <a href="#how">איך זה עובד</a>
@@ -362,6 +385,18 @@
       <p data-h="stylesSub"></p>
     </div>
     <div class="style-grid" id="styleGrid"></div>
+  </div>
+</section>
+
+<!-- TORAH DESIGNS CATALOG (hidden until designs are added in the dashboard) -->
+<section id="catalog">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">קטלוג</div>
+      <h2 data-h="catalogTitle"></h2>
+      <p data-h="catalogSub"></p>
+    </div>
+    <div class="dgrid" id="dgrid"></div>
   </div>
 </section>
 
@@ -508,6 +543,8 @@
       <div class="logo-mark">${esc(C.settings.brand)}</div></div>`;
 
   let filter = "all";
+  // Torah designs: a fixed catalog managed in the dashboard. Every design costs the same as the single Torah case.
+  const catalog = () => (C.torahDesigns || []).filter(d => d.visible !== false && d.image);
 
   function renderAll() {
     const S = C.settings, H = C.headings || {};
@@ -537,6 +574,8 @@
       ? `<img class="hero-img" src="${esc(S.heroImage)}" alt="">`
       : `<div class="glow"></div>${mockPersonal("c2")}${mockTorah("c1")}`;
 
+    const designList = catalog(), torahProd = byId("torah"), canBuy = torahProd && torahProd.visible !== false;
+
     // style cards
     $("#styleGrid").innerHTML = ["torah", "personal"].map(key => {
       const st = C.styles[key], prod = byId(key);
@@ -546,9 +585,19 @@
         <h3>${esc(st.title)}</h3>
         ${prod ? `<div class="price"><b>${ils(prod.price)}</b> למגן</div>` : ""}
         <ul>${bullets}</ul>
-        ${prod && prod.visible !== false ? `<button class="btn btn-dark" onclick="addToCart('${key}')">הוספה לסל</button>` : ""}
+        ${key === "torah" && designList.length ? `<a href="#catalog" class="btn btn-dark">לכל עיצובי התורה</a>`
+          : prod && prod.visible !== false ? `<button class="btn btn-dark" onclick="addToCart('${key}')">הוספה לסל</button>` : ""}
       </div></div>`;
     }).join("");
+
+    // Torah designs catalog
+    $("#catalog").style.display = designList.length ? "" : "none";
+    $("#navCatalog").style.display = designList.length ? "" : "none";
+    $("#dgrid").innerHTML = designList.map(d => `<article class="dcard">
+        <div class="dimg"><img src="${esc(d.image)}" alt="${esc(d.name)}" loading="lazy"></div>
+        <div class="dinfo"><h3>${esc(d.name)}</h3>
+          <div class="dbottom">${canBuy ? `<b>${ils(torahProd.price)}</b><button class="add" onclick="addDesign('${esc(d.id)}', this)">הוספה לסל</button>` : ""}</div>
+        </div></article>`).join("");
 
     // filters + products
     const present = [...new Set(vis.map(cat))];
@@ -650,7 +699,18 @@
     });
     return out;
   }
-  const D = key => (designs[key] = designs[key] || { model: "", verse: "", verseText: "", text: "" });
+  const D = key => (designs[key] = designs[key] || { model: "", design: "", verse: "", verseText: "", text: "" });
+
+  // a design from the gallery: one more single Torah case, with that design already chosen
+  function addDesign(id, btn) {
+    const p = byId("torah"); if (!p || p.visible === false) return;
+    cart.torah = (cart.torah || 0) + 1;
+    D(`torah:${cart.torah - 1}:t0`).design = id;
+    save(); saveDesigns(); updateCart();
+    const d = catalog().find(x => x.id === id);
+    toast(`נוסף לסל ✓ ${d ? d.name : ""}`);
+    if (btn) { btn.classList.add("done"); btn.textContent = "נוסף ✓"; setTimeout(() => { btn.classList.remove("done"); btn.textContent = "הוספה לסל"; }, 1400); }
+  }
 
   function addToCart(id, btn) {
     cart[id] = (cart[id] || 0) + 1; save(); updateCart();
@@ -670,6 +730,9 @@
     const vs = verses();
     if (d.verse && d.verse !== "__other" && !vs.includes(d.verse)) d.verse = "";   // that verse was removed from the list
     const isOther = d.verse === "__other";
+    const designList = catalog();
+    if (d.design && !designList.some(x => x.id === d.design)) d.design = "";   // that design was removed
+    const chosen = designList.find(x => x.id === d.design);
     const kindName = c.kind === "t" ? "עיצוב תורה" : "עיצוב אישי";
     return `<div class="case-card" data-card="${esc(c.key)}">
       <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag ${c.kind}">${kindName}</span><small>${esc(c.p.en || c.p.he)}</small></div>
@@ -677,7 +740,12 @@
         <input list="phoneModels" data-k="${esc(c.key)}" data-f="model" value="${esc(d.model)}" placeholder="למשל: iPhone 15 Pro" autocomplete="off">
       </label>
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
-      ${c.kind === "t" ? `
+      ${c.kind === "t" && designList.length ? `
+        <div class="fl">עיצוב: <span class="dname" data-dname="${esc(c.key)}">${chosen ? esc(chosen.name) : "בחרו מהתמונות"}</span>
+          <div class="dpick" data-pickwrap="${esc(c.key)}">${designList.map(x => `<button type="button" class="dp ${x.id === d.design ? "on" : ""}"
+            data-pick="${esc(c.key)}" data-design="${esc(x.id)}" title="${esc(x.name)}" aria-label="${esc(x.name)}"><img src="${esc(x.image)}" alt="" loading="lazy"></button>`).join("")}</div>
+        </div>
+      ` : c.kind === "t" ? `
         <label class="fl">פסוק או ברכה
           <select data-k="${esc(c.key)}" data-f="verse">
             <option value="">בחרו…</option>
@@ -751,6 +819,14 @@
       caseList().forEach(c => D(c.key).model = m); saveDesigns(); updateCart(); toast("הדגם הועתק לכל המגנים ✓");
     }
     if (b.dataset.rmimg) { delete images[b.dataset.rmimg]; updateCart(); }
+    if (b.dataset.pick) {
+      const key = b.dataset.pick, id = b.dataset.design;
+      D(key).design = id; saveDesigns();
+      const wrap = b.closest(".dpick"); wrap.classList.remove("err");
+      wrap.querySelectorAll(".dp").forEach(x => x.classList.toggle("on", x === b));
+      const nm = document.querySelector(`[data-dname="${key}"]`), dd = catalog().find(x => x.id === id);
+      if (nm && dd) nm.textContent = dd.name;
+    }
   });
 
   // pictures are shrunk to print size (up to 2400px) and kept as JPEG
@@ -778,7 +854,9 @@
     caseList().forEach((c, i) => {
       const d = D(c.key), n = i + 1;
       if (!d.model.trim()) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
-      if (c.kind === "t") {
+      if (c.kind === "t" && catalog().length) {
+        if (!d.design) bad.push([`[data-pickwrap="${c.key}"]`, `לא נבחר עיצוב במגן ${n}`]);
+      } else if (c.kind === "t") {
         if (!d.verse) bad.push([`[data-k="${c.key}"][data-f=verse]`, `לא נבחר פסוק במגן ${n}`]);
         else if (d.verse === "__other" && !d.verseText.trim()) bad.push([`[data-k="${c.key}"][data-f=verseText]`, `חסר הטקסט במגן ${n}`]);
       } else if (!images[c.key] && !d.text.trim() && !sentAlready) bad.push([`[data-k="${c.key}"][data-f=text]`, `במגן ${n} צריך תמונה או טקסט`]);
@@ -833,7 +911,9 @@
       items: Object.entries(cart).map(([id, q]) => ({ id, q })),
       designs: caseList().map(c => {
         const d = D(c.key);
-        return { key: c.key, model: d.model.trim(), verse: d.verse === "__other" ? d.verseText.trim() : d.verse,
+        const dz = c.kind === "t" ? catalog().find(x => x.id === d.design) : null;
+        return { key: c.key, model: d.model.trim(), design: dz ? dz.id : "", designName: dz ? dz.name : "",
+          verse: dz ? "" : d.verse === "__other" ? d.verseText.trim() : d.verse,
           text: (d.text || "").trim(), image: images[c.key] ? images[c.key].data : "" };
       })
     };
