@@ -15,7 +15,8 @@ window.SITE_CONTENT = {
       "url": "PAYMENT_LINK_HERE",
       "button": "לתשלום"
     },
-    "githubRepo": "abotbolabotbol58-afk/613-case"
+    "githubRepo": "abotbolabotbol58-afk/613-case",
+    "phoneModels": "iPhone 15\niPhone 15 Plus\niPhone 15 Pro\niPhone 15 Pro Max\niPhone 16\niPhone 16e\niPhone 16 Plus\niPhone 16 Pro\niPhone 16 Pro Max\niPhone 17\niPhone Air\niPhone 17 Pro\niPhone 17 Pro Max\niPhone 18\niPhone 18 Pro\niPhone 18 Pro Max\nSamsung Galaxy S24\nSamsung Galaxy S24+\nSamsung Galaxy S24 Ultra\nSamsung Galaxy S24 FE\nSamsung Galaxy S25\nSamsung Galaxy S25+\nSamsung Galaxy S25 Ultra\nSamsung Galaxy S25 Edge\nSamsung Galaxy S25 FE\nSamsung Galaxy S26\nSamsung Galaxy S26+\nSamsung Galaxy S26 Ultra"
   },
   "headings": {
     "stylesTitle": "בחרו את הסגנון שמדבר אליכם",

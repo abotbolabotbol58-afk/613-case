@@ -234,6 +234,20 @@
   .done .num b{color:var(--ink);font-size:18px}
   .done p{color:var(--ink-2);margin-bottom:22px}
   .done .btn{width:100%;margin-bottom:10px}
+  /* phone model window */
+  .mp-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}
+  .mp-bg.show{display:flex}
+  .mp{background:var(--paper);border-radius:20px;padding:28px 24px 22px;width:100%;max-width:420px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+  .mp h3{font-family:"Frank Ruhl Libre",serif;font-size:26px;font-weight:500;margin-bottom:4px}
+  .mp-name{color:var(--muted);font-size:15px;margin-bottom:16px}
+  .mp select{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .mp select:focus{outline:none;border-color:var(--ink)}
+  .mp-note{font-size:13.5px;color:var(--ink-2);margin-top:10px}
+  .mp-acts{display:flex;gap:10px;margin-top:18px}
+  .mp-acts .btn{flex:1;padding:14px}
+  .mp-help{font-size:12.5px;color:var(--muted);margin-top:14px;text-align:center}
+  .mp-bg.show ~ .toast{bottom:auto;top:24px}
+
   /* Torah designs catalog */
   #catalog{padding-top:90px}
   .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
@@ -510,8 +524,22 @@
     <div class="total"><span>סה״כ</span><b id="cartTotal">₪0</b></div>
     <div id="checkoutActions"></div>
   </div>
-  <datalist id="phoneModels"></datalist>
 </aside>
+
+<!-- phone model, asked before anything goes into the cart -->
+<div class="mp-bg" id="modelPicker" onclick="if (event.target === this) closeModelPicker()">
+  <div class="mp" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+    <h3 id="mpTitle">לאיזה טלפון המגן?</h3>
+    <div class="mp-name" id="mpName"></div>
+    <select id="mpSelect" aria-label="דגם הטלפון"></select>
+    <div class="mp-note" id="mpNote">הדגם יחול על כל המגנים בחבילה. בסל אפשר לשנות כל מגן בנפרד.</div>
+    <div class="mp-acts">
+      <button class="btn btn-dark" onclick="confirmModel()">הוספה לסל</button>
+      <button class="btn btn-light" onclick="closeModelPicker()">ביטול</button>
+    </div>
+    <div class="mp-help">כרגע אנחנו מייצרים מגנים לדגמים שברשימה בלבד.</div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -683,10 +711,15 @@
     store.set("613designs", light); store.set("613info", info);
   };
 
-  const MODELS = ["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16 Plus", "iPhone 16", "iPhone 15 Pro Max", "iPhone 15 Pro", "iPhone 15 Plus", "iPhone 15",
-    "iPhone 14 Pro Max", "iPhone 14 Pro", "iPhone 14", "iPhone 13 Pro Max", "iPhone 13", "iPhone 12", "iPhone SE",
-    "Samsung Galaxy S24 Ultra", "Samsung Galaxy S24", "Samsung Galaxy S23", "Samsung Galaxy A55", "Samsung Galaxy A35", "Samsung Galaxy A15",
-    "Xiaomi Redmi Note 13", "Google Pixel 8"];
+  // the phone models customers can order (edited in the dashboard, under מוצרים ומחירים)
+  const phoneModels = () => String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
+  const brandOf = m => /^iphone/i.test(m) ? "Apple" : /samsung|galaxy/i.test(m) ? "Samsung" : "דגמים נוספים";
+  function modelOptions(selected) {
+    const groups = {};
+    phoneModels().forEach(m => (groups[brandOf(m)] = groups[brandOf(m)] || []).push(m));
+    return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(m =>
+      `<option ${m === selected ? "selected" : ""}>${esc(m)}</option>`).join("")}</optgroup>`).join("");
+  }
   const verses = () => String((C.styles.torah || {}).verses || "").split("\n").map(s => s.trim()).filter(Boolean);
 
   function caseList() {
@@ -702,23 +735,46 @@
   }
   const D = key => (designs[key] = designs[key] || { model: "", design: "", verse: "", verseText: "", text: "" });
 
-  // a design from the gallery: one more single Torah case, with that design already chosen
-  function addDesign(id, btn) {
-    const p = byId("torah"); if (!p || p.visible === false) return;
-    cart.torah = (cart.torah || 0) + 1;
-    D(`torah:${cart.torah - 1}:t0`).design = id;
-    save(); saveDesigns(); updateCart();
-    const d = catalog().find(x => x.id === id);
-    toast(`נוסף לסל ✓ ${d ? d.name : ""}`);
-    if (btn) { btn.classList.add("done"); btn.textContent = "נוסף ✓"; setTimeout(() => { btn.classList.remove("done"); btn.textContent = "הוספה לסל"; }, 1400); }
+  // Every "add to cart" first asks which phone the case is for (required).
+  // A bundle gets that model on all its cases; each case can still be changed in the cart.
+  // A design from the gallery is one more single Torah case, with that design already chosen.
+  let pendingAdd = null;
+  function askModel(id, design, btn) {
+    const p = byId(id); if (!p || p.visible === false) return;
+    if (!phoneModels().length) { toast("ההזמנות באתר ייפתחו בקרוב"); return; }
+    pendingAdd = { id, design, btn };
+    const dz = design ? catalog().find(x => x.id === design) : null;
+    $("#mpName").textContent = dz ? dz.name : label(p);
+    $("#mpNote").style.display = count(p) > 1 ? "" : "none";
+    const last = store.get("613lastModel", "");
+    $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) ? last : "");
+    $("#mpSelect").classList.remove("err");
+    $("#modelPicker").classList.add("show");
+    setTimeout(() => $("#mpSelect").focus(), 60);
   }
-
-  function addToCart(id, btn) {
-    cart[id] = (cart[id] || 0) + 1; save(); updateCart();
+  function closeModelPicker() { $("#modelPicker").classList.remove("show"); pendingAdd = null; }
+  function confirmModel() {
+    const m = $("#mpSelect").value;
+    if (!m) { $("#mpSelect").classList.add("err"); toast("בחרו את דגם הטלפון"); return; }
+    const { id, design, btn } = pendingAdd;
+    closeModelPicker(); store.set("613lastModel", m);
+    doAdd(id, m, design, btn);
+  }
+  function doAdd(id, model, design, btn) {
     const p = byId(id);
-    toast(`נוסף לסל ✓ ${p.en || p.he}`);
+    cart[id] = (cart[id] || 0) + 1;
+    const c = cart[id] - 1;
+    const fresh = () => ({ model, design: "", verse: "", verseText: "", text: "" });
+    for (let i = 0; i < Number(p.t || 0); i++) designs[`${id}:${c}:t${i}`] = { ...fresh(), design: design && i === 0 ? design : "" };
+    for (let i = 0; i < Number(p.p || 0); i++) { designs[`${id}:${c}:p${i}`] = fresh(); delete images[`${id}:${c}:p${i}`]; }
+    save(); saveDesigns(); updateCart();
+    const dz = design ? catalog().find(x => x.id === design) : null;
+    toast(`נוסף לסל ✓ ${dz ? dz.name : (p.en || p.he)}`);
     if (btn) { btn.classList.add("done"); btn.textContent = "נוסף ✓"; setTimeout(() => { btn.classList.remove("done"); btn.textContent = "הוספה לסל"; }, 1400); }
   }
+  function addToCart(id, btn) { askModel(id, null, btn); }
+  function addDesign(id, btn) { askModel("torah", id, btn); }
+
   function changeQty(id, d) {
     cart[id] = (cart[id] || 0) + d;
     if (cart[id] <= 0) delete cart[id];
@@ -729,6 +785,7 @@
   function caseCard(c, n, total) {
     const d = D(c.key), img = images[c.key];
     const vs = verses();
+    if (d.model && !phoneModels().includes(d.model)) d.model = "";   // not on the list (any more)
     if (d.verse && d.verse !== "__other" && !vs.includes(d.verse)) d.verse = "";   // that verse was removed from the list
     const isOther = d.verse === "__other";
     const designList = catalog();
@@ -738,7 +795,7 @@
     return `<div class="case-card" data-card="${esc(c.key)}">
       <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag ${c.kind}">${kindName}</span><small>${esc(c.p.en || c.p.he)}</small></div>
       <label class="fl">דגם הטלפון
-        <input list="phoneModels" data-k="${esc(c.key)}" data-f="model" value="${esc(d.model)}" placeholder="למשל: iPhone 15 Pro" autocomplete="off">
+        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model)}</select>
       </label>
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
       ${c.kind === "t" && designList.length ? `
@@ -784,7 +841,7 @@
       const p = byId(id);
       return `<div class="line-item">
         <div><div class="nm">${labelHtml(p)}</div><div class="sm">${contains(p)} · ${ils(p.price)}</div></div>
-        <div class="qty"><button onclick="changeQty('${esc(id)}',1)" aria-label="עוד אחד">+</button><span>${q}</span><button onclick="changeQty('${esc(id)}',-1)" aria-label="אחד פחות">−</button></div>
+        <div class="qty"><button onclick="addToCart('${esc(id)}')" aria-label="עוד אחד">+</button><span>${q}</span><button onclick="changeQty('${esc(id)}',-1)" aria-label="אחד פחות">−</button></div>
       </div>`;
     }).join("") + `
       <h4 class="cart-sec">העיצוב של כל מגן</h4>
@@ -809,6 +866,7 @@
   });
   $("#cartBody").addEventListener("change", e => {
     const el = e.target;
+    if (el.matches("select[data-f=model]")) { D(el.dataset.k).model = el.value; el.classList.remove("err"); saveDesigns(); }
     if (el.matches("select[data-f=verse]")) { D(el.dataset.k).verse = el.value; saveDesigns(); updateCart(); }   // show or hide the free-text field
     if (el.dataset.upload) { pickImage(el.dataset.upload, el.files[0]); el.value = ""; }
   });
@@ -854,7 +912,7 @@
     const bad = [];
     caseList().forEach((c, i) => {
       const d = D(c.key), n = i + 1;
-      if (!d.model.trim()) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
+      if (!phoneModels().includes(d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
       if (c.kind === "t" && catalog().length) {
         if (!d.design) bad.push([`[data-pickwrap="${c.key}"]`, `לא נבחר עיצוב במגן ${n}`]);
       } else if (c.kind === "t") {
@@ -1005,14 +1063,16 @@
   let tt;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2000); }
 
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { if ($("#modelPicker").classList.contains("show")) closeModelPicker(); else closeCart(); }
+    if (e.key === "Enter" && e.target.id === "mpSelect") confirmModel();
+  });
 
   // live preview from the dashboard
   if (PREVIEW) window.addEventListener("message", e => {
     if (e.data && e.data.type === "613-content") { C = e.data.content; renderAll(); }
   });
 
-  $("#phoneModels").innerHTML = MODELS.map(m => `<option value="${m}">`).join("");
   renderAll();
   if (location.hash === "#cart") openCart();   // "back to cart" from a failed payment
 

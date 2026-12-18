@@ -530,6 +530,7 @@ function markPaid_(p) {
     if (!s.payment.url) s.payment.url = "PAYMENT_LINK_HERE";
     delete s.payment.enabled; delete s.whatsapp;
     if (!Array.isArray(c.torahDesigns)) c.torahDesigns = [];
+    if (s.phoneModels == null) s.phoneModels = (window.SITE_CONTENT.settings || {}).phoneModels || "";
     c.headings = c.headings || {};
     if (c.headings.catalogTitle == null) c.headings.catalogTitle = "עיצובי תורה";
     if (c.headings.catalogSub == null) c.headings.catalogSub = "בחרו את העיצוב שמדבר אליכם – כל העיצובים באותו מחיר.";
@@ -613,7 +614,11 @@ function markPaid_(p) {
           ${image("תמונת מוצר (לא חובה)", `products.${i}.image`)}
         </div>`;
       }).join("")}
-      <button class="add-btn" data-add="products">+ הוספת מוצר</button>`,
+      <button class="add-btn" data-add="products">+ הוספת מוצר</button>
+      <div class="card" style="margin-top:14px">
+        <div class="card-head"><b>דגמי טלפון שאפשר להזמין</b><span class="pill">${String(C.settings.phoneModels || "").split("\n").filter(x => x.trim()).length} דגמים</span></div>
+        ${area("כל שורה = דגם אחד", "settings.phoneModels", { note: "הלקוח חייב לבחור דגם מהרשימה לפני ההוספה לסל. דגם שתמחקו ייעלם מהאתר מיד אחרי השמירה." })}
+      </div>`,
 
     styles: () => `
       <h2>שני העיצובים</h2>
@@ -1054,6 +1059,7 @@ function markPaid_(p) {
     const out = [];
     C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם בעברית."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); });
     if (!payLive()) out.push("עדיין אין קישור תשלום אמיתי – לקוחות לא יוכלו לשלם באתר.");
+    if (!String(C.settings.phoneModels || "").trim()) out.push("רשימת דגמי הטלפון ריקה – לקוחות לא יוכלו להוסיף מוצרים לסל.");
     C.torahDesigns.forEach(x => { if (x.visible !== false && !x.image) out.push(`לעיצוב "${x.name || "בלי שם"}" אין תמונה, ולכן הוא לא יוצג באתר.`); });
     return out;
   }
