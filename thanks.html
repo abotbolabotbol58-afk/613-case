@@ -23,7 +23,6 @@
   p{color:var(--ink-2);font-size:17px;line-height:1.65;margin-bottom:28px}
   .btn{display:flex;align-items:center;justify-content:center;padding:15px 26px;border-radius:999px;font-size:16px;font-weight:500;border:1px solid var(--ink);text-decoration:none;color:#fff;background:var(--ink);margin-bottom:10px}
   .btn.light{background:transparent;color:var(--ink)}
-  .btn.wa{background:#1f7a4d;border-color:#1f7a4d}
 </style>
 </head>
 <body>
@@ -37,19 +36,17 @@
   const id = (q.get("order") || q.get("more_info") || q.get("cField1") || "").replace(/[^\w-]/g, "").slice(0, 20);
   const failed = /^(fail|failed|error|cancel|canceled|cancelled|0|false)$/i.test(q.get("status") || q.get("success") || "");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  let wa = String(C.settings.whatsapp || "").replace(/\D/g, ""); if (wa.startsWith("0")) wa = "972" + wa.slice(1);
   document.getElementById("brand").textContent = C.settings.brand || "613 CASE";
   if (!failed) { try { localStorage.removeItem("613cart"); } catch (e) {} }
-  const waLink = text => wa ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(text)}">דברו איתנו בוואטסאפ</a>` : "";
   document.getElementById("card").innerHTML = failed
     ? `<div class="ok bad">!</div><h1>התשלום לא הושלם</h1>
        ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
-       <p>לא חויבתם. אפשר לחזור לחנות ולנסות שוב, או לכתוב לנו ונשמח לעזור.</p>
-       <a class="btn" href="index.html#shop">חזרה לחנות</a>${waLink(`שלום, התשלום להזמנה ${id ? "#" + id : ""} לא עבר`)}`
+       <p>לא חויבתם. המוצרים עדיין מחכים לכם בסל, ואפשר לנסות שוב.</p>
+       <a class="btn" href="index.html#cart">חזרה לסל ולתשלום</a><a class="btn light" href="index.html">חזרה לאתר</a>`
     : `<div class="ok">✓</div><h1>תודה! ההזמנה התקבלה</h1>
        ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
-       <p>נחזור אליכם בהקדם בוואטסאפ עם הדמיה לאישור, ורק אחרי האישור נדפיס את המגן.</p>
-       ${waLink(`שלום, ביצעתי הזמנה ${id ? "#" + id : ""} באתר`)}<a class="btn light" href="index.html">חזרה לאתר</a>`;
+       <p>ניצור איתכם קשר בהקדם עם הדמיה לאישור, ורק אחרי האישור נדפיס את המגן.</p>
+       <a class="btn light" href="index.html">חזרה לאתר</a>`;
   document.title = (failed ? "התשלום לא הושלם" : "תודה על ההזמנה") + " | " + (C.settings.brand || "613 CASE");
 }
 </script>

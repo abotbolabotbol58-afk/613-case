@@ -1,7 +1,6 @@
 window.SITE_CONTENT = {
   "settings": {
     "brand": "613 CASE",
-    "whatsapp": "0505555555",
     "announce": "✦ כל מגן מודפס במיוחד בשבילך ✦",
     "heroEyebrow": "613 CASE · Israel",
     "heroTitle": "המגן שמחזיק\nאת מה שחשוב לך",
@@ -12,11 +11,11 @@ window.SITE_CONTENT = {
     "ordersUrl": "",
     "siteUrl": "https://abotbolabotbol58-afk.github.io/613-case/",
     "payment": {
-      "enabled": false,
       "provider": "",
-      "url": "",
-      "button": "מעבר לתשלום מאובטח"
-    }
+      "url": "PAYMENT_LINK_HERE",
+      "button": "לתשלום"
+    },
+    "githubRepo": "abotbolabotbol58-afk/613-case"
   },
   "headings": {
     "stylesTitle": "בחרו את הסגנון שמדבר אליכם",
@@ -149,7 +148,7 @@ window.SITE_CONTENT = {
     },
     {
       "title": "מאשרים הדמיה",
-      "text": "אנחנו שולחים לכם הדמיה בוואטסאפ, ורק אחרי אישור – מדפיסים."
+      "text": "אנחנו שולחים לכם הדמיה לאישור, ורק אחרי אישור – מדפיסים."
     },
     {
       "title": "מקבלים הביתה",
@@ -207,6 +206,6 @@ window.SITE_CONTENT = {
   },
   "final": {
     "title": "הטלפון שלך איתך כל היום.\nשיגיד משהו.",
-    "text": "בחרו עכשיו את המגן שלכם – הדמיה בוואטסאפ לפני כל הדפסה."
+    "text": "בחרו עכשיו את המגן שלכם – הדמיה לאישור לפני כל הדפסה."
   }
 };

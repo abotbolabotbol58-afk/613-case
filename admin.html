@@ -426,7 +426,9 @@ function markPaid_(p) {
     const s = c.settings;
     if (s.ordersUrl == null) s.ordersUrl = "";
     if (s.siteUrl == null) s.siteUrl = "";
-    s.payment = Object.assign({ enabled: false, provider: "", url: "", button: "מעבר לתשלום מאובטח" }, s.payment || {});
+    s.payment = Object.assign({ provider: "", url: "PAYMENT_LINK_HERE", button: "לתשלום" }, s.payment || {});
+    if (!s.payment.url) s.payment.url = "PAYMENT_LINK_HERE";
+    delete s.payment.enabled; delete s.whatsapp;
     return c;
   }
   norm(ORIGINAL); norm(C);
@@ -477,7 +479,6 @@ function markPaid_(p) {
       <div class="hint">הפרטים הבסיסיים של העסק והחלק הראשון שרואים כשנכנסים לאתר.</div>
       <div class="card">
         ${text("שם המותג", "settings.brand", { dir: "ltr" })}
-        ${text("מספר וואטסאפ להזמנות", "settings.whatsapp", { ph: "לדוגמה: 0521234567", dir: "ltr", note: "לכאן יגיעו כל ההזמנות מהאתר." })}
         ${text("פס הודעה עליון", "settings.announce", { note: "השאירו ריק כדי להסתיר את הפס." })}
       </div>
       <div class="card">
@@ -651,7 +652,7 @@ function markPaid_(p) {
     return rows.map(o => `<div class="order ${o.status === "חדשה" ? "is-new" : ""} ${o.payment === "שולם" ? "is-paid" : ""}">
       <div class="o-top"><b>#${esc(o.id)}</b><span class="o-date">${fmtDate(o.date)}</span><span class="o-total">${ils(o.total)}</span></div>
       <div class="o-who"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a>
-        ${waOf(o.phone) ? ` · <a target="_blank" rel="noopener" href="https://wa.me/${waOf(o.phone)}?text=${encodeURIComponent(`שלום ${o.name}, לגבי הזמנה #${o.id} ב-${C.settings.brand}`)}">וואטסאפ ללקוח</a>` : ""}</div>
+</div>
       ${o.address ? `<div class="o-line">📍 ${esc(o.address)}</div>` : ""}
       <div class="o-items">${esc(o.items)}</div>
       ${o.notes ? `<div class="o-notes">${esc(o.notes)}</div>` : ""}
@@ -688,18 +689,18 @@ function markPaid_(p) {
   }
   TABS.orders = () => ordersReady() ? ordersView() : ordersSetup();
 
+  const payLive = () => /^https:\/\//i.test(String(C.settings.payment.url || "").trim());
   TABS.payment = () => {
     const k = ordKeys(), url = C.settings.ordersUrl, site = liveSite() || "https://כתובת-האתר/";
     const P = C.settings.payment;
     return `<h2>תשלום וסליקה</h2>
-      <div class="hint">כאן מחברים את חברת הסליקה. כל עוד התשלום כבוי, ההזמנות באתר נשלחות כמו היום.</div>
-      ${!url ? `<div class="card warn">כדאי להגדיר קודם את מסך <b>ההזמנות</b>, כדי שכל תשלום יקבל מספר הזמנה ויופיע אצלך.</div>` : ""}
-      ${P.enabled && !String(P.url || "").trim() ? `<div class="card warn">התשלום מסומן כפעיל, אבל חסרה כתובת עמוד התשלום. עד שתמלאו אותה, האתר ימשיך בלי תשלום.</div>` : ""}
+      <div class="hint">בסל של האתר יש כפתור "לתשלום" שפותח את עמוד התשלום בלשונית חדשה. כאן שמים את הקישור שמקבלים מחברת הסליקה.</div>
+      ${!payLive() ? `<div class="card warn">עדיין אין קישור תשלום אמיתי (כתוב <b dir="ltr">PAYMENT_LINK_HERE</b>). עד שתדביקו קישור, לקוחות שילחצו "לתשלום" יראו "התשלום באתר ייפתח בקרוב".</div>` : ""}
+      ${!url ? `<div class="card warn">גיליון ההזמנות עוד לא מחובר (במסך <b>הזמנות</b>). בלעדיו, הפרטים שהלקוח כותב בסל (דגם הטלפון, הפסוק, הכתובת) לא נשמרים בשום מקום.</div>` : ""}
       <div class="card">
-        <div style="margin-bottom:14px">${check("תשלום באתר פעיל", "settings.payment.enabled")}</div>
         ${text("שם חברת הסליקה", "settings.payment.provider", { ph: "למשל: Grow, PayPlus, CardCom, Tranzila" })}
-        ${text("כתובת עמוד התשלום", "settings.payment.url", { dir: "ltr", ph: "https://…", note: "את הכתובת מקבלים מחברת הסליקה. אפשר לשלב בה: <b dir=ltr>{amount}</b> סכום · <b dir=ltr>{order}</b> מספר הזמנה · <b dir=ltr>{name}</b> שם · <b dir=ltr>{phone}</b> טלפון · <b dir=ltr>{return}</b> כתובת חזרה לאתר" })}
-        ${text("טקסט הכפתור בסל", "settings.payment.button")}
+        ${text("קישור התשלום", "settings.payment.url", { dir: "ltr", ph: "PAYMENT_LINK_HERE", note: "את הכתובת מקבלים מחברת הסליקה. אפשר לשלב בה: <b dir=ltr>{amount}</b> סכום · <b dir=ltr>{order}</b> מספר הזמנה · <b dir=ltr>{name}</b> שם · <b dir=ltr>{phone}</b> טלפון · <b dir=ltr>{return}</b> כתובת חזרה לאתר" })}
+        ${text("טקסט הכפתור בסל", "settings.payment.button", { ph: "לתשלום" })}
       </div>
       <div class="card"><div class="card-head"><b>כתובות שמוסרים לחברת הסליקה</b></div>
         ${copyRow("אחרי תשלום מוצלח, להחזיר את הלקוח לכאן:", site + "thanks.html")}
@@ -863,9 +864,8 @@ function markPaid_(p) {
 
   function problems() {
     const out = [];
-    if (!String(C.settings.whatsapp || "").replace(/\D/g, "")) out.push("לא הוזן מספר וואטסאפ – לקוחות לא יוכלו לשלוח הזמנה.");
     C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם בעברית."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); });
-    if (C.settings.payment.enabled && !String(C.settings.payment.url || "").trim()) out.push("התשלום מסומן כפעיל אבל אין כתובת לעמוד התשלום – האתר ימשיך בלי תשלום.");
+    if (!payLive()) out.push("עדיין אין קישור תשלום אמיתי – לקוחות לא יוכלו לשלם באתר.");
     return out;
   }
 
@@ -920,7 +920,7 @@ function markPaid_(p) {
   // on GitHub Pages the address tells us the repo: owner.github.io/repo/
   function guessRepo() {
     const m = location.hostname.match(/^([\w-]+)\.github\.io$/i), seg = location.pathname.split("/")[1];
-    return m && seg && !seg.includes(".") ? `${m[1]}/${seg}` : "";
+    return m && seg && !seg.includes(".") ? `${m[1]}/${seg}` : (C.settings.githubRepo || "");
   }
   function openGh() {
     const g = gh() || {};

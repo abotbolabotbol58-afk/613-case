@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>613 CASE | מגנים לטלפון עם נשמה</title>
-<meta name="claude:search" content="חנות אונליין של מגנים לטלפון בעיצוב תורה ובעיצוב אישי, עם חבילות זוג, שלישייה ומשפחה. הלקוח בוחר מוצרים, מוסיף לסל ושולח הזמנה בוואטסאפ. עיצוב נקי בשחור, לבן וזהב, בעברית.">
+<meta name="claude:search" content="חנות אונליין של מגנים לטלפון בעיצוב תורה ובעיצוב אישי, עם חבילות זוג, שלישייה ומשפחה. הלקוח בוחר מוצרים, מוסיף לסל, ממלא פרטים ועובר לתשלום מאובטח. עיצוב נקי בשחור, לבן וזהב, בעברית.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 40%22%3E%3Crect x=%221%22 y=%221%22 width=%2224%22 height=%2238%22 rx=%224.5%22 fill=%22white%22 stroke=%22black%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <meta name="description" content="613 CASE – מגנים לטלפון בעיצוב תורה ובעיצוב אישי. זוגות, שלישיות וחבילות משפחה במחירים משתלמים.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,8 +202,8 @@
   /* cart drawer */
   .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:60}
   .overlay.show{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;top:0;left:0;height:100%;width:min(440px,100%);background:var(--paper);z-index:70;transform:translateX(-100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:20px 0 60px rgba(0,0,0,.15)}
-  .drawer.show{transform:translateX(0)}
+  .drawer{position:fixed;top:0;left:0;height:100%;width:min(440px,100%);background:var(--paper);z-index:70;transform:translateX(-100%);transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s;visibility:hidden;display:flex;flex-direction:column}
+  .drawer.show{transform:translateX(0);visibility:visible;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:20px 0 60px rgba(0,0,0,.15)}
   .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;border-bottom:1px solid var(--line)}
   .drawer-head h3{font-family:"Frank Ruhl Libre",serif;font-size:24px;font-weight:500}
   .x{background:none;border:none;font-size:28px;line-height:1;color:var(--ink-2)}
@@ -431,7 +431,6 @@
       <a href="#shop">חנות</a>
       <a href="#how">איך זה עובד</a>
       <a href="#faq">שאלות</a>
-      <a href="https://wa.me/" data-wa="question" target="_blank" rel="noopener">וואטסאפ</a>
       <a href="admin.html" style="opacity:.55">ניהול</a>
     </nav>
     <div>© <span id="year"></span> <span data-brand dir="ltr"></span>. כל הזכויות שמורות.</div>
@@ -480,7 +479,6 @@
   const label = p => p.en ? `${p.en} – ${p.he}` : p.he;
   const labelHtml = p => p.en ? `<bdi>${esc(p.en)}</bdi> – ${esc(p.he)}` : esc(p.he);
   const contains = p => [p.t ? `${p.t} תורה` : "", p.p ? `${p.p} אישי${p.p > 1 ? "ים" : ""}` : ""].filter(Boolean).join(" · ");
-  const waNumber = () => { let d = String(C.settings.whatsapp || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "972" + d.slice(1); return d; };
 
   const STAR = `<svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2 L20.66 17 L3.34 17 Z M12 22 L3.34 7 L20.66 7 Z"/></svg>`;
   const mockTorah = (cls = "") => `<div class="case torah ${cls}"><div class="cam"><i></i><i></i><i></i><i></i></div>
@@ -634,102 +632,89 @@
   function openCart() { $("#drawer").classList.add("show"); $("#overlay").classList.add("show"); }
   function closeCart() { $("#drawer").classList.remove("show"); $("#overlay").classList.remove("show"); }
 
-  // WhatsApp links are real <a> links (popups are blocked in many places); the address is filled in on click
-  document.addEventListener("click", e => {
-    const a = e.target.closest("a[data-wa]"); if (!a) return;
-    const num = waNumber();
-    if (!num) { e.preventDefault(); toast("מספר הוואטסאפ עוד לא הוגדר"); return; }
-    const text = a.dataset.wa === "order" ? orderMessage() : "שלום, יש לי שאלה על המגנים";
-    if (text === null) { e.preventDefault(); return; }
-    a.href = `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
-  });
-
-  /* ---------- checkout ---------- */
-  // Three ways to finish an order, chosen in the dashboard:
-  // 1. nothing set up      → the order is sent as a WhatsApp message (as before)
-  // 2. orders system on    → the order is saved in the owner's Google Sheet and gets a number
-  // 3. payment page on     → after saving, the customer continues to the payment company's page
+  /* ---------- checkout: order details → payment page in a new tab ---------- */
+  // The payment link comes from the dashboard (תשלום וסליקה). Until a real link is set, it stays the
+  // placeholder PAYMENT_LINK_HERE and the button tells customers that payment opens soon.
+  // If the orders sheet is connected, the order is saved first and gets a number.
+  const PLACEHOLDER = "PAYMENT_LINK_HERE";
   const ordersUrl = () => String(C.settings.ordersUrl || "").trim();
   const PAY = () => C.settings.payment || {};
-  const payOn = () => !!(PAY().enabled && String(PAY().url || "").trim());
+  const payUrl = () => String(PAY().url || "").trim() || PLACEHOLDER;
+  const payReady = () => /^https:\/\//i.test(payUrl());
   const field = id => document.getElementById(id).value.trim();
+  let lastOrder = null;   // reuse the saved order if the customer clicks again without changes
 
   function renderCheckout() {
     const el = $("#checkoutActions"); if (!el) return;
-    if (!ordersUrl() && !payOn()) {
-      el.innerHTML = `<a class="btn wa" href="https://wa.me/" data-wa="order" target="_blank" rel="noopener">שליחת הזמנה בוואטסאפ</a>`;
-      return;
-    }
-    el.innerHTML = `<button class="btn btn-dark" id="placeOrder" onclick="placeOrder()">${esc(payOn() ? (PAY().button || "מעבר לתשלום מאובטח") : "שליחת הזמנה")}</button>
-      ${payOn() ? `<div class="secure">🔒 התשלום מתבצע בעמוד המאובטח של חברת הסליקה</div>` : ""}`;
+    el.innerHTML = `<a class="btn btn-dark" id="payBtn" href="${esc(payUrl())}" target="_blank" rel="noopener">${esc(PAY().button || "לתשלום")}</a>
+      <div class="secure">🔒 התשלום מתבצע בעמוד המאובטח של חברת הסליקה</div>`;
   }
 
   function fillPay(tpl, vals) {
     return String(tpl).replace(/\{(amount|order|name|phone|return)\}/g, (m, k) => encodeURIComponent(vals[k] ?? ""));
   }
 
-  async function placeOrder() {
-    if (PREVIEW) { toast("זו תצוגה מקדימה – הזמנות לא נשלחות מכאן"); return; }
-    if (!field("fName") || field("fPhone").replace(/\D/g, "").length < 9) { toast("נא למלא שם וטלפון תקין"); return; }
-    const btn = $("#placeOrder"); btn.disabled = true; btn.textContent = "שולח…";
-    let id, total = cartTotal();
-    try {
-      if (ordersUrl()) {
-        const r = await fetch(ordersUrl(), {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "new", name: field("fName"), phone: field("fPhone"), address: field("fCity"),
-            notes: field("fNotes"), website: field("fWebsite"), online: payOn(),
-            items: Object.entries(cart).map(([id, q]) => ({ id, q })) })
-        });
-        const d = await r.json();
-        if (!d.ok) throw new Error(d.error || "fail");
-        id = d.id; total = d.total;
-      } else {
-        id = String(Date.now()).slice(-7);
-      }
-    } catch (e) {
-      renderCheckout();
-      toast(e.message === "details" ? "נא לבדוק את השם והטלפון" : "משהו השתבש בשליחה – נסו שוב בעוד רגע");
-      return;
-    }
-    const waText = orderMessage(id);
-    if (payOn()) {
-      const back = new URL("thanks.html?order=" + encodeURIComponent(id), location.href).href;
-      const url = fillPay(PAY().url, { amount: total, order: id, name: field("fName"), phone: field("fPhone"), return: back });
-      cart = {}; save();
-      location.href = url;
-      return;
-    }
-    cart = {}; save(); updateCart();
-    showDone(id, waText);
+  async function saveOrder() {
+    const r = await fetch(ordersUrl(), {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "new", name: field("fName"), phone: field("fPhone"), address: field("fCity"),
+        notes: field("fNotes"), website: field("fWebsite"), online: true,
+        items: Object.entries(cart).map(([id, q]) => ({ id, q })) })
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "fail");
+    return d;
   }
 
-  function showDone(id, waText) {
-    const num = waNumber();
+  document.addEventListener("click", async e => {
+    const a = e.target.closest("#payBtn"); if (!a) return;
+    if (PREVIEW) { e.preventDefault(); toast("זו תצוגה מקדימה – לא עוברים לתשלום מכאן"); return; }
+    if (!field("fName") || field("fPhone").replace(/\D/g, "").length < 9) { e.preventDefault(); toast("נא למלא שם וטלפון תקין"); return; }
+    if (!payReady()) { e.preventDefault(); toast("התשלום באתר ייפתח בקרוב"); return; }
+    const sig = JSON.stringify([cart, field("fName"), field("fPhone"), field("fCity"), field("fNotes")]);
+    const link = (id, total) => fillPay(payUrl(), { amount: total, order: id, name: field("fName"), phone: field("fPhone"),
+      return: new URL("thanks.html?order=" + encodeURIComponent(id), location.href).href });
+
+    // no orders sheet: open the payment page right away (the link itself opens the new tab)
+    if (!ordersUrl()) {
+      const id = String(Date.now()).slice(-7);
+      a.href = link(id, cartTotal());
+      setTimeout(() => showPaying(a.href, null), 0);
+      return;
+    }
+    // orders sheet: save first. The tab is opened inside the click so browsers don't block it.
+    e.preventDefault();
+    let url;
+    if (lastOrder && lastOrder.sig === sig) url = lastOrder.url;
+    const w = window.open("about:blank", "_blank");
+    if (!url) {
+      a.textContent = "שומר את ההזמנה…";
+      try {
+        const d = await saveOrder();
+        url = link(d.id, d.total);
+        lastOrder = { sig, url, id: d.id };
+      } catch (err) {
+        if (w) w.close();
+        renderCheckout();
+        toast(err.message === "details" ? "נא לבדוק את השם והטלפון" : "משהו השתבש – נסו שוב בעוד רגע");
+        return;
+      }
+    }
+    if (w) { w.opener = null; w.location.href = url; } else location.href = url;
+    showPaying(url, lastOrder.id);
+  });
+
+  // the cart stays until the payment succeeds (thanks.html empties it), so a failed payment can be retried
+  function showPaying(url, id) {
     $("#cartFoot").style.display = "none";
     $("#cartBody").innerHTML = `<div class="done">
-      <div class="ok">✓</div>
-      <h4>ההזמנה התקבלה!</h4>
-      <div class="num">מספר הזמנה <b>#${esc(id)}</b></div>
-      <p>נחזור אליכם בהקדם עם הדמיה לאישור.</p>
-      ${num ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(waText)}">לשלוח את הפרטים גם בוואטסאפ</a>` : ""}
-      <a href="#shop" class="btn btn-light" onclick="closeCart()">חזרה לחנות</a>
+      <div class="ok">🔒</div>
+      <h4>ממשיכים לתשלום</h4>
+      ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
+      <p>עמוד התשלום נפתח בלשונית חדשה. אחרי התשלום ניצור איתכם קשר עם הדמיה לאישור.</p>
+      <a class="btn btn-dark" href="${esc(url)}" target="_blank" rel="noopener">לא נפתח? לחצו כאן לתשלום</a>
+      <a href="#" class="btn btn-light" onclick="updateCart();renderCheckout();return false">חזרה לסל</a>
     </div>`;
-    ["fName", "fPhone", "fCity", "fNotes"].forEach(f => document.getElementById(f).value = "");
-  }
-
-  function orderMessage(id) {
-    const v = field;
-    if (!v("fName") || !v("fPhone")) { toast("נא למלא שם וטלפון"); return null; }
-    const lines = Object.entries(cart).map(([id, q]) => { const p = byId(id); return `• ${label(p)} ×${q} – ${ils(p.price * q)}`; });
-    const msg = [
-      `שלום ${C.settings.brand}! אני רוצה להזמין:`, id ? `מספר הזמנה: #${id}` : "", "", ...lines, "",
-      `סה״כ: ${ils(cartTotal())}`, "",
-      `שם: ${v("fName")}`, `טלפון: ${v("fPhone")}`,
-      v("fCity") ? `כתובת: ${v("fCity")}` : "",
-      v("fNotes") ? `פרטי העיצוב: ${v("fNotes")}` : ""
-    ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
-    return msg;
   }
 
   let tt;
@@ -743,6 +728,7 @@
   });
 
   renderAll();
+  if (location.hash === "#cart") openCart();   // "back to cart" from a failed payment
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el));
