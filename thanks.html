@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>תודה על ההזמנה | 613 CASE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Heebo:wght@300;400;500&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
+<style>
+  :root{--ink:#111;--ink-2:#3a3a3a;--muted:#77736c;--paper:#fbfaf7;--cream:#f2eee6;--line:#e3ded4;--gold:#b08d57}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Heebo",system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#efe8da,var(--paper) 60%);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+  .brand{font-family:"Cormorant Garamond",serif;font-size:24px;letter-spacing:.14em;margin-bottom:48px;direction:ltr}
+  .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:48px 34px;max-width:480px;width:100%;box-shadow:0 30px 60px -36px rgba(0,0,0,.3)}
+  .ok{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:32px;margin:0 auto 22px;background:#e8f3ec;color:#1f7a4d}
+  .ok.bad{background:#f6e9e9;color:#b23b3b}
+  h1{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-size:34px;line-height:1.2;margin-bottom:10px}
+  .num{color:var(--muted);margin-bottom:18px}
+  .num b{color:var(--ink);font-size:20px}
+  p{color:var(--ink-2);font-size:17px;line-height:1.65;margin-bottom:28px}
+  .btn{display:flex;align-items:center;justify-content:center;padding:15px 26px;border-radius:999px;font-size:16px;font-weight:500;border:1px solid var(--ink);text-decoration:none;color:#fff;background:var(--ink);margin-bottom:10px}
+  .btn.light{background:transparent;color:var(--ink)}
+  .btn.wa{background:#1f7a4d;border-color:#1f7a4d}
+</style>
+</head>
+<body>
+  <div class="brand" id="brand">613 CASE</div>
+  <div class="card" id="card"></div>
+
+<script>
+{
+  const C = window.SITE_CONTENT || { settings: { brand: "613 CASE" } };
+  const q = new URLSearchParams(location.search);
+  const id = (q.get("order") || q.get("more_info") || q.get("cField1") || "").replace(/[^\w-]/g, "").slice(0, 20);
+  const failed = /^(fail|failed|error|cancel|canceled|cancelled|0|false)$/i.test(q.get("status") || q.get("success") || "");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let wa = String(C.settings.whatsapp || "").replace(/\D/g, ""); if (wa.startsWith("0")) wa = "972" + wa.slice(1);
+  document.getElementById("brand").textContent = C.settings.brand || "613 CASE";
+  if (!failed) { try { localStorage.removeItem("613cart"); } catch (e) {} }
+  const waLink = text => wa ? `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(text)}">דברו איתנו בוואטסאפ</a>` : "";
+  document.getElementById("card").innerHTML = failed
+    ? `<div class="ok bad">!</div><h1>התשלום לא הושלם</h1>
+       ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
+       <p>לא חויבתם. אפשר לחזור לחנות ולנסות שוב, או לכתוב לנו ונשמח לעזור.</p>
+       <a class="btn" href="index.html#shop">חזרה לחנות</a>${waLink(`שלום, התשלום להזמנה ${id ? "#" + id : ""} לא עבר`)}`
+    : `<div class="ok">✓</div><h1>תודה! ההזמנה התקבלה</h1>
+       ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
+       <p>נחזור אליכם בהקדם בוואטסאפ עם הדמיה לאישור, ורק אחרי האישור נדפיס את המגן.</p>
+       ${waLink(`שלום, ביצעתי הזמנה ${id ? "#" + id : ""} באתר`)}<a class="btn light" href="index.html">חזרה לאתר</a>`;
+  document.title = (failed ? "התשלום לא הושלם" : "תודה על ההזמנה") + " | " + (C.settings.brand || "613 CASE");
+}
+</script>
+</body>
+</html>

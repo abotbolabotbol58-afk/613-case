@@ -8,7 +8,15 @@ window.SITE_CONTENT = {
     "heroHighlight": "מה שחשוב",
     "heroLead": "מגנים לטלפון בעיצוב תורה או בעיצוב אישי משלך. מודפסים אחד-אחד, מגינים באמת, ונראים כמו שצריך.",
     "heroImage": "",
-    "trustNote": "הדמיה לפני הדפסה"
+    "trustNote": "הדמיה לפני הדפסה",
+    "ordersUrl": "",
+    "siteUrl": "https://abotbolabotbol58-afk.github.io/613-case/",
+    "payment": {
+      "enabled": false,
+      "provider": "",
+      "url": "",
+      "button": "מעבר לתשלום מאובטח"
+    }
   },
   "headings": {
     "stylesTitle": "בחרו את הסגנון שמדבר אליכם",

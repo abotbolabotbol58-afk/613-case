@@ -69,6 +69,55 @@
   .pill{font-size:12px;background:#e8f3ec;color:var(--ok);border-radius:999px;padding:3px 10px}
   .pill.off{background:#f3e8e8;color:var(--danger)}
 
+  /* orders + payment */
+  .layout.wide{grid-template-columns:210px 1fr}
+  .layout.wide .preview{display:none}
+  .layout.wide .editor{max-width:1100px}
+  .nav-badge{margin-inline-start:auto;background:var(--gold);color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
+  .side button.on .nav-badge{background:#fff;color:var(--ink)}
+  .stp{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.65;color:var(--ink-2)}
+  .stp:last-child{border-bottom:none}
+  .stp > b{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:500}
+  .stp a{color:var(--ink);font-weight:500}
+  .stp input{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfbf9}
+  .acts-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .sbtn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .sbtn.dark:hover{background:#333}
+  details.card summary{cursor:pointer;font-weight:500;font-size:15px}
+  details.card[open] summary{margin-bottom:12px}
+  textarea.code{width:100%;min-height:180px;direction:ltr;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fcfbf9}
+  .warn{background:#fdf6ea;border-color:#efd9b0;color:#7a5a1e;font-size:14.5px;line-height:1.6}
+  .copy-row{display:flex;gap:8px}
+  .copy-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfbf9;font-size:13px}
+  .ord-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .stats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stats b{display:block;font-size:26px;font-weight:500;line-height:1.1}
+  .stats span{font-size:13px;color:var(--muted)}
+  .ord-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-size:14px;color:var(--ink-2)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ord-tools input{border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-width:220px;background:#fff}
+  .order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;border-inline-start:4px solid var(--line)}
+  .order.is-new{border-inline-start-color:var(--gold)}
+  .order.is-paid{border-inline-start-color:var(--ok)}
+  .o-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+  .o-top b{font-size:17px}
+  .o-date{color:var(--muted);font-size:13px}
+  .o-total{margin-inline-start:auto;font-size:19px;font-weight:500}
+  .o-who{font-size:15px;margin-bottom:6px}
+  .o-who a{color:var(--ink)}
+  .o-line{font-size:14px;color:var(--ink-2);margin-bottom:6px}
+  .o-items{white-space:pre-line;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+  .o-notes{white-space:pre-line;font-size:14px;color:var(--ink-2);margin-bottom:6px}
+  .o-notes::before{content:"עיצוב: ";color:var(--muted)}
+  .o-memo{font-size:13px;color:#7a5a1e;background:#fdf6ea;border-radius:8px;padding:6px 10px;margin-bottom:6px}
+  .o-sel{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+  .o-sel select{margin-inline-start:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fcfbf9;font-size:14px}
+  .empty-o{text-align:center;color:var(--muted);padding:50px 10px}
+  @media (max-width:700px){.stats{grid-template-columns:1fr}.ord-tools input{min-width:0;width:100%}}
+
   /* image field */
   .img-field{display:flex;align-items:center;gap:12px}
   .thumb{width:64px;height:64px;border-radius:10px;background:var(--bg) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:#b5afa4;font-size:22px;flex:none}
@@ -132,6 +181,9 @@
 
 <div class="layout" id="layout">
   <nav class="side" id="side">
+    <button data-tab="orders"><span class="ico">🛍</span>הזמנות <span class="nav-badge" id="ordBadge" style="display:none"></span></button>
+    <button data-tab="payment"><span class="ico">💳</span>תשלום וסליקה</button>
+    <hr>
     <button data-tab="general" class="on"><span class="ico">⚙</span>כללי ופתיחה</button>
     <button data-tab="products"><span class="ico">₪</span>מוצרים ומחירים</button>
     <button data-tab="styles"><span class="ico">✡</span>שני העיצובים</button>
@@ -208,6 +260,152 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- the Google Apps Script the owner pastes into their sheet; keys are filled in by the dashboard -->
+<script type="text/plain" id="gsTemplate">
+// ===== 613 CASE – מערכת ההזמנות =====
+// הקוד הזה רץ בחשבון Google שלך ושומר כל הזמנה מהאתר כשורה בגיליון.
+// אין לשנות את שני המפתחות – הם מחברים את הדשבורד ואת חברת הסליקה.
+const ADMIN_KEY = "__ADMIN_KEY__";   // מפתח הדשבורד
+const PAY_KEY = "__PAY_KEY__";       // מפתח לחברת הסליקה
+const SITE = "__SITE__";             // כתובת האתר (משם נלקחים המחירים)
+const SHEET = "הזמנות";
+const HEAD = ["מספר", "תאריך", "סטטוס", "תשלום", "שם", "טלפון", "כתובת", "פרטי עיצוב", "פריטים", "סכום", "אסמכתת תשלום", "הערות"];
+const STATUSES = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
+const PAYMENTS = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
+
+function doGet(e) { return handle_(e.parameter || {}); }
+function doPost(e) {
+  let body = {};
+  try { body = JSON.parse(e.postData.contents); } catch (err) {}
+  return handle_(Object.assign({}, e.parameter || {}, body));
+}
+
+function handle_(p) {
+  try {
+    if (p.action === "new") return out_(newOrder_(p));
+    if (p.action === "paid") return out_(markPaid_(p));
+    if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
+    if (p.action === "ping") return out_({ ok: true });
+    if (p.action === "list") return out_(list_());
+    if (p.action === "update") return out_(update_(p));
+    return out_({ ok: false, error: "action" });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  }
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// text from customers never turns into a spreadsheet formula
+function clean_(v, max) {
+  let s = String(v == null ? "" : v).trim().slice(0, max || 200);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET);
+    sh.appendRow(HEAD);
+    sh.setFrozenRows(1);
+    sh.setRightToLeft(true);
+    sh.getRange(1, 1, 1, HEAD.length).setFontWeight("bold");
+  }
+  return sh;
+}
+
+// real prices, read from the live site (never trust the price the browser sends)
+function prices_() {
+  const text = UrlFetchApp.fetch(SITE + "content.js?t=" + Date.now()).getContentText();
+  const c = JSON.parse(text.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
+  const m = {};
+  c.products.forEach(function (p) {
+    if (p.visible !== false) m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he };
+  });
+  return m;
+}
+
+function newOrder_(p) {
+  if (p.website) return { ok: true, id: "0", total: 0 };   // spam trap
+  const name = clean_(p.name, 80), phone = clean_(p.phone, 30);
+  if (!name || String(phone).replace(/\D/g, "").length < 9) return { ok: false, error: "details" };
+  const prices = prices_();
+  let total = 0;
+  const lines = [];
+  (Array.isArray(p.items) ? p.items : []).slice(0, 30).forEach(function (it) {
+    const pr = prices[it.id];
+    const q = Math.max(1, Math.min(20, parseInt(it.q, 10) || 0));
+    if (!pr) return;
+    total += pr.price * q;
+    lines.push(pr.name + " ×" + q);
+  });
+  if (!lines.length) return { ok: false, error: "items" };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = sheet_();
+    const id = String(1000 + sh.getLastRow());
+    sh.appendRow([id, new Date(), "חדשה", p.online ? "ממתין לתשלום" : "לא שולם", name, phone,
+      clean_(p.address, 200), clean_(p.notes, 1500), lines.join("\n"), total, "", ""]);
+    return { ok: true, id: id, total: total };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function findRow_(sh, id) {
+  const ids = sh.getRange(2, 1, Math.max(0, sh.getLastRow() - 1), 1).getValues();
+  for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(id)) return i + 2;
+  return 0;
+}
+
+function list_() {
+  const sh = sheet_();
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return { ok: true, orders: [] };
+  const start = Math.max(2, sh.getLastRow() - 499);
+  const rows = sh.getRange(start, 1, sh.getLastRow() - start + 1, HEAD.length).getValues();
+  const orders = rows.map(function (r) {
+    return { id: String(r[0]), date: r[1] instanceof Date ? r[1].toISOString() : String(r[1]), status: r[2], payment: r[3],
+      name: r[4], phone: String(r[5]).replace(/^'/, ""), address: r[6], notes: r[7], items: r[8], total: Number(r[9]) || 0, ref: r[10], memo: r[11] };
+  }).reverse();
+  return { ok: true, orders: orders };
+}
+
+function update_(p) {
+  const sh = sheet_();
+  const row = findRow_(sh, p.id);
+  if (!row) return { ok: false, error: "not found" };
+  if (p.status && STATUSES.indexOf(p.status) >= 0) sh.getRange(row, 3).setValue(p.status);
+  if (p.payment && PAYMENTS.indexOf(p.payment) >= 0) sh.getRange(row, 4).setValue(p.payment);
+  if (p.memo != null) sh.getRange(row, 12).setValue(clean_(p.memo, 1000));
+  return { ok: true };
+}
+
+// called by the payment company after a successful payment (secret address with PAY_KEY)
+function markPaid_(p) {
+  if (p.pay !== PAY_KEY) return { ok: false, error: "key" };
+  const id = p.order || p.cField1 || p.more_info || p.custom || p.orderId || p.order_id || p.ref_order;
+  const sh = sheet_();
+  const row = findRow_(sh, id);
+  if (!row) return { ok: false, error: "not found" };
+  sh.getRange(row, 4).setValue("שולם");
+  const ref = p.transactionId || p.transaction_uid || p.asmachta || p.approval || p.ref || p.TranzactionId || "";
+  if (ref) sh.getRange(row, 11).setValue(clean_(ref, 80));
+  const sum = Number(p.sum || p.amount || p.total || 0);
+  const expected = Number(sh.getRange(row, 10).getValue());
+  if (sum && expected && Math.abs(sum - expected) > 0.5) {
+    sh.getRange(row, 12).setValue("שימו לב: שולם " + sum + " ₪ במקום " + expected + " ₪");
+  }
+  return { ok: true };
+}
+</script>
+
 <script>
   const DRAFT_KEY = "613-admin-draft";
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -222,6 +420,16 @@
     const d = localStorage.getItem(DRAFT_KEY);
     if (d) { C = JSON.parse(d); dirty = true; }
   } catch (e) {}
+
+  // fill in settings added later, so older saved content keeps working
+  function norm(c) {
+    const s = c.settings;
+    if (s.ordersUrl == null) s.ordersUrl = "";
+    if (s.siteUrl == null) s.siteUrl = "";
+    s.payment = Object.assign({ enabled: false, provider: "", url: "", button: "מעבר לתשלום מאובטח" }, s.payment || {});
+    return c;
+  }
+  norm(ORIGINAL); norm(C);
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -354,6 +562,201 @@
         ${area("כותרת", "final.title")}${area("טקסט", "final.text")}</div>`
   };
 
+  /* ---------- orders (kept in the owner's Google Sheet) ---------- */
+  const ORD_KEY = "613-orders";
+  const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
+  const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
+  const ORD = { list: null, loading: false, error: "", filter: "all", q: "" };
+  const ordKeys = () => { try { return JSON.parse(localStorage.getItem(ORD_KEY) || "null") || {}; } catch (e) { return {}; } };
+  const saveKeys = k => { try { localStorage.setItem(ORD_KEY, JSON.stringify(k)); } catch (e) {} };
+  function ensureKeys() {
+    const k = ordKeys();
+    const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, "0")).join("");
+    if (!k.key) { k.key = rnd(); k.pay = rnd(); saveKeys(k); }
+    return k;
+  }
+  const liveSite = () => (ONLINE && !DEMO) ? new URL(".", location.href).href : String(C.settings.siteUrl || "");
+  const ordersReady = () => !!(C.settings.ordersUrl && ordKeys().key);
+  const scriptCode = () => { const k = ensureKeys(); return $("#gsTemplate").textContent.trim()
+    .replace("__ADMIN_KEY__", k.key).replace("__PAY_KEY__", k.pay || "").replace("__SITE__", liveSite()); };
+  const waOf = ph => { let d = String(ph || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "972" + d.slice(1); return d; };
+  const fmtDate = s => { const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }) + " · " + d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }); };
+
+  async function ordCall(params, post, url = C.settings.ordersUrl) {
+    const key = ordKeys().key;
+    const r = post
+      ? await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...params, key }) })
+      : await fetch(url + "?" + new URLSearchParams({ ...params, key }), { cache: "no-store" });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "fail");
+    return d;
+  }
+  async function loadOrders() {
+    if (!ordersReady() || ORD.loading) return;
+    ORD.loading = true; ORD.error = ""; if (tab === "orders") renderTab(true);
+    try { ORD.list = (await ordCall({ action: "list" })).orders; }
+    catch (e) { ORD.error = e.message === "key" ? "המפתח בדשבורד לא תואם לקוד שבגיליון. אפשר לחבר מחדש בהגדרות החיבור למטה." : "לא הצלחתי לטעון את ההזמנות. בדקו את החיבור לאינטרנט ונסו לרענן."; }
+    ORD.loading = false; updateOrdBadge();
+    if (tab === "orders") renderTab(true);
+  }
+  function updateOrdBadge() {
+    const n = (ORD.list || []).filter(o => o.status === "חדשה").length, b = $("#ordBadge");
+    if (b) { b.textContent = n; b.style.display = n ? "" : "none"; }
+  }
+  const copyRow = (label, value, note) => `<div class="field"><label>${label}</label>
+      <div class="copy-row"><input type="text" readonly dir="ltr" value="${esc(value)}"><button class="sbtn" data-o="copyval">העתקה</button></div>
+      ${note ? `<div class="note">${note}</div>` : ""}</div>`;
+
+  function ordersSetup() {
+    const site = liveSite();
+    return `<h2>הזמנות</h2>
+      <div class="hint">כל הזמנה מהאתר תישמר בגיליון Google שלך ותופיע כאן, עם סטטוס ותשלום. חינם לגמרי. מגדירים פעם אחת, בערך 5 דקות.</div>
+      ${site ? "" : `<div class="card">${text("כתובת האתר החי", "settings.siteUrl", { dir: "ltr", note: "צריך אותה לפני שמעתיקים את הקוד." })}</div>`}
+      <div class="card">
+        <div class="stp"><b>1</b><div>פותחים גיליון חדש בקישור <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>, וקוראים לו "הזמנות 613 CASE".</div></div>
+        <div class="stp"><b>2</b><div>בתפריט של הגיליון: <b>Extensions</b> (תוספים) ← <b>Apps Script</b>.</div></div>
+        <div class="stp"><b>3</b><div>מוחקים את כל מה שכתוב שם, ומדביקים במקומו את הקוד:
+          <div class="acts-row"><button class="sbtn dark" data-o="copy">העתקת הקוד</button></div></div></div>
+        <div class="stp"><b>4</b><div>לוחצים על 💾 שמירה. אחר כך <b>Deploy</b> ← <b>New deployment</b> ← ליד Select type לוחצים על ⚙ ובוחרים <b>Web app</b>.
+          ב-<b>Who has access</b> בוחרים <b>Anyone</b>, ולוחצים <b>Deploy</b>.<br>
+          Google תבקש אישור: <b>Authorize access</b> ← בוחרים את החשבון ← <b>Advanced</b> ← <b>Go to … (unsafe)</b> ← <b>Allow</b>. זה הקוד שלך, בחשבון שלך.</div></div>
+        <div class="stp"><b>5</b><div>מעתיקים את הכתובת שמופיעה תחת <b>Web app URL</b> ומדביקים כאן:
+          <input type="text" id="ordUrl" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(C.settings.ordersUrl)}">
+          <div class="acts-row"><button class="sbtn dark" data-o="test">חיבור ובדיקה</button></div></div></div>
+      </div>
+      <details class="card"><summary>הקוד לא הועתק? אפשר להעתיק מכאן ידנית</summary><textarea class="code" readonly>${esc(scriptCode())}</textarea></details>
+      <details class="card"><summary>כבר חיברתי במחשב אחר</summary>
+        <div class="field"><label>כתובת Web app</label><input type="text" id="ordUrl2" dir="ltr" value="${esc(C.settings.ordersUrl)}"></div>
+        <div class="field"><label>מפתח הדשבורד (מופיע במחשב הראשון, בהגדרות החיבור)</label><input type="password" id="ordKey2" dir="ltr" autocomplete="off"></div>
+        <button class="sbtn dark" data-o="usekey">חיבור</button>
+      </details>`;
+  }
+
+  function ordFiltered() {
+    const q = ORD.q.trim().toLowerCase();
+    return (ORD.list || []).filter(o => {
+      if (ORD.filter === "new" && o.status !== "חדשה") return false;
+      if (ORD.filter === "unpaid" && (o.payment === "שולם" || o.status === "בוטלה")) return false;
+      if (ORD.filter === "open" && o.status !== "בטיפול") return false;
+      if (ORD.filter === "sent" && o.status !== "נשלחה") return false;
+      return !q || [o.id, o.name, o.phone].some(x => String(x).toLowerCase().includes(q));
+    });
+  }
+  function ordList() {
+    if (ORD.error) return `<div class="card warn">${esc(ORD.error)}</div>`;
+    if (!ORD.list) return `<div class="empty-o">טוען הזמנות…</div>`;
+    const rows = ordFiltered();
+    if (!rows.length) return `<div class="empty-o">${ORD.list.length ? "אין הזמנות שמתאימות לסינון." : "עוד אין הזמנות. ברגע שלקוח יזמין באתר, ההזמנה תופיע כאן."}</div>`;
+    const opts = (arr, v) => (arr.includes(v) ? arr : [v, ...arr]).map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
+    return rows.map(o => `<div class="order ${o.status === "חדשה" ? "is-new" : ""} ${o.payment === "שולם" ? "is-paid" : ""}">
+      <div class="o-top"><b>#${esc(o.id)}</b><span class="o-date">${fmtDate(o.date)}</span><span class="o-total">${ils(o.total)}</span></div>
+      <div class="o-who"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a>
+        ${waOf(o.phone) ? ` · <a target="_blank" rel="noopener" href="https://wa.me/${waOf(o.phone)}?text=${encodeURIComponent(`שלום ${o.name}, לגבי הזמנה #${o.id} ב-${C.settings.brand}`)}">וואטסאפ ללקוח</a>` : ""}</div>
+      ${o.address ? `<div class="o-line">📍 ${esc(o.address)}</div>` : ""}
+      <div class="o-items">${esc(o.items)}</div>
+      ${o.notes ? `<div class="o-notes">${esc(o.notes)}</div>` : ""}
+      ${o.memo ? `<div class="o-memo">${esc(o.memo)}</div>` : ""}
+      ${o.ref ? `<div class="o-line">אסמכתא: <span dir="ltr">${esc(o.ref)}</span></div>` : ""}
+      <div class="o-sel">
+        <label>סטטוס<select data-oid="${esc(o.id)}" data-ofield="status">${opts(ORD_STATUS, o.status)}</select></label>
+        <label>תשלום<select data-oid="${esc(o.id)}" data-ofield="payment">${opts(ORD_PAY, o.payment)}</select></label>
+      </div>
+    </div>`).join("");
+  }
+  function ordersView() {
+    const all = ORD.list || [], now = new Date();
+    const paidMonth = all.filter(o => { const d = new Date(o.date); return o.payment === "שולם" && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+    const F = { all: "הכל", new: "חדשות", unpaid: "לא שולמו", open: "בטיפול", sent: "נשלחו" };
+    const notLive = C.settings.ordersUrl !== ORIGINAL.settings.ordersUrl;
+    return `<div class="ord-head"><h2>הזמנות</h2><button class="sbtn" data-o="refresh">↻ רענון</button></div>
+      ${notLive ? `<div class="card warn"><b>עוד צעד אחד:</b> לחצו <b>שמירה</b> למעלה, כדי שהאתר יתחיל לשלוח לכאן את ההזמנות.</div>` : ""}
+      <div class="stats">
+        <div><b>${all.filter(o => o.status === "חדשה").length}</b><span>הזמנות חדשות</span></div>
+        <div><b>${all.filter(o => o.payment !== "שולם" && o.status !== "בוטלה").length}</b><span>עוד לא שולמו</span></div>
+        <div><b>${ils(paidMonth.reduce((s, o) => s + o.total, 0))}</b><span>שולם החודש</span></div>
+      </div>
+      <div class="ord-tools">
+        <div class="chips">${Object.entries(F).map(([k, t]) => `<button class="chip ${ORD.filter === k ? "on" : ""}" data-o="filter" data-f="${k}">${t}</button>`).join("")}</div>
+        <input type="search" data-osearch placeholder="חיפוש לפי שם, טלפון או מספר" value="${esc(ORD.q)}">
+      </div>
+      <div id="ordList">${ordList()}</div>
+      <details class="card" style="margin-top:20px"><summary>הגדרות חיבור</summary>
+        <div class="note" style="margin-bottom:10px">ההזמנות נשמרות בגיליון Google שלך. כדי לראות אותן גם ממחשב או טלפון אחר, תצטרכו את מפתח הדשבורד:</div>
+        <div class="copy-row" style="margin-bottom:14px"><input type="password" readonly dir="ltr" value="${esc(ordKeys().key)}" id="ordKeyShow"><button class="sbtn" data-o="showkey">הצגה</button><button class="sbtn" data-o="copyval">העתקה</button></div>
+        <button class="sbtn danger" data-o="disconnect">ניתוק הדשבורד מהגיליון</button>
+      </details>`;
+  }
+  TABS.orders = () => ordersReady() ? ordersView() : ordersSetup();
+
+  TABS.payment = () => {
+    const k = ordKeys(), url = C.settings.ordersUrl, site = liveSite() || "https://כתובת-האתר/";
+    const P = C.settings.payment;
+    return `<h2>תשלום וסליקה</h2>
+      <div class="hint">כאן מחברים את חברת הסליקה. כל עוד התשלום כבוי, ההזמנות באתר נשלחות כמו היום.</div>
+      ${!url ? `<div class="card warn">כדאי להגדיר קודם את מסך <b>ההזמנות</b>, כדי שכל תשלום יקבל מספר הזמנה ויופיע אצלך.</div>` : ""}
+      ${P.enabled && !String(P.url || "").trim() ? `<div class="card warn">התשלום מסומן כפעיל, אבל חסרה כתובת עמוד התשלום. עד שתמלאו אותה, האתר ימשיך בלי תשלום.</div>` : ""}
+      <div class="card">
+        <div style="margin-bottom:14px">${check("תשלום באתר פעיל", "settings.payment.enabled")}</div>
+        ${text("שם חברת הסליקה", "settings.payment.provider", { ph: "למשל: Grow, PayPlus, CardCom, Tranzila" })}
+        ${text("כתובת עמוד התשלום", "settings.payment.url", { dir: "ltr", ph: "https://…", note: "את הכתובת מקבלים מחברת הסליקה. אפשר לשלב בה: <b dir=ltr>{amount}</b> סכום · <b dir=ltr>{order}</b> מספר הזמנה · <b dir=ltr>{name}</b> שם · <b dir=ltr>{phone}</b> טלפון · <b dir=ltr>{return}</b> כתובת חזרה לאתר" })}
+        ${text("טקסט הכפתור בסל", "settings.payment.button")}
+      </div>
+      <div class="card"><div class="card-head"><b>כתובות שמוסרים לחברת הסליקה</b></div>
+        ${copyRow("אחרי תשלום מוצלח, להחזיר את הלקוח לכאן:", site + "thanks.html")}
+        ${copyRow("אם התשלום נכשל או בוטל:", site + "thanks.html?status=fail")}
+        ${url && k.pay ? copyRow("עדכון אוטומטי שההזמנה שולמה (נקרא Callback, IPN או Webhook):", `${url}?action=paid&pay=${k.pay}`, "סודי: לא לפרסם. מסמן אצלך את ההזמנה כ'שולם'. את מספר ההזמנה החברה צריכה להחזיר בשדה order.") : `<div class="note">כתובת העדכון האוטומטי תופיע כאן אחרי שמגדירים את מסך ההזמנות.</div>`}
+      </div>`;
+  };
+
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e2) {} ta.remove(); }
+    toast("הועתק ✓");
+  }
+
+  $("#editor").addEventListener("click", async e => {
+    const b = e.target.closest("[data-o]"); if (!b) return;
+    const act = b.dataset.o;
+    if (act === "copy") return copyText(scriptCode());
+    if (act === "copyval") return copyText(b.parentElement.querySelector("input").value);
+    if (act === "showkey") { const i = $("#ordKeyShow"); i.type = i.type === "password" ? "text" : "password"; return; }
+    if (act === "refresh") { ORD.list = null; return loadOrders(); }
+    if (act === "filter") { ORD.filter = b.dataset.f; return renderTab(true); }
+    if (act === "test" || act === "usekey") {
+      const url = (act === "test" ? $("#ordUrl") : $("#ordUrl2")).value.trim();
+      if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url)) { toast("הכתובת צריכה להתחיל ב-https://script.google.com"); return; }
+      if (act === "usekey") { const key = $("#ordKey2").value.trim(); if (!key) { toast("צריך להדביק את המפתח"); return; } saveKeys({ ...ordKeys(), key }); }
+      b.disabled = true; b.textContent = "בודק…";
+      try {
+        await ordCall({ action: "ping" }, false, url);
+        set("settings.ordersUrl", url);
+        ORD.list = null; renderTab(); toast("מחובר ✓");
+        loadOrders();
+      } catch (err) {
+        b.disabled = false; b.textContent = act === "test" ? "חיבור ובדיקה" : "חיבור";
+        toast(err.message === "key" ? "הקוד בגיליון לא תואם למפתח. העתיקו את הקוד שוב ופרסו מחדש." : "לא הצלחתי להתחבר. בדקו שבחרתם Anyone ושהכתובת מסתיימת ב-exec.");
+      }
+      return;
+    }
+    if (act === "disconnect") {
+      if (!(await ask("לנתק את הדשבורד מהגיליון? ההזמנות לא יימחקו, והאתר ימשיך לשלוח לגיליון עד שתנתקו גם שם.", "ניתוק"))) return;
+      set("settings.ordersUrl", ""); ORD.list = null; renderTab(); updateOrdBadge();
+    }
+  });
+  $("#editor").addEventListener("input", e => {
+    if (!e.target.matches("[data-osearch]")) return;
+    ORD.q = e.target.value; $("#ordList").innerHTML = ordList();
+  });
+  $("#editor").addEventListener("change", async e => {
+    const s = e.target.closest("select[data-oid]"); if (!s) return;
+    const o = (ORD.list || []).find(x => x.id === s.dataset.oid); if (!o) return;
+    const field = s.dataset.ofield, before = o[field];
+    o[field] = s.value; updateOrdBadge(); s.disabled = true;
+    try { await ordCall({ action: "update", id: o.id, [field]: s.value }, true); toast("עודכן ✓"); }
+    catch (err) { o[field] = before; toast("העדכון לא נשמר – נסו שוב"); }
+    renderTab(true);
+  });
+
   const NEW_ITEMS = {
     products: () => ({ id: "p" + Date.now(), en: "", he: "מוצר חדש", t: 1, p: 0, price: 69, badge: "", gold: false, image: "", visible: true }),
     testimonials: () => ({ name: "", detail: "", text: "", stars: 5, photo: "" }),
@@ -363,8 +766,10 @@
 
   function renderTab(keepScroll) {
     const ed = $("#editor"), y = ed.scrollTop;
+    $("#layout").classList.toggle("wide", tab === "orders");
     ed.innerHTML = TABS[tab]();
     if (keepScroll) ed.scrollTop = y;
+    if (tab === "orders" && ordersReady() && !ORD.list && !ORD.loading && !ORD.error) loadOrders();
   }
 
   /* ---------- events ---------- */
@@ -460,6 +865,7 @@
     const out = [];
     if (!String(C.settings.whatsapp || "").replace(/\D/g, "")) out.push("לא הוזן מספר וואטסאפ – לקוחות לא יוכלו לשלוח הזמנה.");
     C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם בעברית."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); });
+    if (C.settings.payment.enabled && !String(C.settings.payment.url || "").trim()) out.push("התשלום מסומן כפעיל אבל אין כתובת לעמוד התשלום – האתר ימשיך בלי תשלום.");
     return out;
   }
 
@@ -537,7 +943,7 @@
       const r = await fetch(ghUrl(g) + "?ref=main", { headers: { ...ghHeaders(g), "Accept": "application/vnd.github.raw+json" }, cache: "no-store" });
       if (!r.ok) return;
       const data = parseContent(await r.text());
-      if (data.settings && data.products && !dirty) { ORIGINAL = clone(data); C = clone(data); renderTab(); pushPreview(); }
+      if (data.settings && data.products && !dirty) { ORIGINAL = norm(clone(data)); C = norm(clone(data)); renderTab(); pushPreview(); }
     } catch (e) {}
   }
 
@@ -592,7 +998,7 @@
         const json = t.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, "");
         const data = JSON.parse(json);
         if (!data.settings || !data.products) throw 0;
-        C = data; changed(); renderTab(); toast("הגיבוי נטען ✓ – לחצו שמירה כדי לעדכן את האתר");
+        C = norm(data); changed(); renderTab(); toast("הגיבוי נטען ✓ – לחצו שמירה כדי לעדכן את האתר");
       } catch (err) { toast("הקובץ הזה לא נראה כמו גיבוי של האתר"); }
       e.target.value = "";
     });
@@ -609,7 +1015,7 @@
   let tt;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
 
-  renderTab(); updateStatus(); ghLoadLatest();
+  renderTab(); updateStatus(); ghLoadLatest(); loadOrders();
   if (DEMO) { $("#statusText").textContent = "גרסת הדגמה"; }
   if (ONLINE && !DEMO) $("#side .tools").insertAdjacentHTML("beforeend", `<button onclick="openGh()">🔑 חיבור ל-GitHub</button>`);
   if (dirty) toast("המשכנו מאיפה שעצרתם – יש שינויים שעוד לא נשמרו");
