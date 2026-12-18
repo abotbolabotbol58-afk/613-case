@@ -37,7 +37,7 @@
   const failed = /^(fail|failed|error|cancel|canceled|cancelled|0|false)$/i.test(q.get("status") || q.get("success") || "");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   document.getElementById("brand").textContent = C.settings.brand || "613 CASE";
-  if (!failed) { try { localStorage.removeItem("613cart"); } catch (e) {} }
+  if (!failed) { try { localStorage.removeItem("613cart"); localStorage.removeItem("613designs"); localStorage.removeItem("613pending"); } catch (e) {} }
   document.getElementById("card").innerHTML = failed
     ? `<div class="ok bad">!</div><h1>התשלום לא הושלם</h1>
        ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}

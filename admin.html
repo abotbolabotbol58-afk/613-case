@@ -111,7 +111,21 @@
   .o-line{font-size:14px;color:var(--ink-2);margin-bottom:6px}
   .o-items{white-space:pre-line;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
   .o-notes{white-space:pre-line;font-size:14px;color:var(--ink-2);margin-bottom:6px}
-  .o-notes::before{content:"עיצוב: ";color:var(--muted)}
+  .o-notes::before{content:"הערות הלקוח: ";color:var(--muted)}
+  .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0}
+  .cs{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fcfbf9}
+  .cs-img{border:none;padding:0;background:none;cursor:zoom-in;flex:none}
+  .cs-img img,.cs-ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:24px}
+  .cs-img img:not([src]){background:linear-gradient(90deg,#eee,#f7f7f7,#eee)}
+  .cs-ph.t{background:#f3ecdf;color:var(--gold)}
+  .cs-ph.p{background:#1a1a1a;color:#e8d9b8}
+  .cs-t{font-size:14px;line-height:1.55;min-width:0}
+  .cs-t small{color:var(--muted)}
+  .cs-verse{font-family:"Frank Ruhl Libre",serif;color:#5b4a2e}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:95;padding:24px}
+  .lightbox.show{display:flex}
+  .lightbox img{max-width:100%;max-height:78vh;border-radius:10px;background:#222}
+  .lightbox .acts-row a,.lightbox .acts-row button{color:#fff;border-color:#666;background:transparent;text-decoration:none}
   .o-memo{font-size:13px;color:#7a5a1e;background:#fdf6ea;border-radius:8px;padding:6px 10px;margin-bottom:6px}
   .o-sel{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
   .o-sel select{margin-inline-start:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fcfbf9;font-size:14px}
@@ -151,14 +165,16 @@
   .modal .acts button.dark{background:var(--ink);color:#fff}
 
   @media (max-width:1100px){
-    .layout{grid-template-columns:180px 1fr}
+    .layout,.layout.wide{grid-template-columns:180px 1fr}
     .preview{display:none}
     .layout.show-preview .editor{display:none}
     .layout.show-preview .preview{display:flex}
     #pvToggle{display:inline-block !important}
   }
   @media (max-width:700px){
-    .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .layout,.layout.wide{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .side .nav-badge{margin-inline-start:6px}
+    .cases{grid-template-columns:1fr}
     .side{display:flex;overflow-x:auto;padding:8px;border-left:none;border-bottom:1px solid var(--line)}
     .side button{white-space:nowrap;width:auto}
     .side hr,.side .tools{display:none}
@@ -258,18 +274,26 @@
   </div>
 </div>
 
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <img id="lbImg" alt="">
+  <div class="acts-row"><a class="sbtn" id="lbDown" download>⤓ הורדה</a><a class="sbtn" id="lbDrive" target="_blank" rel="noopener">פתיחה ב-Drive</a><button class="sbtn" onclick="closeLightbox()">סגירה</button></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- the Google Apps Script the owner pastes into their sheet; keys are filled in by the dashboard -->
 <script type="text/plain" id="gsTemplate">
 // ===== 613 CASE – מערכת ההזמנות =====
-// הקוד הזה רץ בחשבון Google שלך ושומר כל הזמנה מהאתר כשורה בגיליון.
+// הקוד הזה רץ בחשבון Google שלך: כל הזמנה מהאתר נשמרת כשורה בגיליון,
+// והתמונות שהלקוחות מעלים נשמרות בתיקייה פרטית ב-Google Drive שלך.
 // אין לשנות את שני המפתחות – הם מחברים את הדשבורד ואת חברת הסליקה.
 const ADMIN_KEY = "__ADMIN_KEY__";   // מפתח הדשבורד
 const PAY_KEY = "__PAY_KEY__";       // מפתח לחברת הסליקה
 const SITE = "__SITE__";             // כתובת האתר (משם נלקחים המחירים)
 const SHEET = "הזמנות";
-const HEAD = ["מספר", "תאריך", "סטטוס", "תשלום", "שם", "טלפון", "כתובת", "פרטי עיצוב", "פריטים", "סכום", "אסמכתת תשלום", "הערות"];
+const FOLDER = "613 CASE – תמונות מהזמנות";
+const HEAD = ["מספר", "תאריך", "סטטוס", "תשלום", "שם", "טלפון", "כתובת", "הערות הלקוח", "פריטים", "סכום",
+  "אסמכתת תשלום", "הערות שלי", "עיצוב לכל מגן", "תמונות", "נתונים"];
 const STATUSES = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
 const PAYMENTS = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
 
@@ -285,9 +309,10 @@ function handle_(p) {
     if (p.action === "new") return out_(newOrder_(p));
     if (p.action === "paid") return out_(markPaid_(p));
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true });
+    if (p.action === "ping") return out_({ ok: true, version: 2 });
     if (p.action === "list") return out_(list_());
     if (p.action === "update") return out_(update_(p));
+    if (p.action === "image") return out_(image_(p));
     return out_({ ok: false, error: "action" });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
@@ -313,18 +338,26 @@ function sheet_() {
     sh.appendRow(HEAD);
     sh.setFrozenRows(1);
     sh.setRightToLeft(true);
-    sh.getRange(1, 1, 1, HEAD.length).setFontWeight("bold");
   }
+  // an older version of this code had fewer columns: add the missing headers
+  const head = sh.getRange(1, 1, 1, HEAD.length);
+  if (head.getValues()[0].join("|") !== HEAD.join("|")) head.setValues([HEAD]);
+  head.setFontWeight("bold");
   return sh;
 }
 
-// real prices, read from the live site (never trust the price the browser sends)
-function prices_() {
+function folder_() {
+  const it = DriveApp.getFoldersByName(FOLDER);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER);
+}
+
+// real prices and contents, read from the live site (never trust what the browser sends)
+function products_() {
   const text = UrlFetchApp.fetch(SITE + "content.js?t=" + Date.now()).getContentText();
   const c = JSON.parse(text.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
   const m = {};
   c.products.forEach(function (p) {
-    if (p.visible !== false) m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he };
+    if (p.visible !== false) m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, t: Number(p.t) || 0, p: Number(p.p) || 0 };
   });
   return m;
 }
@@ -333,46 +366,96 @@ function newOrder_(p) {
   if (p.website) return { ok: true, id: "0", total: 0 };   // spam trap
   const name = clean_(p.name, 80), phone = clean_(p.phone, 30);
   if (!name || String(phone).replace(/\D/g, "").length < 9) return { ok: false, error: "details" };
-  const prices = prices_();
+  const prods = products_();
   let total = 0;
-  const lines = [];
+  const lines = [], cases = [];
   (Array.isArray(p.items) ? p.items : []).slice(0, 30).forEach(function (it) {
-    const pr = prices[it.id];
+    const pr = prods[it.id];
     const q = Math.max(1, Math.min(20, parseInt(it.q, 10) || 0));
     if (!pr) return;
     total += pr.price * q;
     lines.push(pr.name + " ×" + q);
+    // the same case keys the site builds: product:copy:t0 / p0
+    for (let c = 0; c < q; c++) {
+      for (let i = 0; i < pr.t; i++) cases.push({ key: it.id + ":" + c + ":t" + i, product: pr.name, kind: "t" });
+      for (let i = 0; i < pr.p; i++) cases.push({ key: it.id + ":" + c + ":p" + i, product: pr.name, kind: "p" });
+    }
   });
   if (!lines.length) return { ok: false, error: "items" };
+  if (cases.length > 40) return { ok: false, error: "items" };
+
+  const sent = {};
+  (Array.isArray(p.designs) ? p.designs : []).forEach(function (d) { if (d && d.key) sent[String(d.key)] = d; });
+  const data = cases.map(function (c, i) {
+    const d = sent[c.key] || {};
+    const img = String(d.image || "");
+    return { n: i + 1, product: c.product, kind: c.kind, model: clean_(d.model, 60),
+      verse: c.kind === "t" ? clean_(d.verse, 200) : "", text: c.kind === "p" ? clean_(d.text, 120) : "",
+      image: c.kind === "p" && /^data:image\/(jpeg|png|webp);base64,/.test(img) && img.length < 12e6 ? img : "", file: "" };
+  });
 
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(20000);
+  let id, row;
   try {
     const sh = sheet_();
-    const id = String(1000 + sh.getLastRow());
+    id = String(1000 + sh.getLastRow());
     sh.appendRow([id, new Date(), "חדשה", p.online ? "ממתין לתשלום" : "לא שולם", name, phone,
-      clean_(p.address, 200), clean_(p.notes, 1500), lines.join("\n"), total, "", ""]);
-    return { ok: true, id: id, total: total };
+      clean_(p.address, 200), clean_(p.notes, 1500), lines.join("\n"), total, "", "", "", "", ""]);
+    row = sh.getLastRow();
   } finally {
     lock.releaseLock();
   }
+
+  // pictures go to the private Drive folder, named after the order
+  // (the order itself is already saved, so a picture that fails never loses the order)
+  const links = [];
+  if (data.some(function (d) { return d.image; })) {
+    let folder = null;
+    try { folder = folder_(); } catch (e) {}
+    data.forEach(function (d) {
+      if (!d.image) return;
+      try {
+        const m = d.image.match(/^data:(image\/\w+);base64,(.*)$/);
+        const ext = m[1] === "image/png" ? "png" : m[1] === "image/webp" ? "webp" : "jpg";
+        const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], "הזמנה " + id + " – מגן " + d.n + "." + ext));
+        d.file = f.getId();
+        links.push("מגן " + d.n + ": " + f.getUrl());
+      } catch (e) {
+        d.fileError = true;
+        links.push("מגן " + d.n + ": התמונה לא נשמרה – בקשו אותה מהלקוח");
+      }
+    });
+  }
+  const readable = data.map(function (d) {
+    return "מגן " + d.n + " · " + (d.kind === "t" ? "תורה" : "אישי") + " · " + d.product + " · דגם: " + (d.model || "—") +
+      (d.kind === "t" ? " · " + (d.verse || "—") : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
+  }).join("\n");
+  data.forEach(function (d) { delete d.image; });
+  const sh = sheet_();
+  sh.getRange(row, 13, 1, 3).setValues([[readable, links.join("\n"), JSON.stringify(data)]]);
+  return { ok: true, id: id, total: total };
 }
 
 function findRow_(sh, id) {
-  const ids = sh.getRange(2, 1, Math.max(0, sh.getLastRow() - 1), 1).getValues();
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return 0;
+  const ids = sh.getRange(2, 1, n, 1).getValues();
   for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(id)) return i + 2;
   return 0;
 }
 
 function list_() {
   const sh = sheet_();
-  const n = sh.getLastRow() - 1;
-  if (n < 1) return { ok: true, orders: [] };
+  if (sh.getLastRow() < 2) return { ok: true, orders: [] };
   const start = Math.max(2, sh.getLastRow() - 499);
   const rows = sh.getRange(start, 1, sh.getLastRow() - start + 1, HEAD.length).getValues();
   const orders = rows.map(function (r) {
+    let cases = [];
+    try { cases = JSON.parse(r[14] || "[]"); } catch (e) {}
     return { id: String(r[0]), date: r[1] instanceof Date ? r[1].toISOString() : String(r[1]), status: r[2], payment: r[3],
-      name: r[4], phone: String(r[5]).replace(/^'/, ""), address: r[6], notes: r[7], items: r[8], total: Number(r[9]) || 0, ref: r[10], memo: r[11] };
+      name: String(r[4]).replace(/^'/, ""), phone: String(r[5]).replace(/^'/, ""), address: r[6], notes: r[7], items: r[8],
+      total: Number(r[9]) || 0, ref: r[10], memo: r[11], cases: cases };
   }).reverse();
   return { ok: true, orders: orders };
 }
@@ -385,6 +468,19 @@ function update_(p) {
   if (p.payment && PAYMENTS.indexOf(p.payment) >= 0) sh.getRange(row, 4).setValue(p.payment);
   if (p.memo != null) sh.getRange(row, 12).setValue(clean_(p.memo, 1000));
   return { ok: true };
+}
+
+// a picture for the dashboard: only files in the orders folder
+function image_(p) {
+  const f = DriveApp.getFileById(String(p.file || ""));
+  const parents = f.getParents();
+  let ours = false;
+  while (parents.hasNext()) if (parents.next().getName() === FOLDER) ours = true;
+  if (!ours) return { ok: false, error: "not found" };
+  let blob = f.getBlob();
+  if (p.size === "thumb") { try { const t = f.getThumbnail(); if (t) blob = t; } catch (e) {} }
+  return { ok: true, name: f.getName(), url: f.getUrl(),
+    data: "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes()) };
 }
 
 // called by the payment company after a successful payment (secret address with PAY_KEY)
@@ -518,6 +614,7 @@ function markPaid_(p) {
         <div class="card-head"><b>${name}</b><span class="pill">${ils(priceOf(k))}</span></div>
         ${text("כותרת", `styles.${k}.title`)}
         ${area("נקודות (כל שורה = נקודה)", `styles.${k}.bullets`)}
+        ${k === "torah" ? area("פסוקים שהלקוח יכול לבחור בסל (כל שורה = אפשרות)", "styles.torah.verses", { note: "הלקוח יכול גם לבחור \"טקסט אחר\" ולכתוב בעצמו." }) : ""}
         ${image("תמונה (לא חובה)", `styles.${k}.image`, { note: "בלי תמונה – יוצג מגן מעוצב." })}
       </div>`).join("")}`,
 
@@ -655,6 +752,14 @@ function markPaid_(p) {
 </div>
       ${o.address ? `<div class="o-line">📍 ${esc(o.address)}</div>` : ""}
       <div class="o-items">${esc(o.items)}</div>
+      ${(o.cases || []).length ? `<div class="cases">${o.cases.map(c => `<div class="cs">
+        ${c.file ? `<button class="cs-img" data-full="${esc(c.file)}" title="הגדלה והורדה"><img data-file="${esc(c.file)}" alt="תמונה למגן ${esc(c.n)}"></button>`
+          : `<div class="cs-ph ${c.kind === "t" ? "t" : "p"}">${c.kind === "t" ? "✡" : "✎"}</div>`}
+        <div class="cs-t"><b>מגן ${esc(c.n)}</b> · ${c.kind === "t" ? "תורה" : "אישי"} <small>${esc(c.product)}</small>
+          <div>📱 <span dir="ltr">${esc(c.model || "—")}</span></div>
+          ${c.kind === "t" ? `<div class="cs-verse">״${esc(c.verse || "—")}״</div>` : (c.text ? `<div>✎ ${esc(c.text)}</div>` : "")}
+          ${c.fileError ? `<div class="o-memo">התמונה לא נשמרה – בקשו אותה מהלקוח</div>` : ""}
+        </div></div>`).join("")}</div>` : ""}
       ${o.notes ? `<div class="o-notes">${esc(o.notes)}</div>` : ""}
       ${o.memo ? `<div class="o-memo">${esc(o.memo)}</div>` : ""}
       ${o.ref ? `<div class="o-line">אסמכתא: <span dir="ltr">${esc(o.ref)}</span></div>` : ""}
@@ -688,6 +793,34 @@ function markPaid_(p) {
       </details>`;
   }
   TABS.orders = () => ordersReady() ? ordersView() : ordersSetup();
+
+  // customers' pictures are private in the owner's Drive; the script hands them to the dashboard one by one
+  const THUMBS = {};
+  let thumbBusy = 0;
+  function loadThumbs() {
+    document.querySelectorAll("img[data-file]:not([src])").forEach(img => {
+      const id = img.dataset.file;
+      if (THUMBS[id] && THUMBS[id] !== "loading") { img.src = THUMBS[id]; return; }
+      if (THUMBS[id] === "loading" || thumbBusy >= 3) return;
+      THUMBS[id] = "loading"; thumbBusy++;
+      ordCall({ action: "image", file: id, size: "thumb" })
+        .then(d => { THUMBS[id] = d.data; })
+        .catch(() => { delete THUMBS[id]; })
+        .finally(() => { thumbBusy--; document.querySelectorAll(`img[data-file="${id}"]`).forEach(x => { if (THUMBS[id]) x.src = THUMBS[id]; }); loadThumbs(); });
+    });
+  }
+  async function openLightbox(id) {
+    const lb = $("#lightbox"); lb.classList.add("show");
+    $("#lbImg").src = THUMBS[id] && THUMBS[id] !== "loading" ? THUMBS[id] : "";
+    $("#lbDown").removeAttribute("href"); $("#lbDrive").removeAttribute("href");
+    try {
+      const d = await ordCall({ action: "image", file: id, size: "full" });
+      if (!lb.classList.contains("show")) return;
+      $("#lbImg").src = d.data; $("#lbDown").href = d.data; $("#lbDown").download = d.name || "image.jpg"; $("#lbDrive").href = d.url;
+    } catch (e) { toast("לא הצלחתי לטעון את התמונה"); }
+  }
+  function closeLightbox() { $("#lightbox").classList.remove("show"); $("#lbImg").src = ""; }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
   const payLive = () => /^https:\/\//i.test(String(C.settings.payment.url || "").trim());
   TABS.payment = () => {
@@ -744,9 +877,10 @@ function markPaid_(p) {
       set("settings.ordersUrl", ""); ORD.list = null; renderTab(); updateOrdBadge();
     }
   });
+  $("#editor").addEventListener("click", e => { const b = e.target.closest("[data-full]"); if (b) openLightbox(b.dataset.full); });
   $("#editor").addEventListener("input", e => {
     if (!e.target.matches("[data-osearch]")) return;
-    ORD.q = e.target.value; $("#ordList").innerHTML = ordList();
+    ORD.q = e.target.value; $("#ordList").innerHTML = ordList(); loadThumbs();
   });
   $("#editor").addEventListener("change", async e => {
     const s = e.target.closest("select[data-oid]"); if (!s) return;
@@ -770,6 +904,7 @@ function markPaid_(p) {
     $("#layout").classList.toggle("wide", tab === "orders");
     ed.innerHTML = TABS[tab]();
     if (keepScroll) ed.scrollTop = y;
+    if (tab === "orders") loadThumbs();
     if (tab === "orders" && ordersReady() && !ORD.list && !ORD.loading && !ORD.error) loadOrders();
   }
 
