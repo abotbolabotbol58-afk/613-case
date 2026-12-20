@@ -1104,9 +1104,9 @@
       if (!phoneModels().includes(d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
       if (c.kind === "p" && !images[c.key] && !sentAlready) bad.push([`[data-pvwrap="${c.key}"]`, `במגן ${n} חסרה תמונה`]);
     });
-    if (!info.name.trim()) bad.push(['[data-info=name]', "חסר שם"]);
+    if (info.name.trim().length < 2) bad.push(['[data-info=name]', "חסר שם מלא"]);
     if (info.phone.replace(/\D/g, "").length < 9) bad.push(['[data-info=phone]', "חסר מספר טלפון תקין"]);
-    if (!info.address.trim()) bad.push(['[data-info=address]', "חסרה כתובת למשלוח"]);
+    if (info.address.trim().length < 5) bad.push(['[data-info=address]', "חסרה כתובת מלאה למשלוח (רחוב, מספר ועיר)"]);
     document.querySelectorAll("#cartBody .err").forEach(x => x.classList.remove("err"));
     bad.forEach(([sel]) => { if (!sel) return; const el = document.querySelector("#cartBody " + sel); if (el) el.classList.add("err"); });
     if (!agreed) { bad.push([null, "צריך לאשר את התקנון לפני התשלום"]); const a = document.querySelector(".agree"); if (a) a.classList.add("err"); }
@@ -1141,7 +1141,9 @@
   document.addEventListener("change", e => { if (e.target.id === "agree") { agreed = e.target.checked; e.target.closest(".agree").classList.remove("err"); } });
   function renderCheckout() {
     const el = $("#checkoutActions"); if (!el) return;
-    const label = payReady() || !ordersUrl() ? (PAY().button || "לתשלום") : "שליחת הזמנה";
+    // an order is only ever sent on the way to payment: without a payment link there is nothing to press
+    if (!payReady()) { el.innerHTML = `<div class="btn btn-dark" aria-disabled="true" style="opacity:.55;cursor:default">ההזמנות באתר ייפתחו בקרוב</div>`; return; }
+    const label = PAY().button || "לתשלום";
     el.innerHTML = `<label class="agree"><input type="checkbox" id="agree" ${agreed ? "checked" : ""}><span>קראתי ואני מסכים/ה ל<a href="legal.html#terms" target="_blank">תקנון</a>, ל<a href="legal.html#shipping" target="_blank">מדיניות המשלוחים וההחזרות</a> ול<a href="legal.html#privacy" target="_blank">מדיניות הפרטיות</a></span></label>
       <a class="btn btn-dark" id="payBtn" href="${esc(payReady() ? payUrl() : "#")}" target="_blank" rel="noopener">${esc(label)}</a>
       ${payReady() ? `<div class="secure">🔒 התשלום מתבצע בעמוד המאובטח של חברת הסליקה</div>` : ""}`;
@@ -1180,7 +1182,7 @@
     const a = e.target.closest("#payBtn"); if (!a) return;
     if (PREVIEW) { e.preventDefault(); toast("זו תצוגה מקדימה – לא שולחים הזמנות מכאן"); return; }
     if (a.dataset.busy) { e.preventDefault(); return; }
-    if (!ordersUrl() && !payReady()) { e.preventDefault(); toast("ההזמנות באתר ייפתחו בקרוב"); return; }
+    if (!payReady()) { e.preventDefault(); toast("ההזמנות באתר ייפתחו בקרוב"); return; }
     const sig = orderSig();
     const reuse = pending && pending.sig === sig ? pending : null;
     if (!validate(!!reuse)) { e.preventDefault(); return; }
@@ -1207,12 +1209,11 @@
       } catch (err) {
         if (w) w.close();
         renderCheckout();
-        toast({ details: "נא לבדוק את השם והטלפון", items: "אחד המוצרים כבר לא זמין – רעננו את הדף", designs: "חסרים פרטי עיצוב", busy: "יש הרבה הזמנות כרגע – נסו שוב בעוד כמה דקות" }[err.message]
+        toast({ details: "נא לבדוק את השם והטלפון", items: "אחד המוצרים כבר לא זמין – רעננו את הדף", designs: "חסרים פרטי עיצוב", busy: "יש הרבה הזמנות כרגע – נסו שוב בעוד כמה דקות", closed: "ההזמנות באתר ייפתחו בקרוב" }[err.message]
           || "משהו השתבש – נסו שוב בעוד רגע");
         return;
       }
     }
-    if (!payReady()) { finishOrder(order.id); return; }
     const url = link(order.id, order.total);
     if (w) { w.opener = null; w.location.href = url; } else location.href = url;
     showPaying(url, order.id);
@@ -1228,21 +1229,6 @@
       <p>עמוד התשלום נפתח בלשונית חדשה. אחרי התשלום המגן נכנס להדפסה.</p>
       <a class="btn btn-dark" href="${esc(url)}" target="_blank" rel="noopener">לא נפתח? לחצו כאן לתשלום</a>
       <a href="#" class="btn btn-light" onclick="updateCart();renderCheckout();return false">חזרה לסל</a>
-    </div>`;
-  }
-
-  // sheet connected, no payment link yet: the order is in, payment is arranged with the customer
-  function finishOrder(id) {
-    cart = {}; designs = {}; info.notes = ""; pending = null; savePending();
-    Object.keys(images).forEach(k => delete images[k]);
-    save(); saveDesigns(); updateCart(); renderCheckout();
-    $("#cartFoot").style.display = "none";
-    $("#cartBody").innerHTML = `<div class="done">
-      <div class="ok">✓</div>
-      <h4>ההזמנה התקבלה!</h4>
-      <div class="num">מספר הזמנה <b>#${esc(id)}</b></div>
-      <p>ניצור איתכם קשר בהקדם לגבי התשלום.</p>
-      <a href="#shop" class="btn btn-light" onclick="closeCart()">חזרה לחנות</a>
     </div>`;
   }
 

@@ -103,6 +103,8 @@
   .ord-tools input{border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-width:220px;background:#fff}
   .order{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;border-inline-start:4px solid var(--line)}
   .order.is-new{border-inline-start-color:var(--gold)}
+  .order.is-unpaid{opacity:.72;background:#fbfaf6;border-inline-start-color:#d8d2c4}
+  .o-unpaid{font-size:13.5px;background:#fdf6ea;color:#7a5a1e;border-radius:8px;padding:7px 10px;margin-bottom:10px}
   .order.is-paid{border-inline-start-color:var(--ok)}
   .o-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
   .o-top b{font-size:17px}
@@ -321,7 +323,7 @@ function handle_(p) {
     if (p.action === "new") return out_(newOrder_(p));
     if (p.action === "paid") return out_(markPaid_(p));
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true, version: 4 });
+    if (p.action === "ping") return out_({ ok: true, version: 5 });
     if (p.action === "list") return out_(list_());
     if (p.action === "update") return out_(update_(p));
     if (p.action === "image") return out_(image_(p));
@@ -389,7 +391,8 @@ function products_() {
   });
   const models = {};
   String((c.settings || {}).phoneModels || "").split("\n").forEach(function (x) { x = x.trim(); if (x) models[x] = true; });
-  return { prods: m, designs: designs, models: models };
+  const payUrl = String(((c.settings || {}).payment || {}).url || "").trim();
+  return { prods: m, designs: designs, models: models, payReady: /^https:\/\//i.test(payUrl) };
 }
 
 function newOrder_(p) {
@@ -397,9 +400,12 @@ function newOrder_(p) {
   const name = clean_(p.name, 80);
   const phone = String(p.phone == null ? "" : p.phone).replace(/[^\d+\- ]/g, "").trim().slice(0, 20);   // digits only (and + - space)
   const digits = phone.replace(/\D/g, "");
-  if (!name || digits.length < 9 || digits.length > 15) return { ok: false, error: "details" };
+  const address = clean_(p.address, 200);
+  // a full name, a real phone number and a delivery address are required – also when someone skips the site
+  if (name.replace(/\s/g, "").length < 2 || digits.length < 9 || digits.length > 15 || address.replace(/\s/g, "").length < 4) return { ok: false, error: "details" };
   if (tooMany_(digits)) return { ok: false, error: "busy" };
   const site = products_(), prods = site.prods;
+  if (!site.payReady) return { ok: false, error: "closed" };   // no orders until the shop has a payment link
   let total = 0;
   const lines = [], cases = [];
   (Array.isArray(p.items) ? p.items : []).slice(0, 30).forEach(function (it) {
@@ -440,8 +446,8 @@ function newOrder_(p) {
   try {
     const sh = sheet_();
     id = String(1000 + sh.getLastRow());
-    sh.appendRow([id, new Date(), "חדשה", p.online ? "ממתין לתשלום" : "לא שולם", name, phone,
-      clean_(p.address, 200), clean_(p.notes, 1500), lines.join("\n"), total, "", "", "", "", ""]);
+    sh.appendRow([id, new Date(), "חדשה", "ממתין לתשלום", name, phone,
+      address, clean_(p.notes, 1500), lines.join("\n"), total, "", "", "", "", ""]);
     row = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -781,7 +787,7 @@ function markPaid_(p) {
   };
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
-  const SCRIPT_VERSION = 4;   // the version of the orders code shown in the dashboard (gsTemplate)
+  const SCRIPT_VERSION = 5;   // the version of the orders code shown in the dashboard (gsTemplate)
   const ORD_KEY = "nc-orders";
   const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
   const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
@@ -834,8 +840,9 @@ function markPaid_(p) {
   setInterval(async () => {
     if (!ordersReady() || ORD.loading || !ORD.list || document.visibilityState !== "visible") return;
     try {
-      const list = (await ordCall({ action: "list" })).orders || [], known = new Set(ORD.list.map(o => String(o.id)));
-      const fresh = list.filter(o => !known.has(String(o.id)));
+      const list = (await ordCall({ action: "list" })).orders || [];
+      const known = new Set(ORD.list.filter(o => o.payment === "שולם").map(o => String(o.id)));
+      const fresh = list.filter(o => o.payment === "שולם" && !known.has(String(o.id)));   // only paid orders ring the bell
       const changed = fresh.length || JSON.stringify(list.map(o => [o.id, o.status, o.payment])) !== JSON.stringify(ORD.list.map(o => [o.id, o.status, o.payment]));
       if (!changed) return;
       ORD.list = list; updateOrdBadge();
@@ -846,7 +853,7 @@ function markPaid_(p) {
   addEventListener("focus", () => { if (/^🔔/.test(document.title)) document.title = "ניהול האתר"; });
 
   function updateOrdBadge() {
-    const n = (ORD.list || []).filter(o => o.status === "חדשה").length, b = $("#ordBadge");
+    const n = (ORD.list || []).filter(o => o.status === "חדשה" && o.payment === "שולם").length, b = $("#ordBadge");
     if (b) { b.textContent = n; b.style.display = n ? "" : "none"; }
   }
   const copyRow = (label, value, note) => `<div class="field"><label>${label}</label>
@@ -881,7 +888,7 @@ function markPaid_(p) {
   function ordFiltered() {
     const q = ORD.q.trim().toLowerCase();
     return (ORD.list || []).filter(o => {
-      if (ORD.filter === "new" && o.status !== "חדשה") return false;
+      if (ORD.filter === "new" && (o.status !== "חדשה" || o.payment !== "שולם")) return false;
       if (ORD.filter === "unpaid" && (o.payment === "שולם" || o.status === "בוטלה")) return false;
       if (ORD.filter === "open" && o.status !== "בטיפול") return false;
       if (ORD.filter === "sent" && o.status !== "נשלחה") return false;
@@ -896,7 +903,8 @@ function markPaid_(p) {
     const rows = ordFiltered();
     if (!rows.length) return `<div class="empty-o">${ORD.list.length ? "אין הזמנות שמתאימות לסינון." : "עוד אין הזמנות. ברגע שלקוח יזמין באתר, ההזמנה תופיע כאן."}</div>`;
     const opts = (arr, v) => (arr.includes(v) ? arr : [v, ...arr]).map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
-    return rows.map(o => `<div class="order ${o.status === "חדשה" ? "is-new" : ""} ${o.payment === "שולם" ? "is-paid" : ""}">
+    return rows.map(o => `<div class="order ${o.status === "חדשה" ? "is-new" : ""} ${o.payment === "שולם" ? "is-paid" : o.status !== "בוטלה" ? "is-unpaid" : ""}">
+      ${o.payment !== "שולם" && o.status !== "בוטלה" ? `<div class="o-unpaid">⏳ <b>הלקוח עוד לא שילם.</b> לא מדפיסים עד שהתשלום עובר (הסטטוס יתעדכן לבד ל"שולם").</div>` : ""}
       <div class="o-top"><b>#${esc(o.id)}</b><span class="o-date">${fmtDate(o.date)}</span><span class="o-total">${ils(o.total)}</span></div>
       <div class="o-who"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a>
 </div>
@@ -923,12 +931,12 @@ function markPaid_(p) {
   function ordersView() {
     const all = ORD.list || [], now = new Date();
     const paidMonth = all.filter(o => { const d = new Date(o.date); return o.payment === "שולם" && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
-    const F = { all: "הכל", new: "חדשות", unpaid: "לא שולמו", open: "בטיפול", sent: "נשלחו" };
+    const F = { all: "הכל", new: "חדשות ששולמו", unpaid: "לא שולמו", open: "בטיפול", sent: "נשלחו" };
     const notLive = C.settings.ordersUrl !== ORIGINAL.settings.ordersUrl;
     return `<div class="ord-head"><h2>הזמנות</h2><button class="sbtn" data-o="refresh">↻ רענון</button></div>
       ${notLive ? `<div class="card warn"><b>עוד צעד אחד:</b> לחצו <b>שמירה</b> למעלה, כדי שהאתר יתחיל לשלוח לכאן את ההזמנות.</div>` : ""}
       <div class="stats">
-        <div><b>${all.filter(o => o.status === "חדשה").length}</b><span>הזמנות חדשות</span></div>
+        <div><b>${all.filter(o => o.status === "חדשה" && o.payment === "שולם").length}</b><span>חדשות ששולמו</span></div>
         <div><b>${all.filter(o => o.payment !== "שולם" && o.status !== "בוטלה").length}</b><span>עוד לא שולמו</span></div>
         <div><b>${ils(paidMonth.reduce((s, o) => s + o.total, 0))}</b><span>שולם החודש</span></div>
       </div>
