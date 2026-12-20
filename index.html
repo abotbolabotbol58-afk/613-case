@@ -1207,7 +1207,7 @@
       } catch (err) {
         if (w) w.close();
         renderCheckout();
-        toast({ details: "נא לבדוק את השם והטלפון", items: "אחד המוצרים כבר לא זמין – רעננו את הדף", designs: "חסרים פרטי עיצוב" }[err.message]
+        toast({ details: "נא לבדוק את השם והטלפון", items: "אחד המוצרים כבר לא זמין – רעננו את הדף", designs: "חסרים פרטי עיצוב", busy: "יש הרבה הזמנות כרגע – נסו שוב בעוד כמה דקות" }[err.message]
           || "משהו השתבש – נסו שוב בעוד רגע");
         return;
       }
@@ -1255,8 +1255,10 @@
   });
 
   // live preview from the dashboard
-  if (PREVIEW) window.addEventListener("message", e => {
-    if (e.data && e.data.type === "nc-content") { C = e.data.content; renderAll(); }
+  // live preview: only from the dashboard of this same site, and only when the site is shown inside it
+  if (PREVIEW && window.parent !== window) window.addEventListener("message", e => {
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    if (e.data && e.data.type === "nc-content" && e.data.content && e.data.content.settings) { C = e.data.content; renderAll(); }
   });
 
   renderAll();

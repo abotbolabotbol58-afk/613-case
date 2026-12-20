@@ -321,14 +321,27 @@ function handle_(p) {
     if (p.action === "new") return out_(newOrder_(p));
     if (p.action === "paid") return out_(markPaid_(p));
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true, version: 3 });
+    if (p.action === "ping") return out_({ ok: true, version: 4 });
     if (p.action === "list") return out_(list_());
     if (p.action === "update") return out_(update_(p));
     if (p.action === "image") return out_(image_(p));
     return out_({ ok: false, error: "action" });
   } catch (err) {
-    return out_({ ok: false, error: String(err) });
+    console.error(err);                                // details stay in the owner's Apps Script log
+    return out_({ ok: false, error: "server" });
   }
+}
+
+// ---- protection against floods: a limited number of new orders per phone and in total ----
+const LIMIT_TOTAL = 40;     // new orders in 10 minutes, from everyone together
+const LIMIT_PHONE = 5;      // new orders in an hour, from the same phone number
+function tooMany_(phoneDigits) {
+  const c = CacheService.getScriptCache();
+  const all = Number(c.get("rl:all") || 0), one = Number(c.get("rl:" + phoneDigits) || 0);
+  if (all >= LIMIT_TOTAL || one >= LIMIT_PHONE) return true;
+  c.put("rl:all", String(all + 1), 600);
+  c.put("rl:" + phoneDigits, String(one + 1), 3600);
+  return false;
 }
 
 function out_(o) {
@@ -374,13 +387,18 @@ function products_() {
     const ready = p.kind === "ready";
     m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, t: ready ? n : 0, p: ready ? 0 : n };
   });
-  return { prods: m, designs: designs };
+  const models = {};
+  String((c.settings || {}).phoneModels || "").split("\n").forEach(function (x) { x = x.trim(); if (x) models[x] = true; });
+  return { prods: m, designs: designs, models: models };
 }
 
 function newOrder_(p) {
   if (p.website) return { ok: true, id: "0", total: 0 };   // spam trap
-  const name = clean_(p.name, 80), phone = clean_(p.phone, 30);
-  if (!name || String(phone).replace(/\D/g, "").length < 9) return { ok: false, error: "details" };
+  const name = clean_(p.name, 80);
+  const phone = String(p.phone == null ? "" : p.phone).replace(/[^\d+\- ]/g, "").trim().slice(0, 20);   // digits only (and + - space)
+  const digits = phone.replace(/\D/g, "");
+  if (!name || digits.length < 9 || digits.length > 15) return { ok: false, error: "details" };
+  if (tooMany_(digits)) return { ok: false, error: "busy" };
   const site = products_(), prods = site.prods;
   let total = 0;
   const lines = [], cases = [];
@@ -399,17 +417,22 @@ function newOrder_(p) {
   if (!lines.length) return { ok: false, error: "items" };
   if (cases.length > 40) return { ok: false, error: "items" };
 
-  const sent = {};
+  const sent = Object.create(null);
   (Array.isArray(p.designs) ? p.designs : []).forEach(function (d) { if (d && d.key) sent[String(d.key)] = d; });
   const data = cases.map(function (c, i) {
     const d = sent[c.key] || {};
     const img = String(d.image || "");
     // a ready-made case is its own design; a personal case brings its picture and text
-    return { n: i + 1, product: c.product, kind: c.kind, model: clean_(d.model, 60),
+    const model = clean_(d.model, 60);
+    return { n: i + 1, product: c.product, kind: c.kind, model: site.models[model] ? model : (model ? "⚠ לא מהרשימה: " + model : ""),
       design: c.kind === "t" ? c.design : "", designName: c.kind === "t" ? clean_(c.product, 120) : "",
       text: c.kind === "p" ? clean_(d.text, 120) : "",
-      image: c.kind === "p" && /^data:image\/(jpeg|png|webp);base64,/.test(img) && img.length < 12e6 ? img : "", file: "" };
+      image: c.kind === "p" && img.length < 8e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(img) ? img : "", file: "",
+      tooBig: c.kind === "p" && img.length >= 8e6 };
   });
+  // one picture up to ~6MB, and up to ~30MB of pictures in one order
+  let bytes = 0;
+  data.forEach(function (d) { bytes += d.image.length; if (bytes > 30e6) { d.image = ""; d.tooBig = true; } });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -444,6 +467,8 @@ function newOrder_(p) {
       }
     });
   }
+  data.forEach(function (d) { if (d.tooBig) { d.fileError = true; links.push("מגן " + d.n + ": התמונה גדולה מדי ולא נשמרה – בקשו אותה מהלקוח"); } });
+  data.forEach(function (d) { delete d.tooBig; });
   const readable = data.map(function (d) {
     return "מגן " + d.n + " · " + d.product + " · דגם: " + (d.model || "—") +
       (d.kind === "t" ? " · מגן מוכן: " + d.designName : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
@@ -507,12 +532,13 @@ function markPaid_(p) {
   const sh = sheet_();
   const row = findRow_(sh, id);
   if (!row) return { ok: false, error: "not found" };
-  sh.getRange(row, 4).setValue("שולם");
-  const ref = p.transactionId || p.transaction_uid || p.asmachta || p.approval || p.ref || p.TranzactionId || "";
-  if (ref) sh.getRange(row, 11).setValue(clean_(ref, 80));
   const sum = Number(p.sum || p.amount || p.total || 0);
   const expected = Number(sh.getRange(row, 10).getValue());
-  if (sum && expected && Math.abs(sum - expected) > 0.5) {
+  const wrongSum = sum && expected && Math.abs(sum - expected) > 0.5;
+  sh.getRange(row, 4).setValue(wrongSum ? "לבדיקה – סכום שונה" : "שולם");   // a different amount is never marked as paid
+  const ref = p.transactionId || p.transaction_uid || p.asmachta || p.approval || p.ref || p.TranzactionId || "";
+  if (ref) sh.getRange(row, 11).setValue(clean_(ref, 80));
+  if (wrongSum) {
     sh.getRange(row, 12).setValue("שימו לב: שולם " + sum + " ₪ במקום " + expected + " ₪");
   }
   return { ok: true };

@@ -1,12 +1,25 @@
-# Cloudflare Pages: always fetch the newest content, keep the dashboard out of search engines
+# Cloudflare Pages response headers.
+# Security: the site cannot be shown inside other sites, the pages may only contact the addresses
+# they really need (this site, Google for orders, GitHub for dashboard saves, Google Fonts),
+# and browsers always use https.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'
+
+# always fetch the newest content
 /content.js
   Cache-Control: no-cache
+
+# the dashboard: always fresh, never in search engines
 /admin.html
   Cache-Control: no-cache
   X-Robots-Tag: noindex
 /admin
   Cache-Control: no-cache
   X-Robots-Tag: noindex
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+/thanks
+  X-Robots-Tag: noindex
