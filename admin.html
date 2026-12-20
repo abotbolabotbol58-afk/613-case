@@ -781,6 +781,7 @@ function markPaid_(p) {
   };
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
+  const SCRIPT_VERSION = 4;   // the version of the orders code shown in the dashboard (gsTemplate)
   const ORD_KEY = "nc-orders";
   const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
   const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
@@ -812,7 +813,10 @@ function markPaid_(p) {
   async function loadOrders() {
     if (!ordersReady() || ORD.loading) return;
     ORD.loading = true; ORD.error = ""; if (tab === "orders") renderTab(true);
-    try { ORD.list = (await ordCall({ action: "list" })).orders; }
+    try {
+      ORD.list = (await ordCall({ action: "list" })).orders;
+      if (ORD.ver == null) { try { ORD.ver = Number((await ordCall({ action: "ping" })).version) || 0; } catch (e) { ORD.ver = 0; } }
+    }
     catch (e) { ORD.error = e.message === "key" ? "המפתח בדשבורד לא תואם לקוד שבגיליון. אפשר לחבר מחדש בהגדרות החיבור למטה." : "לא הצלחתי לטעון את ההזמנות. בדקו את החיבור לאינטרנט ונסו לרענן."; }
     ORD.loading = false; updateOrdBadge();
     if (tab === "orders") renderTab(true);
@@ -933,7 +937,14 @@ function markPaid_(p) {
         <input type="search" data-osearch placeholder="חיפוש לפי שם, טלפון או מספר" value="${esc(ORD.q)}">
       </div>
       <div id="ordList">${ordList()}</div>
+      ${ORD.ver != null && ORD.ver < SCRIPT_VERSION ? `<div class="card warn" style="margin-top:20px"><b>יש עדכון אבטחה לקוד שבגיליון</b> (מגן מפני הצפה בהזמנות מזויפות ותמונות ענקיות). לוקח 2 דקות:
+        <ol style="margin:8px 0 10px;padding-inline-start:20px;line-height:1.8">
+          <li>לוחצים כאן: <button class="sbtn dark" data-o="copy">העתקת הקוד המעודכן</button></li>
+          <li>בגיליון: <b>תוספים</b> ← <b>Apps Script</b>, מוחקים את כל הקוד ומדביקים את החדש, ולוחצים שמירה 💾</li>
+          <li><b>פריסה</b> ← <b>ניהול הפריסות</b> ← העיפרון ✏️ ← בגרסה בוחרים <b>"גרסה חדשה"</b> ← <b>פריסה</b></li>
+        </ol>הכתובת נשארת אותה כתובת, ולא צריך לשנות כלום בדשבורד.</div>` : ""}
       <details class="card" style="margin-top:20px"><summary>הגדרות חיבור</summary>
+        <div style="margin-bottom:12px"><button class="sbtn" data-o="copy">העתקת הקוד העדכני לגיליון</button></div>
         <div class="note" style="margin-bottom:10px">ההזמנות נשמרות בגיליון Google שלך. כדי לראות אותן גם ממחשב או טלפון אחר, תצטרכו את מפתח הדשבורד:</div>
         <div class="copy-row" style="margin-bottom:14px"><input type="password" readonly dir="ltr" value="${esc(ordKeys().key)}" id="ordKeyShow"><button class="sbtn" data-o="showkey">הצגה</button><button class="sbtn" data-o="copyval">העתקה</button></div>
         <button class="sbtn danger" data-o="disconnect">ניתוק הדשבורד מהגיליון</button>
