@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23050914%22/%3E%3Cg transform=%22translate(-4 6) scale(.98)%22%3E%3Cpath d=%22M44 72 V84 Q44 92 52 92 H76 Q84 92 84 84 V14 Q84 6 76 6 H52 Q44 6 44 14 V50%22 fill=%22none%22 stroke=%22%233B82F6%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%2210,74 84,33 86,38%22 fill=%22%232563EB%22/%3E%3Cpolygon points=%22104,14 70,28 85,35 93,54%22 fill=%22%2393C5FD%22/%3E%3C/g%3E%3C/svg%3E">
+<title>תקנון ומדיניות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Michroma&display=swap" rel="stylesheet">
+<script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
+<style>
+  :root{--ink:#121214;--ink-2:#3d3d42;--muted:#6c6c72;--cream:#f4f4f1;--line:#e6e6e3;--gold:#2563eb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Heebo",system-ui,sans-serif;color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--gold)}
+  header{border-bottom:1px solid var(--line)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+  .top{display:flex;justify-content:space-between;align-items:center;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .brand svg{width:38px;height:33px}
+  .brand span{direction:ltr;font-family:"Michroma",sans-serif;font-size:14px;letter-spacing:.16em;text-transform:uppercase}
+  .back{font-size:14.5px;color:var(--ink-2);text-decoration:none}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:36px 0 8px}
+  .tabs a{border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:14px;color:var(--ink-2);text-decoration:none}
+  .tabs a.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  h1{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:22px 0 4px}
+  .upd{color:var(--muted);font-size:14px;margin-bottom:26px}
+  h2{font-size:20px;font-weight:700;margin:28px 0 6px}
+  p,li{color:var(--ink-2);font-size:16px}
+  ul{padding-inline-start:22px;margin:6px 0}
+  .miss{background:#fff4d6;color:#7a5a00;border-radius:6px;padding:0 6px}
+  .box{background:var(--cream);border-radius:16px;padding:18px 20px;margin:18px 0}
+  footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a href="index.html" class="brand"><svg viewBox="4 4 104 90" aria-hidden="true"><defs><linearGradient id="ncph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient><linearGradient id="ncar" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity=".15"/><stop offset=".55" stop-color="#2563EB"/><stop offset="1" stop-color="#93C5FD"/></linearGradient></defs><path d="M44 72 V84 Q44 92 52 92 H76 Q84 92 84 84 V14 Q84 6 76 6 H71 Q70 6 69.5 7.5 Q69 9 67 9 H61 Q59 9 58.5 7.5 Q58 6 57 6 H52 Q44 6 44 14 V50" fill="none" stroke="url(#ncph)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="14" r="1.8" fill="#3B82F6"/><circle cx="56" cy="14" r="1.2" fill="#3B82F6"/><circle cx="51" cy="20" r="1.8" fill="#3B82F6"/><polygon points="6,74 84,33 86,37.5" fill="url(#ncar)"/><polygon points="28,92 85,36 89,40" fill="url(#ncar)"/><polygon points="106,14 72,28 85,35 93,52" fill="url(#ncar)"/></svg><span id="brand"></span></a><a href="index.html" class="back">חזרה לחנות ←</a></div></header>
+<main class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <article id="doc"></article>
+</main>
+<footer><div class="wrap">© <span id="year"></span> <span id="brand2" dir="ltr"></span>. כל הזכויות שמורות.</div></footer>
+<script>
+{
+  const C = window.SITE_CONTENT || { settings: {} };
+  const S = C.settings || {}, B = S.business || {};
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  // a detail from the dashboard, or a yellow mark until it is filled in
+  const f = (k, label) => String(B[k] || "").trim() ? esc(B[k]) : `<span class="miss">[${label}]</span>`;
+  const brand = esc(S.brand || "Next Case");
+  const name = f("name", "שם העסק"), id = f("id", "מספר עוסק"), email = f("email", "אימייל"), phone = f("phone", "טלפון"), addr = f("address", "כתובת העסק");
+  const shipDays = f("shipDays", "זמן משלוח"), shipPrice = f("shipPrice", "מחיר משלוח"), defectDays = f("defectDays", "מספר ימים");
+  const contact = `${name}, ${id}${String(B.address || "").trim() ? ", " + esc(B.address) : ""} · טלפון: <span dir="ltr">${phone}</span> · אימייל: <span dir="ltr">${email}</span>`;
+
+  const DOCS = {
+    terms: { t: "תקנון האתר", h: `
+      <h2>1. כללי</h2>
+      <p>האתר ${brand} (להלן: "האתר") מופעל על ידי ${name}, ${id} (להלן: "העסק"). ביצוע הזמנה באתר מהווה הסכמה לתנאי התקנון. התקנון מנוסח בלשון רבים ופונה לכל המינים.</p>
+      <h2>2. המוצרים</h2>
+      <p>באתר נמכרים מגני טלפון בשני סוגים: <b>מגן בעיצוב אישי</b> – מודפס לפי תמונה ו/או טקסט שהלקוח מעלה; ו<b>מגן מוכן</b> – עיצוב מתוך הקולקציה של העסק. התמונות והתצוגות באתר נועדו להמחשה. ייתכנו הבדלים קלים בגוון ובמיקום בין התצוגה במסך לבין המוצר המודפס.</p>
+      <h2>3. הזמנה ותשלום</h2>
+      <p>המחירים באתר הם בשקלים והם המחירים הסופיים לתשלום, ${String(B.shipPrice || "").trim() ? "בתוספת דמי משלוח כמפורט להלן" : "למעט דמי משלוח אם יחולו"}. התשלום מתבצע בעמוד מאובטח של חברת הסליקה; פרטי כרטיס האשראי אינם נשמרים אצל העסק. העסק רשאי לבטל הזמנה במקרה של טעות בולטת במחיר או בתיאור, או אם המוצר אינו זמין, ובמקרה כזה יוחזר כל סכום ששולם.</p>
+      <h2>4. תמונות ותוכן שהלקוח מעלה</h2>
+      <p>בהעלאת תמונה או טקסט הלקוח מצהיר שיש לו את הזכות להשתמש בהם ושאין בהם פגיעה בזכויות של אחרים (זכויות יוצרים, סימני מסחר, פרטיות). האחריות לתוכן היא של הלקוח. העסק רשאי לסרב להדפיס תוכן פוגעני, בלתי חוקי או מפר זכויות, ובמקרה כזה יוחזר התשלום. איכות ההדפסה תלויה באיכות התמונה שהועלתה.</p>
+      <h2>5. משלוחים</h2>
+      <p>זמן אספקה משוער: ${shipDays} ממועד התשלום. דמי משלוח: ${shipPrice}. פרטים נוספים בעמוד <a href="#shipping">משלוחים והחזרות</a>.</p>
+      <h2>6. ביטול עסקה והחזרות</h2>
+      <p>ביטול עסקה ייעשה בהתאם לחוק הגנת הצרכן, התשמ"א–1981, כמפורט בעמוד <a href="#shipping">משלוחים והחזרות</a>. <b>מגן בעיצוב אישי הוא מוצר שמיוצר במיוחד עבור הלקוח, ולכן לא ניתן לבטל את העסקה לאחר שהעיצוב נשלח לייצור</b>, למעט במקרה של פגם.</p>
+      <h2>7. אחריות</h2>
+      <p>המגן נועד להגן על הטלפון משריטות ומפגיעות יומיומיות, אך אינו מבטיח הגנה מלאה מכל נזק. העסק אינו אחראי לנזק שנגרם לטלפון. האחריות של העסק מוגבלת למחיר ששולם עבור המוצר.</p>
+      <h2>8. קניין רוחני</h2>
+      <p>כל הזכויות באתר, בעיצובי הקולקציה, בלוגו ובתכנים שייכים לעסק. אין להעתיק, להפיץ או לעשות בהם שימוש מסחרי ללא אישור בכתב.</p>
+      <h2>9. פרטיות</h2>
+      <p>השימוש במידע האישי מתואר ב<a href="#privacy">מדיניות הפרטיות</a>.</p>
+      <h2>10. שונות</h2>
+      <p>העסק רשאי לעדכן את התקנון מעת לעת; הנוסח המחייב הוא זה שהיה באתר בעת ההזמנה. על התקנון יחולו דיני מדינת ישראל, וסמכות השיפוט נתונה לבתי המשפט המוסמכים בישראל.</p>
+      <h2>11. יצירת קשר</h2>
+      <p>${contact}</p>` },
+    shipping: { t: "משלוחים והחזרות", h: `
+      <h2>משלוחים</h2>
+      <ul><li>זמן אספקה משוער: ${shipDays} ממועד התשלום (כל מגן מודפס במיוחד).</li><li>דמי משלוח: ${shipPrice}.</li><li>המשלוח נשלח לכתובת שנמסרה בהזמנה. חשוב לבדוק שהכתובת והטלפון נכונים.</li></ul>
+      <h2>מגן בעיצוב אישי</h2>
+      <p>מגן בעיצוב אישי מיוצר במיוחד לפי התמונה והדגם שבחרתם. לפי חוק הגנת הצרכן, על טובין שיוצרו במיוחד עבור הצרכן לא חלה זכות ביטול, ולכן <b>אחרי שהעיצוב נשלח לייצור לא ניתן לבטל את ההזמנה</b>. לפני כן אפשר לפנות אלינו לביטול. אנא בדקו בסל את דגם הטלפון ואת מיקום התמונה לפני התשלום.</p>
+      <h2>מגן מוכן</h2>
+      <p>אפשר לבטל רכישה של מגן מוכן בתוך 14 ימים מיום קבלת המוצר, בהודעה אלינו בטלפון או באימייל. יש להחזיר את המגן כשהוא חדש, לא בשימוש ובאריזתו. דמי הביטול לפי החוק: 5% ממחיר העסקה או 100 ₪ – הנמוך מביניהם. עלות המשלוח חזרה על הלקוח, אלא אם המוצר פגום.</p>
+      <h2>מוצר פגום או טעות שלנו</h2>
+      <p>אם המגן הגיע פגום, שבור, או שונה ממה שהוזמן (דגם או עיצוב) – נחליף אותו ללא עלות. יש לפנות אלינו בתוך ${defectDays} ימים מקבלת המשלוח, עם תמונה של המגן.</p>
+      <h2>החזר כספי</h2>
+      <p>החזר כספי, כשמגיע, יבוצע לאמצעי התשלום שבו שולם, בתוך 14 ימים מקבלת הודעת הביטול (ובמגן מוכן – מקבלת המוצר חזרה).</p>
+      <h2>יצירת קשר</h2>
+      <p>${contact}</p>` },
+    privacy: { t: "מדיניות פרטיות", h: `
+      <h2>איזה מידע נאסף</h2>
+      <ul><li>פרטי הזמנה: שם, טלפון, כתובת למשלוח והערות.</li><li>התמונות והטקסטים שמעלים למגן בעיצוב אישי, ודגם הטלפון.</li><li>פרטי התשלום מוזנים בעמוד של חברת הסליקה בלבד, והעסק אינו רואה או שומר את פרטי כרטיס האשראי.</li></ul>
+      <h2>למה המידע משמש</h2>
+      <p>המידע משמש רק לביצוע ההזמנה: הדפסת המגן, משלוח, ויצירת קשר בנוגע להזמנה. התמונות משמשות רק להדפסת המגן שהוזמן.</p>
+      <h2>איפה המידע נשמר</h2>
+      <p>ההזמנות נשמרות בגיליון פרטי של העסק ב-Google, והתמונות בתיקייה פרטית ב-Google Drive של העסק. הסל שלכם (לפני ההזמנה) נשמר רק בדפדפן שלכם.</p>
+      <h2>העברה לצד שלישי</h2>
+      <p>המידע לא נמכר ולא מועבר לאחרים, למעט מה שנדרש לביצוע ההזמנה: חברת הסליקה (לתשלום), חברת המשלוחים (שם, טלפון וכתובת), ובית הדפוס (התמונה בלבד), או אם הדבר נדרש לפי חוק.</p>
+      <h2>הזכויות שלכם</h2>
+      <p>אפשר לבקש לעיין במידע שלכם, לתקן אותו, או למחוק את התמונות אחרי שההזמנה הסתיימה – בפנייה אלינו.</p>
+      <h2>יצירת קשר</h2>
+      <p>${contact}</p>` }
+  };
+
+  function show() {
+    const k = DOCS[location.hash.slice(1)] ? location.hash.slice(1) : "terms", d = DOCS[k];
+    document.title = d.t + " | " + (S.brand || "Next Case");
+    document.getElementById("tabs").innerHTML = Object.entries(DOCS).map(([x, v]) => `<a href="#${x}" class="${x === k ? "on" : ""}">${v.t}</a>`).join("");
+    document.getElementById("doc").innerHTML = `<h1>${d.t}</h1><div class="upd">עודכן לאחרונה: ${esc(B.updated || new Date().toLocaleDateString("he-IL"))}</div>${d.h}`;
+    scrollTo(0, 0);
+  }
+  addEventListener("hashchange", show);
+  document.getElementById("brand").textContent = (S.brand || "Next Case").replace(/\s+/g, "");
+  document.getElementById("brand2").textContent = S.brand || "Next Case";
+  document.getElementById("year").textContent = new Date().getFullYear();
+  show();
+}
+</script>
+</body>
+</html>

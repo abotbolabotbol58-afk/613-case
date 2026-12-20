@@ -1,203 +1,170 @@
 window.SITE_CONTENT = {
   "settings": {
-    "brand": "613 CASE",
+    "brand": "Next Case",
     "announce": "✦ כל מגן מודפס במיוחד בשבילך ✦",
-    "heroEyebrow": "613 CASE · Israel",
-    "heroTitle": "המגן שמחזיק\nאת מה שחשוב לך",
-    "heroHighlight": "מה שחשוב",
-    "heroLead": "מגנים לטלפון בעיצוב תורה או בעיצוב אישי משלך. מודפסים אחד-אחד, מגינים באמת, ונראים כמו שצריך.",
+    "heroEyebrow": "Next Case · Israel",
+    "heroTitle": "המגן הבא שלך\nכבר מחכה לך",
+    "heroHighlight": "המגן הבא",
+    "heroLead": "מגן עם התמונה שלך, או עיצוב מוכן מהקולקציה שלנו. מגנים איכותיים לאייפון ולגלקסי, מודפסים במיוחד בשבילך.",
     "heroImage": "",
-    "trustNote": "הדמיה לפני הדפסה",
+    "trustNote": "רואים את המגן לפני שמזמינים",
     "ordersUrl": "",
-    "siteUrl": "https://abotbolabotbol58-afk.github.io/613-case/",
+    "siteUrl": "",
     "payment": {
       "provider": "",
       "url": "PAYMENT_LINK_HERE",
       "button": "לתשלום"
     },
     "githubRepo": "abotbolabotbol58-afk/613-case",
-    "phoneModels": "iPhone 15\niPhone 15 Plus\niPhone 15 Pro\niPhone 15 Pro Max\niPhone 16\niPhone 16e\niPhone 16 Plus\niPhone 16 Pro\niPhone 16 Pro Max\niPhone 17\niPhone Air\niPhone 17 Pro\niPhone 17 Pro Max\niPhone 18\niPhone 18 Pro\niPhone 18 Pro Max\nSamsung Galaxy S24\nSamsung Galaxy S24+\nSamsung Galaxy S24 Ultra\nSamsung Galaxy S24 FE\nSamsung Galaxy S25\nSamsung Galaxy S25+\nSamsung Galaxy S25 Ultra\nSamsung Galaxy S25 Edge\nSamsung Galaxy S25 FE\nSamsung Galaxy S26\nSamsung Galaxy S26+\nSamsung Galaxy S26 Ultra"
+    "phoneModels": "iPhone 15\niPhone 15 Plus\niPhone 15 Pro\niPhone 15 Pro Max\niPhone 16\niPhone 16e\niPhone 16 Plus\niPhone 16 Pro\niPhone 16 Pro Max\niPhone 17\niPhone Air\niPhone 17 Pro\niPhone 17 Pro Max\niPhone 18\niPhone 18 Pro\niPhone 18 Pro Max\nSamsung Galaxy S24\nSamsung Galaxy S24+\nSamsung Galaxy S24 Ultra\nSamsung Galaxy S24 FE\nSamsung Galaxy S25\nSamsung Galaxy S25+\nSamsung Galaxy S25 Ultra\nSamsung Galaxy S25 Edge\nSamsung Galaxy S25 FE\nSamsung Galaxy S26\nSamsung Galaxy S26+\nSamsung Galaxy S26 Ultra",
+    "business": {
+      "name": "",
+      "id": "",
+      "email": "",
+      "phone": "",
+      "address": "",
+      "shipDays": "3–7 ימי עסקים",
+      "shipPrice": "",
+      "defectDays": "7",
+      "updated": ""
+    }
   },
   "headings": {
-    "stylesTitle": "בחרו את הסגנון שמדבר אליכם",
-    "stylesSub": "פסוק שמלווה אתכם לאורך היום, או עיצוב שהוא כולו שלכם. אפשר גם לשלב.",
-    "shopTitle": "יותר מגנים, יותר חיסכון",
-    "shopSub": "זוגות, שלישיות וחבילת משפחה. מושלם לבני זוג, לאחים, או לכל הבית.",
-    "howTitle": "ארבעה צעדים למגן שלכם",
-    "howSub": "פשוט, אישי, ובלי הפתעות.",
+    "stylesTitle": "מגן בעיצוב אישי",
+    "stylesSub": "התמונה הכי אהובה שלכם, על המגן של הטלפון שלכם. רואים בדיוק איך זה ייראה לפני שמזמינים.",
+    "shopTitle": "הקולקציה המוכנה",
+    "shopSub": "עיצובים שבחרנו בשבילכם. בוחרים עיצוב, בוחרים דגם טלפון – וזהו.",
+    "howTitle": "איך מעצבים מגן אישי",
+    "howSub": "שלושה צעדים, ופחות מדקה.",
     "reviewsTitle": "מה הלקוחות אומרים",
-    "faqTitle": "כל מה שרציתם לדעת",
-    "catalogTitle": "עיצובי תורה",
-    "catalogSub": "בחרו את העיצוב שמדבר אליכם – כל העיצובים באותו מחיר."
+    "faqTitle": "כל מה שרציתם לדעת"
   },
   "styles": {
-    "torah": {
-      "title": "מגן בעיצוב תורה",
-      "bullets": "פסוקים, תפילות וברכות בעיצוב נקי\nגופן עברי קלאסי ומוקפד\nמתנה מושלמת לבר/בת מצווה ולחגים",
-      "image": "",
-      "verses": "שמע ישראל ה׳ אלוהינו ה׳ אחד\nגם כי אלך בגיא צלמוות לא אירא רע כי אתה עמדי\nאם אשכחך ירושלים תשכח ימיני\nשיר המעלות אשא עיני אל ההרים מאין יבוא עזרי\nיברכך ה׳ וישמרך\nאין עוד מלבדו\nתפילת הדרך\nשויתי ה׳ לנגדי תמיד"
-    },
     "personal": {
       "title": "מגן בעיצוב אישי",
-      "bullets": "שם, תמונה, משפט או ראשי תיבות\nאנחנו מעצבים, אתם מאשרים לפני הדפסה\nמגן אחד ויחיד – רק שלכם",
+      "bullets": "התמונה שלכם, ואפשר להוסיף שם או משפט\nרואים בדיוק איך זה ייראה על הדגם שלכם\nמגן אחד ויחיד – רק שלכם\nמתנה מושלמת לימי הולדת ולחגים",
       "image": ""
     }
   },
   "products": [
     {
-      "id": "torah",
-      "en": "",
-      "he": "מגן בעיצוב תורה",
-      "t": 1,
-      "p": 0,
-      "price": 80,
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true
-    },
-    {
       "id": "personal",
+      "kind": "personal",
       "en": "",
       "he": "מגן בעיצוב אישי",
+      "desc": "התמונה שלכם על מגן איכותי, לכל דגם",
+      "category": "",
+      "count": 1,
+      "price": 89,
+      "oldPrice": 0,
+      "color": "#121214",
+      "badge": "",
+      "gold": false,
+      "image": "",
+      "visible": true,
       "t": 0,
-      "p": 1,
-      "price": 85,
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true
+      "p": 1
     },
     {
-      "id": "duo",
-      "en": "613 DUO",
-      "he": "זוג תורה",
-      "t": 2,
-      "p": 0,
-      "price": 129,
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true
-    },
-    {
-      "id": "myduo",
-      "en": "MY DUO",
-      "he": "זוג אישי",
-      "t": 0,
-      "p": 2,
-      "price": 139,
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true
-    },
-    {
-      "id": "mixduo",
-      "en": "MIX DUO",
-      "he": "תורה + אישי",
-      "t": 1,
-      "p": 1,
-      "price": 135,
-      "badge": "הכי פופולרי",
-      "gold": false,
-      "image": "",
-      "visible": true
-    },
-    {
-      "id": "trio",
-      "en": "613 TRIO",
-      "he": "שלושה תורה",
-      "t": 3,
-      "p": 0,
-      "price": 185,
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true
-    },
-    {
-      "id": "mytrio",
-      "en": "MY TRIO",
-      "he": "שלושה אישיים",
-      "t": 0,
-      "p": 3,
-      "price": 199,
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true
-    },
-    {
-      "id": "family",
-      "en": "613 FAMILY",
-      "he": "2 תורה + 2 אישיים",
-      "t": 2,
-      "p": 2,
-      "price": 249,
-      "badge": "הכי משתלם",
+      "id": "r-checker",
+      "kind": "ready",
+      "en": "",
+      "he": "משבצות כחולות",
+      "desc": "",
+      "category": "מינימליסטי",
+      "count": 1,
+      "price": 69,
+      "oldPrice": 0,
+      "color": "#e8edf0",
+      "badge": "חדש",
       "gold": true,
-      "image": "",
-      "visible": true
+      "image": "ready-checker.svg",
+      "visible": true,
+      "t": 1,
+      "p": 0
+    },
+    {
+      "id": "r-waves",
+      "kind": "ready",
+      "en": "",
+      "he": "גלים",
+      "desc": "",
+      "category": "צבעוני",
+      "count": 1,
+      "price": 69,
+      "oldPrice": 0,
+      "color": "#e8edf0",
+      "badge": "",
+      "gold": false,
+      "image": "ready-waves.svg",
+      "visible": true,
+      "t": 1,
+      "p": 0
+    },
+    {
+      "id": "r-flowers",
+      "kind": "ready",
+      "en": "",
+      "he": "פרחי אביב",
+      "desc": "",
+      "category": "צבעוני",
+      "count": 1,
+      "price": 69,
+      "oldPrice": 0,
+      "color": "#e8edf0",
+      "badge": "",
+      "gold": false,
+      "image": "ready-flowers.svg",
+      "visible": true,
+      "t": 1,
+      "p": 0
+    },
+    {
+      "id": "r-mono",
+      "kind": "ready",
+      "en": "",
+      "he": "מעגלים שחור",
+      "desc": "",
+      "category": "מינימליסטי",
+      "count": 1,
+      "price": 69,
+      "oldPrice": 0,
+      "color": "#121214",
+      "badge": "",
+      "gold": false,
+      "image": "ready-mono.svg",
+      "visible": true,
+      "t": 1,
+      "p": 0
     }
   ],
   "steps": [
     {
-      "title": "בוחרים חבילה",
-      "text": "מגן בודד, זוג, שלישייה או משפחה – תורה, אישי או שילוב."
+      "title": "בוחרים דגם טלפון",
+      "text": "אייפון או גלקסי – בוחרים את הדגם המדויק שלכם."
     },
     {
-      "title": "שולחים פרטים",
-      "text": "דגם הטלפון, הפסוק או העיצוב האישי שאתם רוצים."
+      "title": "מעלים תמונה",
+      "text": "תמונה מהגלריה, ואם בא לכם גם שם או משפט. גוררים ומגדילים עד שזה מושלם."
     },
     {
-      "title": "מאשרים הדמיה",
-      "text": "אנחנו שולחים לכם הדמיה לאישור, ורק אחרי אישור – מדפיסים."
-    },
-    {
-      "title": "מקבלים הביתה",
-      "text": "המגן נארז בקפידה ונשלח אליכם, מוכן לשימוש."
+      "title": "רואים ומזמינים",
+      "text": "רואים בדיוק איך המגן ייראה על הטלפון שלכם, ומזמינים. אנחנו מדפיסים ושולחים."
     }
   ],
-  "testimonials": [
-    {
-      "name": "",
-      "detail": "",
-      "text": "",
-      "stars": 5,
-      "photo": ""
-    },
-    {
-      "name": "",
-      "detail": "",
-      "text": "",
-      "stars": 5,
-      "photo": ""
-    },
-    {
-      "name": "",
-      "detail": "",
-      "text": "",
-      "stars": 5,
-      "photo": ""
-    }
-  ],
+  "testimonials": [],
   "faq": [
     {
       "q": "לאילו דגמי טלפון יש מגנים?",
       "a": "אנחנו מייצרים לרוב דגמי האייפון והסמסונג הנפוצים."
     },
     {
-      "q": "אפשר לבחור פסוק משלי לעיצוב תורה?",
-      "a": "לא,מגני התמונה נוצרים מתמונה מוכנה מראש ניתן לקנות מגן בעיצוב אישי עם המשפט"
+      "q": "מה ההבדל בין עיצוב אישי למגן מוכן?",
+      "a": "בעיצוב אישי אתם מעלים תמונה משלכם ורואים אותה על המגן לפני שמזמינים. מגן מוכן הוא עיצוב מהקולקציה שלנו – רק בוחרים דגם טלפון ומזמינים."
     },
     {
-      "q": "מה אפשר לשים בעיצוב אישי?",
-      "a": "שם, ראשי תיבות, משפט, תאריך או תמונה. לפני הדפסה תקבלו הדמיה לאישור."
-    },
-    {
-      "q": "במה שונות החבילות?",
-      "a": "החבילות כוללות כמה מגנים במחיר מוזל. בחבילת MIX DUO למשל מקבלים מגן תורה אחד ומגן אישי אחד. כל מגן בחבילה יכול להיות לדגם טלפון אחר."
+      "q": "מה אפשר לשים על המגן?",
+      "a": "תמונה שלכם (חובה), ואפשר להוסיף גם שם, משפט או תאריך. בסל רואים בדיוק איך זה ייראה על הדגם שלכם, ואפשר להזיז ולהגדיל את התמונה."
     },
     {
       "q": "איך משלמים",
@@ -205,12 +172,33 @@ window.SITE_CONTENT = {
     }
   ],
   "story": {
-    "title": "למה 613?",
-    "text": "תרי״ג מצוות, ואחד טלפון שנמצא איתך כל היום.\nחשבנו שכדאי שגם הוא יגיד משהו."
+    "title": "למה Next Case?",
+    "text": "כי הטלפון שלך איתך כל היום.\nהגיע הזמן שגם המגן שלו יגיד משהו."
   },
   "final": {
     "title": "הטלפון שלך איתך כל היום.\nשיגיד משהו.",
-    "text": "בחרו עכשיו את המגן שלכם – הדמיה לאישור לפני כל הדפסה."
+    "text": "בחרו עכשיו את המגן שלכם – ותראו אותו עוד לפני שמזמינים."
   },
-  "torahDesigns": []
+  "torahDesigns": [
+    {
+      "id": "r-checker",
+      "name": "משבצות כחולות",
+      "image": "ready-checker.svg"
+    },
+    {
+      "id": "r-waves",
+      "name": "גלים",
+      "image": "ready-waves.svg"
+    },
+    {
+      "id": "r-flowers",
+      "name": "פרחי אביב",
+      "image": "ready-flowers.svg"
+    },
+    {
+      "id": "r-mono",
+      "name": "מעגלים שחור",
+      "image": "ready-mono.svg"
+    }
+  ]
 };

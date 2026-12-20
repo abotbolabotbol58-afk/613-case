@@ -4,15 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>ניהול האתר | 613 CASE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23050914%22/%3E%3Cg transform=%22translate(-4 6) scale(.98)%22%3E%3Cpath d=%22M44 72 V84 Q44 92 52 92 H76 Q84 92 84 84 V14 Q84 6 76 6 H52 Q44 6 44 14 V50%22 fill=%22none%22 stroke=%22%233B82F6%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%2210,74 84,33 86,38%22 fill=%22%232563EB%22/%3E%3Cpolygon points=%22104,14 70,28 85,35 93,54%22 fill=%22%2393C5FD%22/%3E%3C/g%3E%3C/svg%3E">
+<title>ניהול האתר | Next Case</title>
 <meta name="claude:search" content="דשבורד ניהול לחנות מגנים לטלפון: עורכים מוצרים, מחירים, תמונות, שאלות נפוצות וממליצים בלי קוד, ורואים את האתר מתעדכן בתצוגה חיה. פאנל ניהול בעברית עם תפריט צד וטפסים.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Space+Grotesk:wght@400;500;700&family=Michroma&display=swap" rel="stylesheet">
 <script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
 <style>
-  :root{--ink:#111;--ink-2:#3a3a3a;--muted:#7a766f;--bg:#f4f2ee;--card:#fff;--line:#e4e0d8;--gold:#b08d57;--ok:#1f7a4d;--danger:#b23b3b}
+  :root{--ink:#111114;--ink-2:#3a3a40;--muted:#6b6b72;--bg:#f3f3ef;--card:#fff;--line:#e2e2dc;--gold:#2563eb;--lime:#7aa5ff;--ok:#1f7a4d;--danger:#b23b3b}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Heebo",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden}
   button{font-family:inherit;cursor:pointer}
@@ -20,16 +21,17 @@
 
   /* top bar */
   .top{height:64px;flex:none;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:14px}
-  .logo{font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.12em;direction:ltr;unicode-bidi:isolate}
-  .logo small{font-family:"Heebo";font-size:13px;letter-spacing:0;color:#bbb;margin-inline-start:10px}
+  .logo{font-family:"Michroma",sans-serif;font-size:15px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;direction:ltr;unicode-bidi:isolate;display:flex;align-items:center;gap:10px}
+  .logo svg{width:38px;height:33px;flex:none}
+  .logo small{font-family:"Heebo",sans-serif;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:#bbb;margin-inline-start:10px}
   .top-actions{display:flex;align-items:center;gap:10px}
   .status{font-size:13px;color:#bbb;display:flex;align-items:center;gap:6px;white-space:nowrap}
-  .status i{width:8px;height:8px;border-radius:50%;background:#7fd1a2;display:inline-block}
+  .status i{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block}
   .status.dirty i{background:#f0b45b}
   .tbtn{border:1px solid #444;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font-size:14px;white-space:nowrap}
   .tbtn:hover{border-color:#fff}
-  .tbtn.primary{background:#fff;color:var(--ink);border-color:#fff;font-weight:500}
-  .tbtn.primary:hover{background:#e9e4da}
+  .tbtn.primary{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:500}
+  .tbtn.primary:hover{background:#1d4ed8}
 
   .layout{flex:1;display:grid;grid-template-columns:210px minmax(380px,520px) 1fr;min-height:0}
 
@@ -73,8 +75,8 @@
   .layout.wide{grid-template-columns:210px 1fr}
   .layout.wide .preview{display:none}
   .layout.wide .editor{max-width:1100px}
-  .nav-badge{margin-inline-start:auto;background:var(--gold);color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
-  .side button.on .nav-badge{background:#fff;color:var(--ink)}
+  .nav-badge{margin-inline-start:auto;background:var(--gold);color:#fff;font-weight:700;border-radius:999px;font-size:12px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
+  .side button.on .nav-badge{background:#fff;color:var(--gold)}
   .stp{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.65;color:var(--ink-2)}
   .stp:last-child{border-bottom:none}
   .stp > b{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:500}
@@ -118,10 +120,10 @@
   .cs-img img,.cs-ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:24px}
   .cs-img img:not([src]){background:linear-gradient(90deg,#eee,#f7f7f7,#eee)}
   .cs-ph.t{background:#f3ecdf;color:var(--gold)}
-  .cs-ph.p{background:#1a1a1a;color:#e8d9b8}
+  .cs-ph.p{background:#1a1a1e;color:var(--lime)}
   .cs-t{font-size:14px;line-height:1.55;min-width:0}
   .cs-t small{color:var(--muted)}
-  .cs-verse{font-family:"Frank Ruhl Libre",serif;color:#5b4a2e}
+  .cs-verse{font-family:"Heebo",sans-serif;color:#5b4a2e}
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:95;padding:24px}
   .lightbox.show{display:flex}
   .lightbox img{max-width:100%;max-height:78vh;border-radius:10px;background:#222}
@@ -132,6 +134,9 @@
   .empty-o{text-align:center;color:var(--muted);padding:50px 10px}
   @media (max-width:700px){.stats{grid-template-columns:1fr}.ord-tools input{min-width:0;width:100%}}
 
+  .color-field{display:flex;align-items:center;gap:10px}
+  .color-field input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;padding:3px;background:#fff;cursor:pointer}
+  .color-field input[type=text]{flex:1}
   /* image field */
   .img-field{display:flex;align-items:center;gap:12px}
   .thumb{width:64px;height:64px;border-radius:10px;background:var(--bg) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;color:#b5afa4;font-size:22px;flex:none}
@@ -180,13 +185,18 @@
     .side hr,.side .tools{display:none}
     .status span{display:none}
     .logo small{display:none}
+    .top{padding:0 10px;gap:8px}
+    #brandTop{display:none}                       /* the logo mark alone, so the buttons fit */
+    .top-actions{gap:6px}
+    .tbtn{padding:7px 11px;font-size:13px}
+    .top-actions a.tbtn{display:none}             /* "לאתר" – the preview button covers it on a phone */
   }
 </style>
 </head>
 <body>
 
 <div class="top">
-  <div class="logo"><span id="brandTop">613 CASE</span><small>ניהול האתר</small></div>
+  <div class="logo"><svg viewBox="4 4 104 90" aria-hidden="true"><defs><linearGradient id="ncph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient><linearGradient id="ncar" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1D4ED8" stop-opacity=".15"/><stop offset=".55" stop-color="#2563EB"/><stop offset="1" stop-color="#93C5FD"/></linearGradient></defs><path d="M44 72 V84 Q44 92 52 92 H76 Q84 92 84 84 V14 Q84 6 76 6 H71 Q70 6 69.5 7.5 Q69 9 67 9 H61 Q59 9 58.5 7.5 Q58 6 57 6 H52 Q44 6 44 14 V50" fill="none" stroke="url(#ncph)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="14" r="1.8" fill="#3B82F6"/><circle cx="56" cy="14" r="1.2" fill="#3B82F6"/><circle cx="51" cy="20" r="1.8" fill="#3B82F6"/><polygon points="6,74 84,33 86,37.5" fill="url(#ncar)"/><polygon points="28,92 85,36 89,40" fill="url(#ncar)"/><polygon points="106,14 72,28 85,35 93,52" fill="url(#ncar)"/></svg><span id="brandTop">NextCase</span><small>ניהול האתר</small></div>
   <div class="top-actions">
     <div class="status" id="status"><i></i><span id="statusText">הכל שמור</span></div>
     <button class="tbtn" id="pvToggle" style="display:none" onclick="togglePreview()">תצוגה</button>
@@ -201,9 +211,10 @@
     <button data-tab="payment"><span class="ico">💳</span>תשלום וסליקה</button>
     <hr>
     <button data-tab="general" class="on"><span class="ico">⚙</span>כללי ופתיחה</button>
-    <button data-tab="products"><span class="ico">₪</span>מוצרים ומחירים</button>
-    <button data-tab="designs"><span class="ico">✡</span>עיצובי תורה</button>
-    <button data-tab="styles"><span class="ico">✡</span>שני העיצובים</button>
+    <button data-tab="products"><span class="ico">✎</span>עיצוב אישי ומחירים</button>
+    <button data-tab="ready"><span class="ico">▦</span>מגנים מוכנים</button>
+    <button data-tab="templates"><span class="ico">▣</span>תבניות הדפסה</button>
+    <button data-tab="business"><span class="ico">§</span>פרטי העסק ותקנון</button>
     <button data-tab="reviews"><span class="ico">★</span>ממליצים</button>
     <button data-tab="faq"><span class="ico">?</span>שאלות נפוצות</button>
     <button data-tab="texts"><span class="ico">✎</span>טקסטים נוספים</button>
@@ -233,7 +244,7 @@
     <p>כדי שהשינויים יופיעו באתר:</p>
     <ol>
       <li>פתחו את תיקיית <b>ההורדות</b> ומצאו את הקובץ <b>content.js</b></li>
-      <li>העבירו אותו לתיקיית האתר <b>613-case</b> במקום הקובץ הקיים</li>
+      <li>העבירו אותו לתיקיית האתר <b>next-case</b> במקום הקובץ הקיים</li>
     </ol>
     <p style="font-size:13.5px;color:var(--muted)">בדפדפן Chrome או Edge אפשר לשמור ישר לתיקייה בלי לגרור קבצים.</p>
     <div class="acts" style="margin-top:18px"><button class="dark" onclick="closeModal()">הבנתי</button></div>
@@ -264,7 +275,7 @@
     <h3>חיבור הדשבורד לאתר שבאוויר</h3>
     <p>עושים את זה פעם אחת בלבד, בכל מחשב או טלפון שממנו עורכים.</p>
     <div class="field" style="margin-top:14px"><label>שם המאגר ב-GitHub</label>
-      <input type="text" id="ghRepo" dir="ltr" placeholder="user-name/613-case"></div>
+      <input type="text" id="ghRepo" dir="ltr" placeholder="user-name/next-case"></div>
     <div class="field"><label>מפתח גישה (Token)</label>
       <input type="password" id="ghToken" dir="ltr" autocomplete="off" placeholder="github_pat_..."></div>
     <p style="font-size:13px;color:var(--muted)">המפתח נשמר רק בדפדפן הזה ונשלח רק ל-GitHub.</p>
@@ -284,7 +295,7 @@
 
 <!-- the Google Apps Script the owner pastes into their sheet; keys are filled in by the dashboard -->
 <script type="text/plain" id="gsTemplate">
-// ===== 613 CASE – מערכת ההזמנות =====
+// ===== Next Case – מערכת ההזמנות =====
 // הקוד הזה רץ בחשבון Google שלך: כל הזמנה מהאתר נשמרת כשורה בגיליון,
 // והתמונות שהלקוחות מעלים נשמרות בתיקייה פרטית ב-Google Drive שלך.
 // אין לשנות את שני המפתחות – הם מחברים את הדשבורד ואת חברת הסליקה.
@@ -292,7 +303,7 @@ const ADMIN_KEY = "__ADMIN_KEY__";   // מפתח הדשבורד
 const PAY_KEY = "__PAY_KEY__";       // מפתח לחברת הסליקה
 const SITE = "__SITE__";             // כתובת האתר (משם נלקחים המחירים)
 const SHEET = "הזמנות";
-const FOLDER = "613 CASE – תמונות מהזמנות";
+const FOLDER = "Next Case – תמונות מהזמנות";
 const HEAD = ["מספר", "תאריך", "סטטוס", "תשלום", "שם", "טלפון", "כתובת", "הערות הלקוח", "פריטים", "סכום",
   "אסמכתת תשלום", "הערות שלי", "עיצוב לכל מגן", "תמונות", "נתונים"];
 const STATUSES = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
@@ -358,9 +369,11 @@ function products_() {
   const c = JSON.parse(text.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
   const m = {}, designs = {};
   c.products.forEach(function (p) {
-    if (p.visible !== false) m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, t: Number(p.t) || 0, p: Number(p.p) || 0 };
+    if (p.visible === false) return;
+    const n = Math.max(1, parseInt(p.count, 10) || ((Number(p.t) || 0) + (Number(p.p) || 0)) || 1);
+    const ready = p.kind === "ready";
+    m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, t: ready ? n : 0, p: ready ? 0 : n };
   });
-  (c.torahDesigns || []).forEach(function (d) { designs[d.id] = d.name || d.id; });
   return { prods: m, designs: designs };
 }
 
@@ -379,7 +392,7 @@ function newOrder_(p) {
     lines.push(pr.name + " ×" + q);
     // the same case keys the site builds: product:copy:t0 / p0
     for (let c = 0; c < q; c++) {
-      for (let i = 0; i < pr.t; i++) cases.push({ key: it.id + ":" + c + ":t" + i, product: pr.name, kind: "t" });
+      for (let i = 0; i < pr.t; i++) cases.push({ key: it.id + ":" + c + ":t" + i, product: pr.name, kind: "t", design: it.id });
       for (let i = 0; i < pr.p; i++) cases.push({ key: it.id + ":" + c + ":p" + i, product: pr.name, kind: "p" });
     }
   });
@@ -391,10 +404,10 @@ function newOrder_(p) {
   const data = cases.map(function (c, i) {
     const d = sent[c.key] || {};
     const img = String(d.image || "");
-    const designId = c.kind === "t" && d.design && site.designs[d.design] ? String(d.design) : "";
+    // a ready-made case is its own design; a personal case brings its picture and text
     return { n: i + 1, product: c.product, kind: c.kind, model: clean_(d.model, 60),
-      design: designId, designName: designId ? clean_(site.designs[designId], 120) : "",
-      verse: c.kind === "t" && !designId ? clean_(d.verse, 200) : "", text: c.kind === "p" ? clean_(d.text, 120) : "",
+      design: c.kind === "t" ? c.design : "", designName: c.kind === "t" ? clean_(c.product, 120) : "",
+      text: c.kind === "p" ? clean_(d.text, 120) : "",
       image: c.kind === "p" && /^data:image\/(jpeg|png|webp);base64,/.test(img) && img.length < 12e6 ? img : "", file: "" };
   });
 
@@ -432,8 +445,8 @@ function newOrder_(p) {
     });
   }
   const readable = data.map(function (d) {
-    return "מגן " + d.n + " · " + (d.kind === "t" ? "תורה" : "אישי") + " · " + d.product + " · דגם: " + (d.model || "—") +
-      (d.kind === "t" ? " · " + (d.designName ? "עיצוב: " + d.designName : (d.verse || "—")) : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
+    return "מגן " + d.n + " · " + d.product + " · דגם: " + (d.model || "—") +
+      (d.kind === "t" ? " · מגן מוכן: " + d.designName : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
   }).join("\n");
   data.forEach(function (d) { delete d.image; });
   const sh = sheet_();
@@ -507,7 +520,7 @@ function markPaid_(p) {
 </script>
 
 <script>
-  const DRAFT_KEY = "613-admin-draft";
+  const DRAFT_KEY = "nc-admin-draft";
   const clone = o => JSON.parse(JSON.stringify(o));
   let ORIGINAL = clone(window.SITE_CONTENT);
   let C = clone(ORIGINAL);
@@ -529,11 +542,20 @@ function markPaid_(p) {
     s.payment = Object.assign({ provider: "", url: "PAYMENT_LINK_HERE", button: "לתשלום" }, s.payment || {});
     if (!s.payment.url) s.payment.url = "PAYMENT_LINK_HERE";
     delete s.payment.enabled; delete s.whatsapp;
-    if (!Array.isArray(c.torahDesigns)) c.torahDesigns = [];
+    c.products = (c.products || []).map(p => {
+      const q = Object.assign({ kind: "personal", desc: "", category: "", count: 1, oldPrice: 0, color: "#111114" }, p);
+      if (q.kind !== "ready") q.kind = "personal";
+      if (p.count == null && (p.t != null || p.p != null)) q.count = Math.max(1, (Number(p.t) || 0) + (Number(p.p) || 0));
+      delete q.t; delete q.p;
+      return q;
+    });
+    if (!Array.isArray(c.templates)) c.templates = [];
+    c.styles = c.styles || {};
+    c.styles.personal = Object.assign({ title: "מגן בעיצוב אישי", bullets: "", image: "" }, c.styles.personal || {});
+    delete c.styles.torah; delete c.torahDesigns;
+    s.business = Object.assign({ name: "", id: "", email: "", phone: "", address: "", shipDays: "", shipPrice: "", defectDays: "7", updated: "" }, s.business || {});
     if (s.phoneModels == null) s.phoneModels = (window.SITE_CONTENT.settings || {}).phoneModels || "";
     c.headings = c.headings || {};
-    if (c.headings.catalogTitle == null) c.headings.catalogTitle = "עיצובי תורה";
-    if (c.headings.catalogSub == null) c.headings.catalogSub = "בחרו את העיצוב שמדבר אליכם – כל העיצובים באותו מחיר.";
     return c;
   }
   norm(ORIGINAL); norm(C);
@@ -569,13 +591,16 @@ function markPaid_(p) {
         ${v ? `<button class="sbtn danger" data-clear="${path}">הסרה</button>` : ""}
       </div></div>${opts.note ? `<div class="note">${opts.note}</div>` : ""}</div>`;
   };
+  const color = (label, path) => `<div class="field"><label>${label}</label><div class="color-field">
+      <input type="color" data-path="${path}" value="${esc(/^#[\da-f]{6}$/i.test(get(path) || "") ? get(path) : "#111114")}" aria-label="${esc(label)}">
+      <input type="text" data-path="${path}" dir="ltr" value="${esc(get(path))}" placeholder="#111114"></div></div>`;
   const listBtns = (list, i, len) => `<div class="mini-btns">
+      ${list === "products" ? `<button title="שכפול" data-act="dup" data-list="${list}" data-i="${i}">⧉</button>` : ""}
       <button title="למעלה" data-act="up" data-list="${list}" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
       <button title="למטה" data-act="down" data-list="${list}" data-i="${i}" ${i === len - 1 ? "disabled" : ""}>↓</button>
       <button title="מחיקה" class="del" data-act="del" data-list="${list}" data-i="${i}">✕</button></div>`;
 
   const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL");
-  const priceOf = id => { const p = C.products.find(x => x.id === id); return p ? Number(p.price) : 0; };
 
   /* ---------- tabs ---------- */
   const TABS = {
@@ -590,46 +615,102 @@ function markPaid_(p) {
         <div class="card-head"><b>אזור הפתיחה</b></div>
         ${text("שורה קטנה מעל הכותרת", "settings.heroEyebrow", { dir: "ltr" })}
         ${area("כותרת ראשית", "settings.heroTitle", { note: "Enter = ירידת שורה." })}
-        ${text("מילים בצבע זהב (מתוך הכותרת)", "settings.heroHighlight")}
+        ${text("מילים בכחול (מתוך הכותרת)", "settings.heroHighlight")}
         ${area("טקסט מתחת לכותרת", "settings.heroLead")}
         ${text("שורת אמון קטנה", "settings.trustNote")}
         ${image("תמונה ראשית (לא חובה)", "settings.heroImage", { note: "בלי תמונה – יוצגו שני המגנים המעוצבים." })}
       </div>`,
 
     products: () => `
-      <h2>מוצרים ומחירים</h2>
-      <div class="hint">החיסכון והסינון באתר מחושבים לבד לפי כמות המגנים. מוצר מוסתר לא יופיע באתר אבל לא נמחק.</div>
-      ${C.products.map((p, i) => {
-        const save = p.t * priceOf("torah") + p.p * priceOf("personal") - p.price;
-        const n = Number(p.t) + Number(p.p);
+      <h2>עיצוב אישי</h2>
+      <div class="hint">המגנים שהלקוח מעצב בעצמו: מעלה תמונה (חובה), רואה אותה על המגן של הדגם שלו, ואפשר להוסיף טקסט. בדרך כלל מספיק מוצר אחד. אפשר להוסיף גם חבילה (למשל 2 מגנים בעיצוב אישי במחיר מיוחד). ⧉ משכפל.</div>
+      ${C.products.map((p, i) => p.kind === "ready" ? "" : (() => {
+        const save = Number(p.oldPrice || 0) - Number(p.price || 0);
         return `<div class="card">
           <div class="card-head">
-            <b>${esc(p.en || p.he || "מוצר חדש")} ${p.visible === false ? '<span class="pill off">מוסתר</span>' : (n > 1 && save > 0 ? `<span class="pill">חוסכים ${ils(save)}</span>` : "")}</b>
+            <b>${esc(p.he || "מגן חדש")} ${p.visible === false ? '<span class="pill off">מוסתר</span>' : (save > 0 ? `<span class="pill">חוסכים ${ils(save)}</span>` : "")}</b>
             ${listBtns("products", i, C.products.length)}
           </div>
-          <div class="row">${text("שם באנגלית (לא חובה)", `products.${i}.en`, { dir: "ltr" })}${text("שם בעברית", `products.${i}.he`)}</div>
-          <div class="row3">${num("מחיר ₪", `products.${i}.price`)}${num("מגני תורה", `products.${i}.t`)}${num("מגנים אישיים", `products.${i}.p`)}</div>
-          <div class="row">${text("תגית (לא חובה)", `products.${i}.badge`, { ph: "למשל: מבצע!" })}
-            <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:4px">${check("תגית בזהב", `products.${i}.gold`)}${check("מוצג באתר", `products.${i}.visible`)}</div></div>
-          ${image("תמונת מוצר (לא חובה)", `products.${i}.image`)}
-        </div>`;
-      }).join("")}
-      <button class="add-btn" data-add="products">+ הוספת מוצר</button>
+          <div class="row">${text("שם", `products.${i}.he`, { ph: "למשל: מגן בעיצוב אישי" })}${num("כמה מגנים (חבילה)", `products.${i}.count`, { min: 1 })}</div>
+          ${text("תיאור קצר", `products.${i}.desc`, { ph: "למשל: התמונה שלכם על מגן איכותי" })}
+          <div class="row">${num("מחיר ₪", `products.${i}.price`)}${num("מחיר לפני הנחה ₪ (לא חובה)", `products.${i}.oldPrice`)}</div>
+          <div class="row">${text("תגית (לא חובה)", `products.${i}.badge`, { ph: "למשל: הכי משתלם" })}
+            <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:4px">${check("תגית בכחול", `products.${i}.gold`)}${check("מוצג באתר", `products.${i}.visible`)}</div></div>
+          <div class="row">${color("צבע המגן בתמונה", `products.${i}.color`)}${image("תמונת מוצר (לא חובה)", `products.${i}.image`)}</div>
+        </div>`; })()).join("")}
+      <button class="add-btn" data-add="personal">+ הוספת מוצר בעיצוב אישי</button>
+      ${TABS.styles().replace("<h2>העיצוב האישי</h2>", '<h3 style="margin:26px 0 8px">הטקסטים של העיצוב האישי באתר</h3>')}
       <div class="card" style="margin-top:14px">
         <div class="card-head"><b>דגמי טלפון שאפשר להזמין</b><span class="pill">${String(C.settings.phoneModels || "").split("\n").filter(x => x.trim()).length} דגמים</span></div>
-        ${area("כל שורה = דגם אחד", "settings.phoneModels", { note: "הלקוח חייב לבחור דגם מהרשימה לפני ההוספה לסל. דגם שתמחקו ייעלם מהאתר מיד אחרי השמירה." })}
+        ${area("כל שורה = דגם אחד", "settings.phoneModels", { note: "הלקוח חייב לבחור דגם מהרשימה לפני ההוספה לסל, גם במגנים המוכנים. דגם שתמחקו ייעלם מהאתר מיד אחרי השמירה." })}
       </div>`,
 
+    business: () => `
+      <h2>פרטי העסק ותקנון</h2>
+      <div class="hint">הפרטים האלה נכנסים אוטומטית לתקנון, למדיניות המשלוחים וההחזרות ולמדיניות הפרטיות באתר. כל עוד שדה ריק, הוא מסומן בצהוב בעמוד התקנון. לפני הלקוח מאשר את התקנון בסל.</div>
+      <div class="card">
+        <div class="row">${text("שם העסק (כמו ברשויות)", "settings.business.name", { ph: "למשל: ישראל ישראלי" })}${text("מספר עוסק / ח.פ", "settings.business.id", { dir: "ltr", ph: "עוסק פטור 123456789" })}</div>
+        <div class="row">${text("טלפון לפניות", "settings.business.phone", { dir: "ltr" })}${text("אימייל לפניות", "settings.business.email", { dir: "ltr" })}</div>
+        ${text("כתובת העסק (לא חובה)", "settings.business.address")}
+      </div>
+      <div class="card">
+        <div class="card-head"><b>משלוחים והחזרות</b></div>
+        <div class="row">${text("זמן אספקה", "settings.business.shipDays", { ph: "3–7 ימי עסקים" })}${text("מחיר משלוח", "settings.business.shipPrice", { ph: "למשל: 25 ₪, חינם מעל 150 ₪" })}</div>
+        <div class="row">${text("כמה ימים לפנות על מוצר פגום", "settings.business.defectDays", { ph: "7" })}${text("תאריך עדכון התקנון", "settings.business.updated", { ph: "ריק = התאריך של היום" })}</div>
+      </div>
+      <div class="card"><a href="legal.html" target="_blank" style="color:var(--ink);font-weight:500">לצפייה בתקנון ↗</a>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted)">התקנון הוא נוסח כללי שמתאים לחנות כזו. מומלץ שעורך דין יעבור עליו לפני שמתחילים למכור.</div></div>`,
+
+    ready: () => {
+      const R = C.products.map((p, i) => [p, i]).filter(([p]) => p.kind === "ready");
+      return `
+      <h2>מגנים מוכנים</h2>
+      <div class="hint">עיצובים מוכנים שאתם מוכרים, כמו בחנות. לכל מגן: שם, תמונה ומחיר. הלקוח רק בוחר דגם טלפון – בלי להעלות תמונה. "קולקציה" יוצרת כפתור סינון באתר (למשל: פרחים, מינימליסטי). ⧉ משכפל מגן.</div>
+      ${R.length ? "" : `<div class="card warn">עדיין אין מגנים מוכנים. לחצו "הוספת מגן מוכן" למטה.</div>`}
+      ${R.map(([p, i]) => {
+        const save = Number(p.oldPrice || 0) - Number(p.price || 0);
+        return `<div class="card">
+          <div class="card-head">
+            <b>${esc(p.he || "מגן חדש")} ${p.visible === false ? '<span class="pill off">מוסתר</span>' : (!p.image ? '<span class="pill off">חסרה תמונה</span>' : (save > 0 ? `<span class="pill">חוסכים ${ils(save)}</span>` : ""))}</b>
+            ${listBtns("products", i, C.products.length)}
+          </div>
+          <div class="row">${text("שם העיצוב", `products.${i}.he`, { ph: "למשל: פרחי אביב" })}${text("קולקציה (לא חובה)", `products.${i}.category`, { ph: "למשל: פרחים" })}</div>
+          ${text("תיאור קצר (לא חובה)", `products.${i}.desc`)}
+          <div class="row">${num("מחיר ₪", `products.${i}.price`)}${num("מחיר לפני הנחה ₪ (לא חובה)", `products.${i}.oldPrice`)}</div>
+          <div class="row">${text("תגית (לא חובה)", `products.${i}.badge`, { ph: "למשל: חדש!" })}
+            <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:4px">${check("תגית בכחול", `products.${i}.gold`)}${check("מוצג באתר", `products.${i}.visible`)}</div></div>
+          <div class="row">${image("תמונת העיצוב", `products.${i}.image`, { note: "התמונה מופיעה על המגן באתר. הכי טוב: העיצוב עצמו, לאורך (בערך 1:2)." })}${color("צבע המגן (המסגרת)", `products.${i}.color`)}</div>
+        </div>`;
+      }).join("")}
+      <button class="add-btn" data-add="ready">+ הוספת מגן מוכן</button>`;
+    },
+
     styles: () => `
-      <h2>שני העיצובים</h2>
-      <div class="hint">הכרטיסים של "עיצוב תורה" ו"עיצוב אישי". המחיר נלקח אוטומטית מהמוצר הבודד בלשונית המוצרים.</div>
-      ${[["torah", "עיצוב תורה"], ["personal", "עיצוב אישי"]].map(([k, name]) => `<div class="card">
-        <div class="card-head"><b>${name}</b><span class="pill">${ils(priceOf(k))}</span></div>
-        ${text("כותרת", `styles.${k}.title`)}
-        ${area("נקודות (כל שורה = נקודה)", `styles.${k}.bullets`)}
-        ${k === "torah" ? area("פסוקים שהלקוח יכול לבחור בסל (כל שורה = אפשרות)", "styles.torah.verses", { note: "הלקוח יכול גם לבחור \"טקסט אחר\" ולכתוב בעצמו." }) : ""}
-        ${image("תמונה (לא חובה)", `styles.${k}.image`, { note: "בלי תמונה – יוצג מגן מעוצב." })}
-      </div>`).join("")}`,
+      <h2>העיצוב האישי</h2>
+      <div class="hint">הכרטיס "מגן בעיצוב אישי" באתר. המחיר "החל מ-" מחושב לבד מהמגן הזול ביותר.</div>
+      <div class="card">
+        ${text("כותרת", "styles.personal.title")}
+        ${area("נקודות (כל שורה = נקודה)", "styles.personal.bullets")}
+        ${image("תמונה (לא חובה)", "styles.personal.image", { note: "בלי תמונה – יוצגו שלושה מגנים מעוצבים." })}
+      </div>`,
+
+    templates: () => {
+      const models = String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
+      const T = C.templates || [], done = new Set(T.filter(x => x.image).map(x => x.model));
+      const missing = models.filter(m => !done.has(m));
+      return `
+      <h2>תבניות הדפסה</h2>
+      <div class="hint">כאן מעלים את קובץ התבנית שמקבלים מספק ההדפסה, אחד לכל דגם טלפון (PNG או JPG). המידות של הקובץ הן אזור ההדפסה המדויק. רקע לבן, וקו החיתוך ופתח המצלמה בצבע כהה.<br>
+        בסל, הלקוח רואה את התבנית מעל התמונה שלו, וקובץ ההדפסה יוצא בדיוק במידות התבנית. לדגם בלי תבנית מוצגת צורה משוערת בלבד.</div>
+      ${missing.length ? `<div class="card warn"><b>${missing.length} דגמים בלי תבנית</b> (התצוגה שלהם משוערת): <span dir="ltr">${esc(missing.join(", "))}</span></div>` : `<div class="card"><span class="pill">לכל הדגמים יש תבנית ✓</span></div>`}
+      ${T.map((x, i) => `<div class="card">
+        <div class="card-head"><b dir="ltr">${esc(x.model || "תבנית חדשה")}</b>${listBtns("templates", i, T.length)}</div>
+        <div class="field"><label>דגם הטלפון</label><select data-path="templates.${i}.model">
+          <option value="">בחרו דגם…</option>${models.map(m => `<option ${m === x.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div>
+        ${image("קובץ התבנית מהספק", `templates.${i}.image`, { note: x.w ? `מידות הקובץ: <span dir="ltr">${x.w}×${x.h}</span> פיקסלים` : "" })}
+      </div>`).join("")}
+      <button class="add-btn" data-add="templates">+ הוספת תבנית</button>`;
+    },
 
     reviews: () => `
       <h2>ממליצים</h2>
@@ -653,18 +734,6 @@ function markPaid_(p) {
       </div>`).join("")}
       <button class="add-btn" data-add="faq">+ הוספת שאלה</button>`,
 
-    designs: () => `
-      <h2>עיצובי תורה</h2>
-      <div class="hint">כל עיצוב מופיע באתר בגלריה "${esc(C.headings.catalogTitle || "עיצובי תורה")}", במחיר של מגן תורה בודד (${ils(priceOf("torah"))}). בחבילות, הלקוח בוחר עיצוב לכל מגן תורה מתוך התמונות. כל עוד אין עיצובים, הלקוח בוחר פסוק מרשימה.</div>
-      <div class="card">${text("כותרת הגלריה", "headings.catalogTitle")}${text("משפט מתחת לכותרת", "headings.catalogSub")}</div>
-      ${C.torahDesigns.map((x, i) => `<div class="card">
-        <div class="card-head"><b>${esc(x.name || "עיצוב חדש")} ${x.visible === false ? '<span class="pill off">מוסתר</span>' : ""}${!x.image ? ' <span class="pill off">חסרה תמונה</span>' : ""}</b>${listBtns("torahDesigns", i, C.torahDesigns.length)}</div>
-        ${image("תמונת העיצוב", `torahDesigns.${i}.image`, { note: "תמונה לאורך, כמו מגן, נראית הכי טוב." })}
-        ${text("שם העיצוב", `torahDesigns.${i}.name`, { ph: "למשל: הרב עובדיה – אמונה" })}
-        ${check("מוצג באתר", `torahDesigns.${i}.visible`)}
-      </div>`).join("")}
-      <button class="add-btn" data-add="torahDesigns">+ הוספת עיצוב</button>`,
-
     texts: () => `
       <h2>טקסטים נוספים</h2>
       <div class="hint">כותרות של האזורים באתר, שלבי "איך זה עובד", הסיפור וסיום העמוד.</div>
@@ -686,11 +755,11 @@ function markPaid_(p) {
   };
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
-  const ORD_KEY = "613-orders";
+  const ORD_KEY = "nc-orders";
   const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
   const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
   const ORD = { list: null, loading: false, error: "", filter: "all", q: "" };
-  const ordKeys = () => { try { return JSON.parse(localStorage.getItem(ORD_KEY) || "null") || {}; } catch (e) { return {}; } };
+  const ordKeys = () => { try { return JSON.parse(localStorage.getItem(ORD_KEY) || localStorage.getItem("613-orders") || "null") || {}; } catch (e) { return {}; } };
   const saveKeys = k => { try { localStorage.setItem(ORD_KEY, JSON.stringify(k)); } catch (e) {} };
   function ensureKeys() {
     const k = ordKeys();
@@ -722,6 +791,30 @@ function markPaid_(p) {
     ORD.loading = false; updateOrdBadge();
     if (tab === "orders") renderTab(true);
   }
+  // a tablet left open on the orders screen: check for new orders every 40 seconds, with a sound and a message
+  let beepCtx = null;
+  document.addEventListener("pointerdown", () => { try { beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch (e) {} }, { once: false });
+  function beep() {
+    try { const a = beepCtx; if (!a) return;
+      [0, .22].forEach((d, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = i ? 1175 : 880;
+        g.gain.setValueAtTime(.0001, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.35, a.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + d + .2);
+        o.connect(g).connect(a.destination); o.start(a.currentTime + d); o.stop(a.currentTime + d + .22); });
+    } catch (e) {}
+  }
+  setInterval(async () => {
+    if (!ordersReady() || ORD.loading || !ORD.list || document.visibilityState !== "visible") return;
+    try {
+      const list = (await ordCall({ action: "list" })).orders || [], known = new Set(ORD.list.map(o => String(o.id)));
+      const fresh = list.filter(o => !known.has(String(o.id)));
+      const changed = fresh.length || JSON.stringify(list.map(o => [o.id, o.status, o.payment])) !== JSON.stringify(ORD.list.map(o => [o.id, o.status, o.payment]));
+      if (!changed) return;
+      ORD.list = list; updateOrdBadge();
+      if (tab === "orders" && !document.activeElement.closest("#editor select, #editor input, #editor textarea")) renderTab(true);
+      if (fresh.length) { beep(); toast(fresh.length > 1 ? `${fresh.length} הזמנות חדשות! 🎉` : `הזמנה חדשה מ${fresh[0].name || "לקוח"}! 🎉`); document.title = "🔔 הזמנה חדשה – ניהול"; }
+    } catch (e) {}
+  }, 40000);
+  addEventListener("focus", () => { if (/^🔔/.test(document.title)) document.title = "ניהול האתר"; });
+
   function updateOrdBadge() {
     const n = (ORD.list || []).filter(o => o.status === "חדשה").length, b = $("#ordBadge");
     if (b) { b.textContent = n; b.style.display = n ? "" : "none"; }
@@ -733,10 +826,10 @@ function markPaid_(p) {
   function ordersSetup() {
     const site = liveSite();
     return `<h2>הזמנות</h2>
-      <div class="hint">כל הזמנה מהאתר תישמר בגיליון Google שלך ותופיע כאן, עם סטטוס ותשלום. חינם לגמרי. מגדירים פעם אחת, בערך 5 דקות.</div>
+      <div class="hint">כל הזמנה מהאתר מופיעה כאן, עם התמונה, הסטטוס והתשלום. ברקע ההזמנות נשמרות בחשבון Google שלך (חינם), אבל לא צריך להיכנס לשם אף פעם – הכל מנוהל מכאן. מגדירים פעם אחת, בערך 5 דקות.</div>
       ${site ? "" : `<div class="card">${text("כתובת האתר החי", "settings.siteUrl", { dir: "ltr", note: "צריך אותה לפני שמעתיקים את הקוד." })}</div>`}
       <div class="card">
-        <div class="stp"><b>1</b><div>פותחים גיליון חדש בקישור <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>, וקוראים לו "הזמנות 613 CASE".</div></div>
+        <div class="stp"><b>1</b><div>פותחים גיליון חדש בקישור <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>, וקוראים לו "הזמנות Next Case".</div></div>
         <div class="stp"><b>2</b><div>בתפריט של הגיליון: <b>Extensions</b> (תוספים) ← <b>Apps Script</b>.</div></div>
         <div class="stp"><b>3</b><div>מוחקים את כל מה שכתוב שם, ומדביקים במקומו את הקוד:
           <div class="acts-row"><button class="sbtn dark" data-o="copy">העתקת הקוד</button></div></div></div>
@@ -766,7 +859,7 @@ function markPaid_(p) {
     });
   }
   // the picture of a catalog design, taken from the site's own design list
-  const designImg = c => { const d = c.design && (C.torahDesigns || []).find(x => x.id === c.design); return d ? d.image : ""; };
+  const designImg = c => { const d = c.design && (C.products || []).find(x => x.id === c.design); return d ? d.image : ""; };
   function ordList() {
     if (ORD.error) return `<div class="card warn">${esc(ORD.error)}</div>`;
     if (!ORD.list) return `<div class="empty-o">טוען הזמנות…</div>`;
@@ -782,10 +875,10 @@ function markPaid_(p) {
       ${(o.cases || []).length ? `<div class="cases">${o.cases.map(c => `<div class="cs">
         ${c.file ? `<button class="cs-img" data-full="${esc(c.file)}" title="הגדלה והורדה"><img data-file="${esc(c.file)}" alt="תמונה למגן ${esc(c.n)}"></button>`
           : designImg(c) ? `<div class="cs-img"><img src="${esc(designImg(c))}" alt="${esc(c.designName)}"></div>`
-          : `<div class="cs-ph ${c.kind === "t" ? "t" : "p"}">${c.kind === "t" ? "✡" : "✎"}</div>`}
-        <div class="cs-t"><b>מגן ${esc(c.n)}</b> · ${c.kind === "t" ? "תורה" : "אישי"} <small>${esc(c.product)}</small>
+          : `<div class="cs-ph ${c.kind === "t" ? "t" : "p"}">${c.kind === "t" ? "▦" : "✎"}</div>`}
+        <div class="cs-t"><b>מגן ${esc(c.n)}</b> <small>${esc(c.product)}</small>
           <div>📱 <span dir="ltr">${esc(c.model || "—")}</span></div>
-          ${c.kind === "t" ? (c.designName ? `<div class="cs-verse">עיצוב: ${esc(c.designName)}</div>` : `<div class="cs-verse">״${esc(c.verse || "—")}״</div>`) : (c.text ? `<div>✎ ${esc(c.text)}</div>` : "")}
+          ${c.kind === "t" ? `<div class="cs-verse">מגן מוכן: ${esc(c.designName || c.product)}</div>` : (c.text ? `<div>✎ ${esc(c.text)}</div>` : "")}
           ${c.fileError ? `<div class="o-memo">התמונה לא נשמרה – בקשו אותה מהלקוח</div>` : ""}
         </div></div>`).join("")}</div>` : ""}
       ${o.notes ? `<div class="o-notes">${esc(o.notes)}</div>` : ""}
@@ -857,7 +950,7 @@ function markPaid_(p) {
     return `<h2>תשלום וסליקה</h2>
       <div class="hint">בסל של האתר יש כפתור "לתשלום" שפותח את עמוד התשלום בלשונית חדשה. כאן שמים את הקישור שמקבלים מחברת הסליקה.</div>
       ${!payLive() ? `<div class="card warn">עדיין אין קישור תשלום אמיתי (כתוב <b dir="ltr">PAYMENT_LINK_HERE</b>). עד שתדביקו קישור, לקוחות שילחצו "לתשלום" יראו "התשלום באתר ייפתח בקרוב".</div>` : ""}
-      ${!url ? `<div class="card warn">גיליון ההזמנות עוד לא מחובר (במסך <b>הזמנות</b>). בלעדיו, הפרטים שהלקוח כותב בסל (דגם הטלפון, הפסוק, הכתובת) לא נשמרים בשום מקום.</div>` : ""}
+      ${!url ? `<div class="card warn">גיליון ההזמנות עוד לא מחובר (במסך <b>הזמנות</b>). בלעדיו, הפרטים שהלקוח כותב בסל (דגם הטלפון, העיצוב, הכתובת) לא נשמרים בשום מקום.</div>` : ""}
       <div class="card">
         ${text("שם חברת הסליקה", "settings.payment.provider", { ph: "למשל: Grow, PayPlus, CardCom, Tranzila" })}
         ${text("קישור התשלום", "settings.payment.url", { dir: "ltr", ph: "PAYMENT_LINK_HERE", note: "את הכתובת מקבלים מחברת הסליקה. אפשר לשלב בה: <b dir=ltr>{amount}</b> סכום · <b dir=ltr>{order}</b> מספר הזמנה · <b dir=ltr>{name}</b> שם · <b dir=ltr>{phone}</b> טלפון · <b dir=ltr>{return}</b> כתובת חזרה לאתר" })}
@@ -921,11 +1014,13 @@ function markPaid_(p) {
   });
 
   const NEW_ITEMS = {
-    products: () => ({ id: "p" + Date.now(), en: "", he: "מוצר חדש", t: 1, p: 0, price: 69, badge: "", gold: false, image: "", visible: true }),
+    products: () => ({ id: "p" + Date.now().toString(36), kind: "personal", en: "", he: "מגן חדש", desc: "", category: "", count: 1, price: 89, oldPrice: 0, color: "#111114", badge: "", gold: false, image: "", visible: true }),
+    personal: () => NEW_ITEMS.products(),
+    ready: () => ({ ...NEW_ITEMS.products(), id: "r" + Date.now().toString(36), kind: "ready", he: "עיצוב חדש", price: 69, color: "#e8edf0" }),
     testimonials: () => ({ name: "", detail: "", text: "", stars: 5, photo: "" }),
     faq: () => ({ q: "", a: "" }),
-    steps: () => ({ title: "", text: "" }),
-    torahDesigns: () => ({ id: "d" + Date.now().toString(36), name: "", image: "", visible: true })
+    templates: () => ({ model: "", image: "", w: 0, h: 0 }),
+    steps: () => ({ title: "", text: "" })
   };
 
   function renderTab(keepScroll) {
@@ -952,13 +1047,14 @@ function markPaid_(p) {
     if (el.dataset.type === "num") v = Number(v) || 0;
     if (el.dataset.type === "bool") v = el.checked;
     set(path, v);
+    if (el.closest(".color-field")) el.closest(".color-field").querySelectorAll("[data-path]").forEach(x => { if (x !== el && (x.type === "text" || /^#[\da-f]{6}$/i.test(v))) x.value = v; });
   });
   // refresh labels (savings, hidden tag, card titles) once a field is finished, so typing keeps focus
-  $("#editor").addEventListener("change", e => { if (e.target.dataset.type === "bool") renderTab(true); });
+  $("#editor").addEventListener("change", e => { if (e.target.dataset.type === "bool" || /^templates\./.test(e.target.dataset.path || "")) renderTab(true); });
 
   $("#editor").addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.add) { C[t.dataset.add] = C[t.dataset.add] || []; C[t.dataset.add].push(NEW_ITEMS[t.dataset.add]()); changed(); renderTab(true); setTimeout(() => $("#editor").scrollTop = 1e6, 0); return; }
+    if (t.dataset.add) { const L = /^(ready|personal)$/.test(t.dataset.add) ? "products" : t.dataset.add; C[L] = C[L] || []; C[L].push(NEW_ITEMS[t.dataset.add]()); changed(); renderTab(true); setTimeout(() => $("#editor").scrollTop = 1e6, 0); return; }
     if (t.dataset.act) {
       const arr = C[t.dataset.list], i = +t.dataset.i;
       if (t.dataset.act === "del") {
@@ -966,6 +1062,7 @@ function markPaid_(p) {
         if (!(await ask(`למחוק את "${name}"?`, "מחיקה"))) return;
         arr.splice(i, 1);
       }
+      if (t.dataset.act === "dup") { const copy = clone(arr[i]); copy.id = "p" + Date.now().toString(36); copy.he = (copy.he || "") + " (עותק)"; arr.splice(i + 1, 0, copy); }
       if (t.dataset.act === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
       if (t.dataset.act === "down" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
       changed(); renderTab(true); return;
@@ -982,11 +1079,13 @@ function markPaid_(p) {
       const f = inp.files[0]; if (!f) return;
       const img = new Image();
       img.onload = () => {
-        const max = 1000, r = Math.min(1, max / Math.max(img.width, img.height));
+        const tpl = /^templates\.\d+\.image$/.test(path);
+        const max = tpl ? 3000 : 1000, r = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
         c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        set(path, c.toDataURL("image/jpeg", 0.82));
+        set(path, tpl ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.82));
+        if (tpl) { set(path.replace(/image$/, "w"), img.width); set(path.replace(/image$/, "h"), img.height); }
         URL.revokeObjectURL(img.src);
         renderTab(true); toast("התמונה עלתה ✓");
       };
@@ -1004,8 +1103,8 @@ function markPaid_(p) {
     clearTimeout(pvTimer); pvTimer = setTimeout(pushPreview, 150);
   }
   function pushPreview() {
-    const f = $("#pv"); if (f.contentWindow) f.contentWindow.postMessage({ type: "613-content", content: C }, "*");
-    $("#brandTop").textContent = C.settings.brand || "613 CASE";
+    const f = $("#pv"); if (f.contentWindow) f.contentWindow.postMessage({ type: "nc-content", content: C }, "*");
+    $("#brandTop").textContent = (C.settings.brand || "Next Case").replace(/\s+/g,"");
   }
   $("#pv").addEventListener("load", pushPreview);
 
@@ -1024,7 +1123,11 @@ function markPaid_(p) {
   }
 
   /* ---------- save / backup ---------- */
-  const textOf = data => "window.SITE_CONTENT = " + JSON.stringify(data, null, 2) + ";\n";
+  // t/p counts and torahDesigns are also written for orders scripts made by the earlier version of this dashboard
+  const compat = data => ({ ...data,
+    products: (data.products || []).map(p => { const n = Math.max(1, parseInt(p.count, 10) || 1); return { ...p, t: p.kind === "ready" ? n : 0, p: p.kind === "ready" ? 0 : n }; }),
+    torahDesigns: (data.products || []).filter(p => p.kind === "ready").map(p => ({ id: p.id, name: p.he, image: p.image || "" })) });
+  const textOf = data => "window.SITE_CONTENT = " + JSON.stringify(compat(data), null, 2) + ";\n";
   const fileText = () => textOf(C);   // backups keep the pictures inside, so one file restores everything
 
   // When saving to the site, every picture uploaded in the dashboard becomes its own file (media/…),
@@ -1057,10 +1160,12 @@ function markPaid_(p) {
 
   function problems() {
     const out = [];
-    C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם בעברית."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); });
+    C.products.forEach(p => { if (!p.he) out.push("יש מוצר בלי שם."); if (!(p.price > 0)) out.push(`למוצר "${p.he || p.en}" אין מחיר.`); if (p.kind === "ready" && p.visible !== false && !p.image) out.push(`למגן המוכן "${p.he}" אין תמונה.`); });
+    if (!C.products.some(p => p.kind !== "ready" && p.visible !== false)) out.push("אין מוצר בעיצוב אישי שמוצג באתר.");
+    { const B = C.settings.business || {}; if (!B.name || !B.id || !B.email || !B.phone) out.push("חסרים פרטי העסק לתקנון (שם, מספר עוסק, טלפון, אימייל) – בלשונית פרטי העסק ותקנון."); }
     if (!payLive()) out.push("עדיין אין קישור תשלום אמיתי – לקוחות לא יוכלו לשלם באתר.");
+    (C.templates || []).forEach(x => { if (!x.model || !x.image) out.push("יש תבנית הדפסה בלי דגם או בלי קובץ."); });
     if (!String(C.settings.phoneModels || "").trim()) out.push("רשימת דגמי הטלפון ריקה – לקוחות לא יוכלו להוסיף מוצרים לסל.");
-    C.torahDesigns.forEach(x => { if (x.visible !== false && !x.image) out.push(`לעיצוב "${x.name || "בלי שם"}" אין תמונה, ולכן הוא לא יוצג באתר.`); });
     return out;
   }
 
@@ -1075,12 +1180,12 @@ function markPaid_(p) {
   }
 
   /* ---------- online saving (site on the internet) ---------- */
-  // On the live site, "save" writes content.js into the GitHub repo, and Render publishes it within about a minute.
-  const GH_KEY = "613-github";
+  // On the live site, "save" writes content.js into the GitHub repo, and the host publishes it within about a minute.
+  const GH_KEY = "nc-github";
   // inside a shared Claude page the dashboard is a demo: edits show in the preview but are not saved
   const DEMO = !!window.claude || /claude/i.test(location.hostname);
   const ONLINE = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY) || "null"); } catch (e) { return null; } };
+  const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY) || localStorage.getItem("613-github") || "null"); } catch (e) { return null; } };
   const ghUrl = g => `https://api.github.com/repos/${g.repo}/contents/content.js`;
   const ghHeaders = g => ({ "Authorization": `Bearer ${g.token}`, "X-GitHub-Api-Version": "2022-11-28" });
   const parseContent = t => JSON.parse(t.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
@@ -1167,10 +1272,10 @@ function markPaid_(p) {
     if (window.showDirectoryPicker) {
       try {
         if (!dirHandle) {
-          toast("בחרו את תיקיית האתר 613-case");
-          const h = await window.showDirectoryPicker({ mode: "readwrite", id: "site613" });
+          toast("בחרו את תיקיית האתר next-case");
+          const h = await window.showDirectoryPicker({ mode: "readwrite", id: "siteNextCase" });
           try { await h.getFileHandle("index.html"); }
-          catch (e) { toast("זו לא תיקיית האתר – בחרו את התיקייה 613-case"); return; }
+          catch (e) { toast("זו לא תיקיית האתר – בחרו את התיקייה next-case"); return; }
           dirHandle = h;
         }
         const data = await withMediaFiles(async (path, b64) => {
