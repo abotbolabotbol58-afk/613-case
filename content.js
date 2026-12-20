@@ -8,7 +8,7 @@ window.SITE_CONTENT = {
     "heroLead": "מגן עם התמונה שלך, או עיצוב מוכן מהקולקציה שלנו. מגנים איכותיים לאייפון ולגלקסי, מודפסים במיוחד בשבילך.",
     "heroImage": "",
     "trustNote": "רואים את המגן לפני שמזמינים",
-    "ordersUrl": "",
+    "ordersUrl": "https://script.google.com/macros/s/AKfycbzPTZq9eB4aQgK9oWLRkfa8iKk3bfvX2Exr16pYrLiptC5n2ij6khsMTnFT_NaMLPBO/exec",
     "siteUrl": "",
     "payment": {
       "provider": "",
@@ -404,7 +404,36 @@ window.SITE_CONTENT = {
       "text": "רואים בדיוק איך המגן ייראה על הטלפון שלכם, ומזמינים. אנחנו מדפיסים ושולחים."
     }
   ],
-  "testimonials": [],
+  "testimonials": [
+    {
+      "name": "",
+      "detail": "",
+      "text": "",
+      "stars": 5,
+      "photo": ""
+    },
+    {
+      "name": "",
+      "detail": "",
+      "text": "",
+      "stars": 5,
+      "photo": ""
+    },
+    {
+      "name": "",
+      "detail": "",
+      "text": "",
+      "stars": 5,
+      "photo": ""
+    },
+    {
+      "name": "",
+      "detail": "",
+      "text": "",
+      "stars": 5,
+      "photo": ""
+    }
+  ],
   "faq": [
     {
       "q": "לאילו דגמי טלפון יש מגנים?",
