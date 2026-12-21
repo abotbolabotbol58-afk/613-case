@@ -344,7 +344,7 @@ function handle_(p) {
     if (p.action === "paid") return out_(markPaid_(p));
     if (p.action === "stock") return out_(soldOut_());
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true, version: 6 });
+    if (p.action === "ping") return out_({ ok: true, version: 7 });
     if (p.action === "stockGet") return out_(stockGet_());
     if (p.action === "stockSet") return out_(stockSet_(p));
     if (p.action === "list") return out_(list_());
@@ -636,18 +636,26 @@ function syncStock_(sh, row) {
       if (s && s.q !== null) ss.getRange(s.row, 4).setValue(s.q + (should ? -need[k] : need[k]));
     });
     sh.getRange(row, 16).setValue(should ? "ירד מהמלאי" : "הוחזר למלאי");
+    CacheService.getScriptCache().remove("stock:pub");
   } finally { lock.releaseLock(); }
 }
-// for the site: which phone models are out of stock (no numbers are shown)
+// for the site: how many are left of every tracked line, so the cart can never ask for more
+// (counts: { "product|model": quantity } – untracked lines are not listed). Kept for 20 seconds.
 function soldOut_() {
-  const st = stockRead_(), blank = [], ready = {};
+  const cache = CacheService.getScriptCache(), hit = cache.get("stock:pub");
+  if (hit) return JSON.parse(hit);
+  const st = stockRead_(), blank = [], ready = {}, counts = {};
   Object.keys(st).forEach(function (k) {
-    const s = st[k]; if (s.q === null || s.q > 0) return;
+    const s = st[k]; if (s.q === null) return;
+    counts[k] = Math.max(0, s.q);
+    if (s.q > 0) return;
     const id = k.split("|")[0], m = k.split("|")[1];
     if (id === BLANK) blank.push(m);
     else { ready[id] = ready[id] || { all: false, models: [] }; if (m === GENERAL) ready[id].all = true; else ready[id].models.push(m); }
   });
-  return { ok: true, blank: blank, ready: ready };
+  const out = { ok: true, blank: blank, ready: ready, counts: counts };
+  cache.put("stock:pub", JSON.stringify(out), 20);
+  return out;
 }
 function stockGet_() {
   const st = stockRead_(), rows = [];
@@ -673,6 +681,7 @@ function stockSet_(p) {
       if (s) sh.getRange(s.row, 4).setValue(q);
       else if (q !== "") { sh.appendRow([id, names[id] || id, m, q]); st[id + "|" + m] = { row: sh.getLastRow(), q: q }; }
     });
+    CacheService.getScriptCache().remove("stock:pub");
   } finally { lock.releaseLock(); }
   return stockGet_();
 }
@@ -914,7 +923,7 @@ function stockSet_(p) {
   };
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
-  const SCRIPT_VERSION = 6;   // the version of the orders code shown in the dashboard (gsTemplate)
+  const SCRIPT_VERSION = 7;   // the version of the orders code shown in the dashboard (gsTemplate)
   const ORD_KEY = "nc-orders";
   const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
   const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];

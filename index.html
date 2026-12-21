@@ -835,33 +835,82 @@
   // the phone models customers can order (edited in the dashboard, under מוצרים ומחירים)
   const phoneModels = () => String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
   const brandOf = m => /^iphone/i.test(m) ? "Apple" : /samsung|galaxy/i.test(m) ? "Samsung" : "דגמים נוספים";
-  function modelOptions(selected, p) {
+  // the phone models as <option>s. A model is greyed out when the stock can't cover it:
+  // for a new item `n` more cases, for a case already in the cart (exceptKey) just that case.
+  function modelOptions(selected, p, exceptKey = null, n = 1) {
     const groups = {};
     phoneModels().forEach(m => (groups[brandOf(m)] = groups[brandOf(m)] || []).push(m));
     return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(m => {
-      const out = p && soldOut(p, m);
-      return `<option value="${esc(m)}" ${m === selected ? "selected" : ""} ${out && m !== selected ? "disabled" : ""}>${esc(m)}${out ? " – אזל מהמלאי" : ""}</option>`; }).join("")}</optgroup>`).join("");
+      const out = p && !canTake(p, m, n, exceptKey);
+      return `<option value="${esc(m)}" ${m === selected ? "selected" : ""} ${out && m !== selected ? "disabled" : ""}>${esc(m)}${out ? (stockOf(p, m) === 0 ? " – אזל מהמלאי" : " – לא נשאר במלאי") : ""}</option>`; }).join("")}</optgroup>`).join("");
   }
 
-  /* ---------- stock: which phone models are sold out (from the orders sheet; no numbers) ---------- */
-  let SOLD = { blank: [], ready: {} };
-  function soldOut(p, m) {
-    if (!p || !m) return false;
-    if (isReady(p)) { const r = SOLD.ready[p.id]; return !!(r && (r.all || r.models.includes(m))); }
-    return SOLD.blank.includes(m);
+  /* ---------- stock (from the orders sheet) ----------
+     counts: { "product|model": how many are left } for every line the owner tracks; anything else is unlimited.
+     Personal designs use blank cases per model ("__blank|model"); a ready design uses its model line and its
+     general line ("id|כללי"). The cart never asks for more than is left; the sheet checks again on the order. */
+  const BLANK = "__blank", GENERAL = "כללי";
+  let STOCK = null;                      // null = not known yet
+  const stockLines = (p, m) => isReady(p) ? [p.id + "|" + m, p.id + "|" + GENERAL] : [BLANK + "|" + m];
+  function stockQty(line) {
+    if (!STOCK) return null;
+    if (STOCK.counts) return line in STOCK.counts ? Number(STOCK.counts[line]) : null;
+    // an older sheet code only says what is sold out
+    const [id, m] = line.split("|");
+    if (id === BLANK) return STOCK.blank.includes(m) ? 0 : null;
+    const r = STOCK.ready[id]; if (!r) return null;
+    return (m === GENERAL ? r.all : r.models.includes(m)) ? 0 : null;
   }
-  const allSoldOut = p => isReady(p) ? !!(SOLD.ready[p.id] && SOLD.ready[p.id].all) : phoneModels().length > 0 && phoneModels().every(m => SOLD.blank.includes(m));
-  async function loadStock() {
+  // the smallest of a model's lines (null = unlimited)
+  function stockOf(p, m) { const q = stockLines(p, m).map(stockQty).filter(x => x !== null); return q.length ? Math.min(...q) : null; }
+  // how many of each line the cart already uses (optionally without one case)
+  function cartUse(exceptKey) {
+    const use = {};
+    caseList().forEach(c => { if (c.key === exceptKey) return; const m = D(c.key).model; if (!m) return; stockLines(c.p, m).forEach(l => use[l] = (use[l] || 0) + 1); });
+    return use;
+  }
+  function canTake(p, m, n = 1, exceptKey = null) {
+    if (!p || !m) return true;
+    const use = cartUse(exceptKey);
+    return stockLines(p, m).every(l => { const q = stockQty(l); return q === null || (use[l] || 0) + n <= q; });
+  }
+  const soldOut = (p, m) => stockOf(p, m) === 0;
+  const allSoldOut = p => {
+    if (!STOCK) return false;
+    if (isReady(p) && stockQty(p.id + "|" + GENERAL) === 0) return true;
+    return phoneModels().length > 0 && phoneModels().every(m => soldOut(p, m));
+  };
+  // lines in the cart that ask for more than is left
+  function overStock() {
+    const use = cartUse(null), out = [];
+    Object.entries(use).forEach(([l, n]) => { const q = stockQty(l); if (q !== null && n > q) out.push({ line: l, n, q }); });
+    return out;
+  }
+  let stockLoading = null;
+  function loadStock() {
     const url = String(C.settings.ordersUrl || "").trim();
-    if (!/^https:\/\/script\.google\.com\//.test(url)) return;
-    try {
-      const d = await (await fetch(url + "?action=stock", { cache: "no-store" })).json();
-      if (!d || !d.ok) return;
-      SOLD = { blank: Array.isArray(d.blank) ? d.blank.map(String) : [], ready: {} };
-      Object.entries(d.ready || {}).forEach(([id, r]) => SOLD.ready[id] = { all: !!(r && r.all), models: Array.isArray(r && r.models) ? r.models.map(String) : [] });
-      renderProducts(); renderAllPersonal(); updateCart();
-    } catch (e) {}
+    if (!/^https:\/\/script\.google\.com\//.test(url)) return Promise.resolve();
+    return stockLoading = (async () => {
+      try {
+        const d = await (await fetch(url + "?action=stock", { cache: "no-store" })).json();
+        if (!d || !d.ok) return;
+        const ready = {};
+        Object.entries(d.ready || {}).forEach(([id, r]) => ready[id] = { all: !!(r && r.all), models: Array.isArray(r && r.models) ? r.models.map(String) : [] });
+        const counts = d.counts && typeof d.counts === "object" ? Object.fromEntries(Object.entries(d.counts).map(([k, v]) => [String(k), Number(v) || 0])) : null;
+        STOCK = { blank: Array.isArray(d.blank) ? d.blank.map(String) : [], ready, counts };
+        store.set("ncstock", { at: Date.now(), s: STOCK });
+        renderProducts(); renderAllPersonal(); updateCart();
+      } catch (e) {}
+    })();
   }
+  // the last known stock opens the page right away; a fresh one comes a moment later
+  { const c = store.get("ncstock", null); if (c && c.s && Date.now() - c.at < 30 * 60e3) STOCK = c.s; }
+  // before a model is chosen: wait for the stock (at most 6 seconds)
+  async function stockFresh() {
+    if (!stockLoading) return;
+    await Promise.race([stockLoading, new Promise(r => setTimeout(r, 6000))]);
+  }
+
   function caseList() {
     const out = [];
     Object.entries(cart).forEach(([id, q]) => {
@@ -877,14 +926,16 @@
   // Every "add to cart" first asks which phone the case is for (required).
   // A bundle gets that model on all its cases; each case can still be changed in the cart.
   let pendingAdd = null;
-  function askModel(id, btn) {
+  async function askModel(id, btn) {
     const p = byId(id); if (!p || p.visible === false) return;
     if (!phoneModels().length) { toast("ההזמנות באתר ייפתחו בקרוב"); return; }
+    if (stockLoading) { if (btn) btn.disabled = true; await stockFresh(); if (btn) btn.disabled = false; }
+    if (allSoldOut(p)) { toast("המוצר הזה אזל מהמלאי"); renderProducts(); renderAllPersonal(); return; }
     pendingAdd = { id, btn };
     $("#mpName").textContent = label(p);
     $("#mpNote").style.display = count(p) > 1 ? "" : "none";
     const last = store.get("nclastModel", "");
-    $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) && !soldOut(p, last) ? last : "", p);
+    $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) && canTake(p, last, count(p)) ? last : "", p, null, count(p));
     $("#mpSelect").classList.remove("err");
     $("#mpGo").textContent = openAfterAdd && !isReady(p) ? "המשך לעיצוב ←" : "הוספה לסל";
     $("#modelPicker").classList.add("show");
@@ -894,7 +945,7 @@
   function confirmModel() {
     const m = $("#mpSelect").value;
     if (!m) { $("#mpSelect").classList.add("err"); toast("בחרו את דגם הטלפון"); return; }
-    if (pendingAdd && soldOut(byId(pendingAdd.id), m)) { $("#mpSelect").classList.add("err"); toast("הדגם הזה אזל מהמלאי"); return; }
+    if (pendingAdd && !canTake(byId(pendingAdd.id), m, count(byId(pendingAdd.id)))) { $("#mpSelect").classList.add("err"); toast(soldOut(byId(pendingAdd.id), m) ? "הדגם הזה אזל מהמלאי" : "לא נשאר מספיק במלאי לדגם הזה"); return; }
     const { id, btn } = pendingAdd;
     closeModelPicker(); store.set("nclastModel", m);
     doAdd(id, m, btn);
@@ -944,7 +995,7 @@
     if (d.type === "nc-lab-ready") {
       const kept = images[key] || keptDesign[key];
       const pp = byId(String(key).split(":")[0]);
-      fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels().filter(m => !soldOut(pp, m)), model: D(key).model,
+      fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels().filter(m => canTake(pp, m, 1, key)), model: D(key).model,
         src: kept ? kept.src : "", state: kept ? kept.state : null }, location.origin);
     }
     if (d.type === "nc-lab-close") closeStudio();
@@ -955,6 +1006,7 @@
         if (typeof d.preview === "string" && d.preview.startsWith("data:image/png")) pv = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = d.preview; });
         images[key] = { data: d.print, w: el.naturalWidth, h: el.naturalHeight, el, pv, lab: true, src: d.src, state: d.state };
         delete keptDesign[key];
+        if (phoneModels().includes(d.model) && !canTake(byId(String(key).split(":")[0]), d.model, 1, key)) { toast("לא נשאר במלאי לדגם הזה – בחרו דגם אחר"); return; }
         if (phoneModels().includes(d.model)) { D(key).model = d.model; store.set("nclastModel", d.model); }
         D(key).crop = { x: 0, y: 0, z: 1 }; D(key).text = ""; saveDesigns();
         studioThenCart = true; closeStudio(); toast("העיצוב נשמר במגן ✓");
@@ -1061,7 +1113,7 @@
       <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag p">מגן מוכן</span></div>
       <div class="rd">${pcase(c.p)}<div><b>${esc(c.p.he)}</b><br><small>עיצוב מהקולקציה – לא צריך להעלות תמונה</small></div></div>
       <label class="fl" style="margin-top:12px">דגם הטלפון
-        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p)}</select>
+        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p, c.key)}</select>
       </label>
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
     </div>`;
@@ -1070,7 +1122,7 @@
     return `<div class="case-card" data-card="${esc(c.key)}">
       <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag p">${esc(c.p.he)}</span>${c.p.en ? `<small>${esc(c.p.en)}</small>` : ""}</div>
       <label class="fl">דגם הטלפון
-        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p)}</select>
+        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p, c.key)}</select>
       </label>
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
       <div class="fl">התמונה על המגן <span class="req">*</span>
@@ -1106,6 +1158,7 @@
         <div class="qty"><button onclick="addToCart('${esc(id)}')" aria-label="עוד אחד">+</button><span>${q}</span><button onclick="changeQty('${esc(id)}',-1)" aria-label="אחד פחות">−</button></div>
       </div>`;
     }).join("") + `
+      ${overStock().length ? `<div class="warn-s" style="display:block;margin:10px 0;padding:10px 12px;border-radius:10px;background:#fdecec;color:#a12f2f">⚠ יש בסל יותר מגנים ממה שנשאר במלאי. סמנו דגם אחר או הורידו כמות.</div>` : ""}
       <h4 class="cart-sec">העיצוב של כל מגן</h4>
       ${cases.map((c, i) => caseCard(c, i + 1, cases.length)).join("")}
       <h4 class="cart-sec">פרטים למשלוח</h4>
@@ -1202,7 +1255,7 @@
     caseList().forEach((c, i) => {
       const d = D(c.key), n = i + 1;
       if (!phoneModels().includes(d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
-      else if (soldOut(c.p, d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `${d.model} אזל מהמלאי (מגן ${n}) – בחרו דגם אחר`]);
+      else if (!canTake(c.p, d.model, 1, c.key)) bad.push([`[data-k="${c.key}"][data-f=model]`, soldOut(c.p, d.model) ? `${d.model} אזל מהמלאי (מגן ${n}) – בחרו דגם אחר` : `לא נשאר מספיק במלאי ל-${d.model} (מגן ${n}) – הורידו כמות או בחרו דגם אחר`]);
       if (c.kind === "p" && !images[c.key] && !sentAlready) bad.push([`[data-pvwrap="${c.key}"]`, `במגן ${n} חסרה תמונה`]);
     });
     if (info.name.trim().length < 2) bad.push(['[data-info=name]', "חסר שם מלא"]);
