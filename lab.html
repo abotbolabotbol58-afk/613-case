@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>עיצוב המגן | Next Case</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Michroma&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111114;--ink-2:#3a3a40;--muted:#5f5f66;--paper:#fafaf8;--panel:#fff;--line:#e2e2dc;--blue:#2563eb;--blue-d:#1d4ed8;--soft:#eef3ff;--warn:#8a5a00;--warn-bg:#fff6dd;--ok:#1f6f45;--ok-bg:#e8f5ee;--bad:#a12f2f;--bad-bg:#fdecec}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Heebo",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--paper);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:10px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Michroma",sans-serif;font-size:14px;letter-spacing:.16em;direction:ltr}
+  .brand svg{width:34px;height:30px}
+  .lab-tag{font-size:13px;background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:5px 12px;font-weight:500}
+  .back{display:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:500;font-size:15px}
+  .back:hover{border-color:var(--ink)}
+  body.embed .lab-tag{display:none}
+  body.embed .back{display:inline-flex;align-items:center;gap:6px}
+  .btn.dark:not(:disabled):hover{background:#000}
+
+  /* the studio: tools | stage | view tools */
+  .studio{flex:1;display:grid;grid-template-columns:210px minmax(0,1fr) 76px;min-height:0}
+  .tools{background:#fff;border-inline-end:1px solid var(--line);padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+  .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px;font-weight:500;text-align:center;line-height:1.25}
+  .tool:hover{border-color:var(--blue);background:var(--soft)}
+  .tool svg{width:28px;height:28px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tool.primary{grid-column:1/-1;background:var(--blue);border-color:var(--blue);color:#fff;min-height:84px}
+  .tool.primary svg{stroke:#fff}
+  .tool.primary:hover{background:var(--blue-d)}
+  .tool small{font-weight:400;font-size:12px;opacity:.85}
+  .tool:disabled{opacity:.45;cursor:not-allowed}
+
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:18px 18px 40px;background:radial-gradient(circle at 50% 40%,#fff,#f1f1ec 70%)}
+  .stage canvas{max-width:100%;max-height:100%;touch-action:none;cursor:grab;border-radius:24px}
+  .stage canvas:active{cursor:grabbing}
+  .stage canvas:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+  .stage.drag-over::after{content:"שחררו כאן את התמונה";position:absolute;inset:14px;border:3px dashed var(--blue);border-radius:22px;background:rgba(37,99,235,.08);display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--blue)}
+  .stage-hint{position:absolute;bottom:10px;inset-inline:0;text-align:center;font-size:13.5px;color:var(--muted);pointer-events:none}
+
+  .view{background:#fff;border-inline-start:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px}
+  .vbtn{width:60px;min-height:56px;border:none;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--ink-2)}
+  .vbtn:hover:not(:disabled){background:var(--soft)}
+  .vbtn:disabled{opacity:.35;cursor:not-allowed}
+  .vbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .vsep{width:36px;height:1px;background:var(--line);margin:4px 0}
+
+  /* bottom bar */
+  .bar{background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(200px,1fr) auto;gap:16px;align-items:center}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:500}
+  .field select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:16px}
+  .dims{font-size:13px;color:var(--muted);margin-top:4px;direction:rtl}
+  .dims b{color:var(--ink);font-weight:500;unicode-bidi:isolate;direction:ltr;display:inline-block}
+  .zoom-row{display:flex;align-items:center;gap:10px}
+  .zoom-row input[type=range]{flex:1;min-height:44px;accent-color:var(--blue)}
+  .zoom-row output{min-width:52px;text-align:center;font-weight:500}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:#fff;font-weight:500;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .btn.dark{background:var(--ink);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .status{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+  .pill{border-radius:999px;padding:6px 12px;font-weight:500}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .pill.info{background:#f2f2ee;color:var(--ink-2)}
+  .pill-btn{min-height:40px;padding:0 16px;border-radius:999px;border:none;background:var(--bad);color:#fff;font-weight:700}
+  .pill-btn:hover{filter:brightness(.92)}
+
+  /* saved designs */
+  dialog{border:none;border-radius:20px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .dlg-head h2{font-size:20px}
+  .dlg-body{padding:16px 20px;max-height:60vh;overflow:auto}
+  .saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;list-style:none}
+  .saved li{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:13.5px}
+  .saved img{width:70px;border-radius:12px;border:1px solid var(--line)}
+  .saved .row{display:flex;gap:6px}
+  .saved .row button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px}
+  .saved .row button.open{background:var(--blue);border-color:var(--blue);color:#fff}
+  .empty{color:var(--muted);text-align:center;padding:24px 0}
+  .x{width:44px;height:44px;border:none;background:none;font-size:26px;border-radius:12px}
+
+  .toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;transition:.25s;z-index:50;pointer-events:none;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* phone: the case first, tools in a row under it */
+  @media (max-width:860px){
+    html,body{height:auto}
+    .studio{flex:none;grid-template-columns:1fr;grid-template-rows:auto auto auto}
+    .stage{order:1;padding:12px;height:min(62vh,560px);min-height:300px}
+    .view{order:2;flex-direction:row;justify-content:center;border:none;border-top:1px solid var(--line);padding:6px}
+    .vsep{width:1px;height:32px;margin:0 4px}
+    .tools{order:3;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border:none;border-top:1px solid var(--line);padding:10px 8px}
+    .tool{min-height:76px;font-size:12.5px}
+    .tool.primary{grid-column:auto}
+    .tool small{display:none}
+    .bar{grid-template-columns:1fr;gap:12px;padding:12px}
+    .actions{justify-content:stretch}.actions .btn{flex:1;justify-content:center}
+    /* inside the store: the main buttons stay at the bottom of the screen */
+    body.embed{padding-bottom:76px}
+    body.embed .actions{position:fixed;bottom:0;inset-inline:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 20px -12px rgba(0,0,0,.25)}
+    .back .long{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" aria-label="Next Case"><svg viewBox="4 4 104 90" aria-hidden="true"><path d="M44 72 V84 Q44 92 52 92 H76 Q84 92 84 84 V14 Q84 6 76 6 H52 Q44 6 44 14 V50" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="6,74 84,33 86,37.5" fill="#2563EB"/><polygon points="106,14 72,28 85,35 93,52" fill="#93C5FD"/></svg>NEXTCASE</div>
+  <span class="lab-tag">מעבדת עיצוב · גרסת ניסיון</span>
+  <button class="back" id="btnBack" type="button"><span class="long">סגירה ו</span>חזרה לאתר <span aria-hidden="true">←</span></button>
+</header>
+
+<main class="studio">
+  <section class="tools" aria-label="כלים">
+    <button class="tool primary" id="btnUpload" type="button" aria-describedby="uploadHelp">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      העלאת תמונה<small id="uploadHelp">מהגלריה, או גוררים לכאן</small>
+    </button>
+    <button class="tool" id="btnSaved" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>
+      העיצובים השמורים שלי
+    </button>
+    <button class="tool" id="btnRotate" type="button" disabled>
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+      סיבוב התמונה
+    </button>
+    <button class="tool" id="btnFit" type="button" disabled>
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      התאמה למגן
+    </button>
+    <button class="tool" id="btnCenter" type="button" disabled>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      מרכוז
+    </button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+
+  <section class="stage" id="stage" aria-label="תצוגת המגן">
+    <canvas id="cv" tabindex="0" role="img" aria-roledescription="עורך תמונה על המגן" aria-describedby="kbdHelp"></canvas>
+    <p class="stage-hint" id="stageHint">העלו תמונה כדי להתחיל</p>
+    <p class="sr-only" id="kbdHelp">כשהמגן בפוקוס: חיצים מזיזים את התמונה (עם שיפט – מהר יותר), פלוס ומינוס מגדילים ומקטינים, האות R מסובבת, ו-0 מחזיר להתחלה.</p>
+  </section>
+
+  <nav class="view" aria-label="תצוגה ושינויים">
+    <button class="vbtn" id="btnZoomIn" type="button" disabled aria-label="הגדלת התמונה"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M11 8v6M8 11h6M20 20l-4-4"/></svg>הגדלה</button>
+    <button class="vbtn" id="btnZoomOut" type="button" disabled aria-label="הקטנת התמונה"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg>הקטנה</button>
+    <span class="vsep" aria-hidden="true"></span>
+    <button class="vbtn" id="btnUndo" type="button" disabled aria-label="ביטול הפעולה האחרונה"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>ביטול</button>
+    <button class="vbtn" id="btnRedo" type="button" disabled aria-label="ביצוע שוב"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>בצע שוב</button>
+    <span class="vsep" aria-hidden="true"></span>
+    <button class="vbtn" id="btnReset" type="button" disabled aria-label="איפוס העיצוב"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>איפוס</button>
+  </nav>
+</main>
+
+<section class="bar" aria-label="פרטי העיצוב">
+  <div class="field">
+    <label for="model">דגם הטלפון</label>
+    <select id="model"></select>
+    <div class="dims" id="dims" aria-live="polite"></div>
+  </div>
+  <div class="field">
+    <label for="zoom">גודל התמונה</label>
+    <div class="zoom-row"><input type="range" id="zoom" min="100" max="400" step="5" value="100" disabled><output id="zoomOut" for="zoom">100%</output></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnSave" type="button" disabled>💾 שמירת העיצוב</button>
+    <button class="btn dark" id="btnCart" type="button" disabled>הוספה לסל</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+
+<dialog id="savedDlg" aria-labelledby="savedTitle">
+  <div class="dlg-head"><h2 id="savedTitle">העיצובים השמורים שלי</h2><button class="x" type="button" id="savedClose" aria-label="סגירה">×</button></div>
+  <div class="dlg-body"><ul class="saved" id="savedList"></ul></div>
+</dialog>
+
+<div class="toast" id="toast" aria-hidden="true"></div>
+<div class="sr-only" id="live" aria-live="assertive"></div>
+
+<script>
+{
+  /* ================= phone models =================
+     size   = official phone dimensions in mm (width × height) – from Apple / Samsung spec pages.
+     radius = corner radius of the back, mm (approximate).
+     cam    = camera area on the back, mm from the top-left corner when looking at the back
+              (shape "rect": rounded block; "plateau": full-width bar; "none": lenses on their own).
+     lenses = [x, y, diameter] in mm. Camera positions are close approximations from the official
+              drawings – a print template uploaded in the dashboard always wins over this drawing. */
+  const R = (x, y, w, h, r) => ({ x, y, w, h, r });
+  const PHONES = [
+    { g: "Apple", n: "iPhone 15",          w: 71.6, h: 147.6, r: 10.5, cam: R(5.4, 5.4, 29, 29, 7.5),  lenses: [[12.3, 12.3, 11], [26.9, 26.9, 11]], flash: [27.4, 11.8] },
+    { g: "Apple", n: "iPhone 15 Plus",     w: 77.8, h: 160.9, r: 11,   cam: R(5.6, 5.6, 30, 30, 7.8),  lenses: [[12.8, 12.8, 11.4], [27.9, 27.9, 11.4]], flash: [28.4, 12.2] },
+    { g: "Apple", n: "iPhone 15 Pro",      w: 70.6, h: 146.6, r: 10,   cam: R(4.9, 4.9, 36.6, 36.6, 9), lenses: [[14.1, 13.9, 13.4], [14.1, 33.1, 13.4], [31.3, 23.5, 13.4]], flash: [31.5, 10.8] },
+    { g: "Apple", n: "iPhone 15 Pro Max",  w: 76.7, h: 159.9, r: 10.5, cam: R(5.2, 5.2, 39.4, 39.4, 9.6), lenses: [[15.1, 14.9, 14.4], [15.1, 35.6, 14.4], [33.6, 25.3, 14.4]], flash: [33.8, 11.6] },
+    { g: "Apple", n: "iPhone 16",          w: 71.6, h: 147.6, r: 10.5, cam: R(6.2, 6.2, 16.6, 33, 8.3), lenses: [[14.5, 14.6, 11.6], [14.5, 30.6, 11.6]], flash: [27, 10.5] },
+    { g: "Apple", n: "iPhone 16e",         w: 71.5, h: 146.7, r: 10.5, cam: R(6, 6, 15.5, 15.5, 5),     lenses: [[13.75, 13.75, 11]], flash: [27, 10.5] },
+    { g: "Apple", n: "iPhone 16 Plus",     w: 77.8, h: 160.9, r: 11,   cam: R(6.4, 6.4, 17.2, 34.2, 8.6), lenses: [[15, 15.1, 12], [15, 31.6, 12]], flash: [28.6, 10.9] },
+    { g: "Apple", n: "iPhone 16 Pro",      w: 71.5, h: 149.6, r: 10,   cam: R(5, 5, 37.2, 37.2, 9.2), lenses: [[14.3, 14.1, 13.6], [14.3, 33.6, 13.6], [31.7, 23.8, 13.6]], flash: [31.9, 11] },
+    { g: "Apple", n: "iPhone 16 Pro Max",  w: 77.6, h: 163.0, r: 10.5, cam: R(5.3, 5.3, 39.9, 39.9, 9.8), lenses: [[15.3, 15.1, 14.6], [15.3, 36, 14.6], [34, 25.6, 14.6]], flash: [34.2, 11.8] },
+    { g: "Apple", n: "iPhone 17",          w: 71.5, h: 149.6, r: 10.5, cam: R(6.2, 6.2, 16.8, 33.4, 8.4), lenses: [[14.6, 14.7, 11.8], [14.6, 30.9, 11.8]], flash: [27, 10.6] },
+    { g: "Apple", n: "iPhone Air",         w: 74.7, h: 156.2, r: 11,   cam: R(3, 3.2, 68.7, 21, 10.5), lenses: [[13.6, 13.7, 12.6]], flash: [33, 13.7], shape: "plateau" },
+    { g: "Apple", n: "iPhone 17 Pro",      w: 71.9, h: 150.0, r: 10,   cam: R(2.4, 2.4, 67.1, 40.5, 9.5), lenses: [[14.4, 13.4, 13.4], [14.4, 32, 13.4], [30.9, 22.7, 13.4]], flash: [61, 12], shape: "plateau" },
+    { g: "Apple", n: "iPhone 17 Pro Max",  w: 78.0, h: 163.4, r: 10.5, cam: R(2.6, 2.6, 72.8, 43.5, 10), lenses: [[15.6, 14.4, 14.4], [15.6, 34.4, 14.4], [33.4, 24.4, 14.4]], flash: [66.2, 13], shape: "plateau" },
+    { g: "Apple", n: "iPhone 18",          soon: true },
+    { g: "Apple", n: "iPhone 18 Pro",      w: 71.9, h: 150.0, r: 10,   cam: R(2.4, 2.4, 67.1, 40.5, 9.5), lenses: [[14.4, 13.4, 13.4], [14.4, 32, 13.4], [30.9, 22.7, 13.4]], flash: [61, 12], shape: "plateau" },
+    { g: "Apple", n: "iPhone 18 Pro Max",  w: 78.0, h: 163.4, r: 10.5, cam: R(2.6, 2.6, 72.8, 43.5, 10), lenses: [[15.6, 14.4, 14.4], [15.6, 34.4, 14.4], [33.4, 24.4, 14.4]], flash: [66.2, 13], shape: "plateau" },
+    { g: "Samsung", n: "Samsung Galaxy S24",       w: 70.6, h: 147.0, r: 9,   cam: null, lenses: [[12.6, 13.4, 11.2], [12.6, 27.6, 11.2], [12.6, 41.8, 11.2]], flash: [23.5, 12] },
+    { g: "Samsung", n: "Samsung Galaxy S24+",      w: 75.9, h: 158.5, r: 9.5, cam: null, lenses: [[13.5, 14.3, 12], [13.5, 29.5, 12], [13.5, 44.7, 12]], flash: [25.2, 12.8] },
+    { g: "Samsung", n: "Samsung Galaxy S24 Ultra", w: 79.0, h: 162.3, r: 4,   cam: null, lenses: [[14.6, 14.6, 13.2], [14.6, 31.4, 13.2], [14.6, 48.2, 13.2], [30.4, 17.6, 11]], flash: [30.4, 31] },
+    { g: "Samsung", n: "Samsung Galaxy S24 FE",    w: 77.3, h: 162.0, r: 9.5, cam: null, lenses: [[13.7, 14.4, 12], [13.7, 29.7, 12], [13.7, 45, 12]], flash: [25.4, 12.8] },
+    { g: "Samsung", n: "Samsung Galaxy S25",       w: 70.5, h: 146.9, r: 9,   cam: null, lenses: [[12.6, 13.4, 11.2], [12.6, 27.6, 11.2], [12.6, 41.8, 11.2]], flash: [23.5, 12] },
+    { g: "Samsung", n: "Samsung Galaxy S25+",      w: 75.8, h: 158.4, r: 9.5, cam: null, lenses: [[13.5, 14.3, 12], [13.5, 29.5, 12], [13.5, 44.7, 12]], flash: [25.2, 12.8] },
+    { g: "Samsung", n: "Samsung Galaxy S25 Ultra", w: 77.6, h: 162.8, r: 7.5, cam: null, lenses: [[14.4, 14.6, 13.2], [14.4, 31.4, 13.2], [14.4, 48.2, 13.2], [30, 17.6, 11]], flash: [30, 31] },
+    { g: "Samsung", n: "Samsung Galaxy S25 Edge",  w: 75.6, h: 158.2, r: 9.5, cam: R(6.4, 6.4, 18.4, 35, 9.2), lenses: [[15.6, 15.6, 12.6], [15.6, 32.2, 12.6]], flash: [28.5, 11.5] },
+    { g: "Samsung", n: "Samsung Galaxy S25 FE",    w: 76.6, h: 161.3, r: 9.5, cam: null, lenses: [[13.6, 14.4, 12], [13.6, 29.7, 12], [13.6, 45, 12]], flash: [25.3, 12.8] },
+    { g: "Samsung", n: "Samsung Galaxy S26",       w: 71.7, h: 149.6, r: 9,   cam: R(6.2, 6.2, 15.6, 46, 7.8), lenses: [[14, 13.6, 11], [14, 29, 11], [14, 44.4, 11]], flash: [25, 12] },
+    { g: "Samsung", n: "Samsung Galaxy S26+",      w: 75.8, h: 158.4, r: 9.5, cam: R(6.5, 6.5, 16.4, 48.5, 8.2), lenses: [[14.7, 14.3, 11.6], [14.7, 30.6, 11.6], [14.7, 46.8, 11.6]], flash: [26.3, 12.6] },
+    { g: "Samsung", n: "Samsung Galaxy S26 Ultra", w: 78.1, h: 163.6, r: 7.5, cam: null, lenses: [[15.6, 15.2, 13], [15.6, 32.6, 13], [15.6, 50, 13], [31, 18, 10.5]], flash: [31, 31] }
+  ];
+  const byName = n => PHONES.find(p => p.n === n && !p.soon);
+
+  /* ================= state ================= */
+  // pic: the uploaded picture (an <img> made from a resized copy). Position is in mm from the centre of the case.
+  const S = { model: "iPhone 16 Pro", pic: null, picSrc: "", rot: 0, z: 1, x: 0, y: 0 };
+  const undo = [], redo = [];
+  const $ = id => document.getElementById(id);
+  const cv = $("cv"), g = cv.getContext("2d");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const snap = () => ({ model: S.model, pic: S.pic, picSrc: S.picSrc, rot: S.rot, z: S.z, x: S.x, y: S.y });
+  function remember() { undo.push(snap()); if (undo.length > 60) undo.shift(); redo.length = 0; }
+  function restore(st) { Object.assign(S, st); clamp(); render(); }
+
+  let tt; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2200); }
+  function say(t) { $("live").textContent = ""; setTimeout(() => $("live").textContent = t, 30); }
+
+  /* ================= geometry ================= */
+  // size of the picture on the case (mm) after rotation and zoom, covering the whole back at zoom 1
+  function picBox(P) {
+    const iw = S.rot % 2 ? S.pic.naturalHeight : S.pic.naturalWidth, ih = S.rot % 2 ? S.pic.naturalWidth : S.pic.naturalHeight;
+    const k = Math.max(P.w / iw, P.h / ih) * S.z;                         // mm per picture pixel
+    return { w: iw * k, h: ih * k, k };
+  }
+  // never leave an empty edge: the picture always covers the whole case
+  function clamp() {
+    const P = byName(S.model); if (!S.pic || !P) return;
+    S.z = Math.min(4, Math.max(1, S.z));
+    const b = picBox(P), mx = (b.w - P.w) / 2, my = (b.h - P.h) / 2;
+    S.x = Math.min(mx, Math.max(-mx, S.x)); S.y = Math.min(my, Math.max(-my, S.y));
+  }
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+
+  // the hole the production machine cuts around the camera: the camera block (or all lenses + flash) plus a 2.5 mm margin.
+  // Nothing printed inside it survives, so faces must stay out of it.
+  const CUT_MARGIN = 2.5;
+  function cutZone(P) {
+    let x0, y0, x1, y1, r;
+    if (P.cam) { x0 = P.cam.x; y0 = P.cam.y; x1 = P.cam.x + P.cam.w; y1 = P.cam.y + P.cam.h; r = P.cam.r; }
+    else {
+      const pts = P.lenses.map(([x, y, d]) => [x - d / 2, y - d / 2, x + d / 2, y + d / 2]);
+      if (P.flash) pts.push([P.flash[0] - 2.1, P.flash[1] - 2.1, P.flash[0] + 2.1, P.flash[1] + 2.1]);
+      x0 = Math.min(...pts.map(q => q[0])); y0 = Math.min(...pts.map(q => q[1]));
+      x1 = Math.max(...pts.map(q => q[2])); y1 = Math.max(...pts.map(q => q[3]));
+      r = Math.min(x1 - x0, y1 - y0) / 2;
+    }
+    const m = CUT_MARGIN;
+    return { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m, r: r + m };
+  }
+  // faces found in the picture (picture pixels) -> boxes on the case, in mm from the case's top-left
+  function facesOnCase(P) {
+    const F = S.pic && S.pic._faces; if (!F || !F.length) return [];
+    const b = picBox(P), nw = S.pic.naturalWidth, nh = S.pic.naturalHeight;
+    const to = (px, py) => {                                   // picture pixel -> mm on the case
+      let u = (px - nw / 2) * b.k, v = (py - nh / 2) * b.k;
+      for (let i = 0; i < S.rot; i++) [u, v] = [-v, u];         // 90° clockwise steps, same as the drawing
+      return [P.w / 2 + S.x + u, P.h / 2 + S.y + v];
+    };
+    return F.map(f => {
+      const pts = [to(f.x, f.y), to(f.x + f.width, f.y), to(f.x, f.y + f.height), to(f.x + f.width, f.y + f.height)];
+      const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+      return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    });
+  }
+  function facesInCut(P) {
+    const z = cutZone(P);
+    return facesOnCase(P).filter(f => f.x0 < z.x + z.w && f.x1 > z.x && f.y0 < z.y + z.h && f.y1 > z.y);
+  }
+  // looks for faces when the browser can (Chrome on Android, Mac and ChromeOS); elsewhere the red line is the guide
+  async function findFaces(pic) {
+    pic._faces = null;
+    if (!("FaceDetector" in window)) return;
+    try { pic._faces = (await new FaceDetector({ fastMode: true, maxDetectedFaces: 10 }).detect(pic)).map(f => f.boundingBox); }
+    catch (e) { pic._faces = null; }
+    if (pic === S.pic) render();
+  }
+
+  // draws the case of model P at `s` pixels per mm with its top-left at (ox, oy)
+  function drawCase(c, P, s, ox, oy, opts = {}) {
+    const W = P.w * s, H = P.h * s;
+    c.save();
+    if (!opts.print && !opts.flat) { c.shadowColor = "rgba(0,0,0,.28)"; c.shadowBlur = 30; c.shadowOffsetY = 14; rrect(c, ox, oy, W, H, P.r * s); c.fillStyle = "#1b1b1f"; c.fill(); c.shadowColor = "transparent"; }
+    rrect(c, ox, oy, W, H, P.r * s); c.clip();
+    c.fillStyle = opts.print ? "#fff" : "#ecece7"; c.fillRect(ox, oy, W, H);
+    if (S.pic) {
+      const b = picBox(P), cx = ox + W / 2 + S.x * s, cy = oy + H / 2 + S.y * s;
+      c.save(); c.translate(cx, cy); c.rotate(S.rot * Math.PI / 2);
+      const dw = (S.rot % 2 ? b.h : b.w) * s, dh = (S.rot % 2 ? b.w : b.h) * s;
+      c.imageSmoothingQuality = "high"; c.drawImage(S.pic, -dw / 2, -dh / 2, dw, dh); c.restore();
+    } else if (!opts.print) {
+      c.fillStyle = "#8d8d95"; c.font = `500 ${Math.max(14, 5 * s)}px Heebo, sans-serif`; c.textAlign = "center"; c.direction = "rtl";
+      c.fillText("התמונה שלכם כאן", ox + W / 2, oy + H * .6);
+    }
+    if (!opts.print) {
+      // the hole the machine cuts (camera + margin): darkened, with a red dashed edge
+      const z = cutZone(P);
+      rrect(c, ox + z.x * s, oy + z.y * s, z.w * s, z.h * s, z.r * s);
+      c.fillStyle = "rgba(10,10,12,.55)"; c.fill();
+      c.setLineDash([4, 3]); c.lineWidth = Math.max(1.5, .45 * s); c.strokeStyle = "#ef4444"; c.stroke(); c.setLineDash([]);
+      // the camera itself, drawn on top
+      if (P.cam) {
+        c.fillStyle = P.shape === "plateau" ? "rgba(20,20,24,.86)" : "rgba(17,17,20,.92)";
+        rrect(c, ox + P.cam.x * s, oy + P.cam.y * s, P.cam.w * s, P.cam.h * s, P.cam.r * s); c.fill();
+      }
+      P.lenses.forEach(([x, y, d]) => {
+        c.beginPath(); c.arc(ox + x * s, oy + y * s, d * s / 2, 0, 7); c.fillStyle = "#0a0a0c"; c.fill();
+        c.lineWidth = d * s * .13; c.strokeStyle = "#45454f"; c.stroke();
+        c.beginPath(); c.arc(ox + x * s - d * s * .12, oy + y * s - d * s * .12, d * s * .1, 0, 7); c.fillStyle = "rgba(120,150,255,.35)"; c.fill();
+      });
+      if (P.flash) { c.beginPath(); c.arc(ox + P.flash[0] * s, oy + P.flash[1] * s, 2.1 * s, 0, 7); c.fillStyle = "#e9e3cf"; c.fill(); }
+      if (S.pic && !opts.flat) {
+        const fs = Math.max(11, 3.2 * s), lx = ox + (z.x + z.w / 2) * s, ly = oy + (z.y + z.h) * s + fs + 3;
+        c.font = `700 ${fs}px Heebo, sans-serif`; c.textAlign = "center"; c.direction = "rtl";
+        const t = "אזור נחתך", tw = c.measureText(t).width;
+        rrect(c, lx - tw / 2 - 6, ly - fs - 1, tw + 12, fs + 8, 6); c.fillStyle = "rgba(239,68,68,.92)"; c.fill();
+        c.fillStyle = "#fff"; c.fillText(t, lx, ly + 2);
+        facesInCut(P).forEach(f => {
+          c.setLineDash([]); c.lineWidth = 2.5; c.strokeStyle = "#ef4444";
+          rrect(c, ox + f.x0 * s, oy + f.y0 * s, (f.x1 - f.x0) * s, (f.y1 - f.y0) * s, 6); c.stroke();
+        });
+      }
+      // the edge that wraps around the phone (about 2 mm): keep important things inside the dashed line
+      c.setLineDash([5, 5]); c.lineWidth = 1.2; c.strokeStyle = "rgba(255,255,255,.75)";
+      rrect(c, ox + 2.5 * s, oy + 2.5 * s, W - 5 * s, H - 5 * s, Math.max(1, (P.r - 2.5) * s)); c.stroke(); c.setLineDash([]);
+    }
+    c.restore();
+    if (!opts.print) { c.save(); rrect(c, ox + .5, oy + .5, W - 1, H - 1, P.r * s); c.lineWidth = Math.max(2, 1.6 * s); c.strokeStyle = "#1b1b1f"; c.stroke(); c.restore(); }
+  }
+
+  /* ================= render ================= */
+  let scale = 1, origin = [0, 0];
+  function render() {
+    const P = byName(S.model); if (!P) return;
+    const st = $("stage"), availW = st.clientWidth - 36, availH = st.clientHeight - 56, k = window.devicePixelRatio || 1;
+    scale = Math.max(1, Math.min(availW / P.w, availH / P.h));
+    const W = Math.round(P.w * scale), H = Math.round(P.h * scale);
+    cv.width = W * k; cv.height = H * k; cv.style.width = W + "px"; cv.style.height = H + "px";
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    drawCase(g, P, scale, 0, 0);
+    origin = [0, 0];
+
+    const has = !!S.pic;
+    ["btnRotate", "btnFit", "btnCenter", "btnZoomIn", "btnZoomOut", "btnReset", "btnSave", "zoom"].forEach(id => $(id).disabled = !has);
+    $("btnCart").disabled = !(EMBED && has);
+    $("btnZoomIn").disabled = !has || S.z >= 4; $("btnZoomOut").disabled = !has || S.z <= 1;
+    $("btnUndo").disabled = !undo.length; $("btnRedo").disabled = !redo.length;
+    $("zoom").value = Math.round(S.z * 100); $("zoomOut").textContent = Math.round(S.z * 100) + "%";
+    $("zoom").setAttribute("aria-valuetext", `${Math.round(S.z * 100)} אחוז`);
+    $("dims").innerHTML = `רוחב <b>${P.w.toFixed(1)}</b> מ״מ · גובה <b>${P.h.toFixed(1)}</b> מ״מ`;
+    $("stageHint").textContent = has ? "גוררים כדי להזיז · צובטים, גלגלת או פלוס/מינוס כדי להגדיל" : "העלו תמונה כדי להתחיל";
+    cv.setAttribute("aria-label", has
+      ? `המגן של ${P.n} עם התמונה שלכם. הגדלה ${Math.round(S.z * 100)} אחוז${S.rot ? `, מסובבת ${S.rot * 90} מעלות` : ""}${S.x || S.y ? ", מוזזת מהמרכז" : ", ממורכזת"}.`
+      : `המגן של ${P.n}, עדיין בלי תמונה.`);
+    showQuality(P);
+  }
+
+  // print sharpness: picture pixels per inch at the real size of the case
+  function showQuality(P) {
+    const st = $("status");
+    if (!S.pic) { st.innerHTML = `<span class="pill info">💡 אפשר גם לגרור תמונה למגן, או להדביק אותה (Ctrl+V)</span>`; return; }
+    const dpi = Math.round(25.4 / picBox(P).k);
+    const q = dpi >= 200 ? ["ok", "✓ איכות הדפסה מעולה"] : dpi >= 130 ? ["warn", "איכות הדפסה טובה"] : ["bad", "⚠ התמונה קטנה מדי לגודל הזה – היא עלולה לצאת מטושטשת. נסו להקטין או להעלות תמונה גדולה יותר"];
+    const hit = facesInCut(P).length;
+    const cam = hit
+      ? `<span class="pill bad">⚠ יש פנים בתוך אזור המצלמה – הם ייחתכו בהדפסה.</span><button type="button" class="pill-btn" id="btnAway">להזיז את הפנים מהמצלמה</button>`
+      : `<span class="pill info">🔴 האזור האדום סביב המצלמה נחתך במכונה – אל תשאירו שם פנים או ראשים</span>`;
+    st.innerHTML = `<span class="pill ${q[0]}">${q[1]}</span>${cam}<span class="pill info">החלק המקווקו הלבן עוטף את צד המגן – כדאי שפנים או טקסט חשוב יהיו בתוכו</span>`;
+    if (hit) $("btnAway").onclick = away;
+  }
+
+  /* ================= actions ================= */
+  function setModel(n) {
+    if (!byName(n) || n === S.model) return;
+    remember(); S.model = n; clamp(); render(); say(`נבחר ${n}`);
+    try { localStorage.setItem("nc-lab-model", n); } catch (e) {}
+  }
+  function zoomBy(f, announce = true) { if (!S.pic) return; remember(); S.z *= f; clamp(); render(); if (announce) say(`הגדלה ${Math.round(S.z * 100)} אחוז`); }
+  function move(dx, dy) { if (!S.pic) return; S.x += dx; S.y += dy; clamp(); render(); }
+  function rotate() { if (!S.pic) return; remember(); S.rot = (S.rot + 1) % 4; S.x = S.y = 0; clamp(); render(); say(`התמונה סובבה ל-${S.rot * 90} מעלות`); }
+  function fit() { if (!S.pic) return; remember(); S.z = 1; S.x = S.y = 0; render(); say("התמונה מותאמת לכל המגן"); }
+  function center() { if (!S.pic) return; remember(); S.x = S.y = 0; render(); say("התמונה ממורכזת"); }
+  // finds the closest position (moving first, zooming only if it must) where every face is out of the cut zone
+  // and still whole on the case, inside the white dashed line
+  function away() {
+    const P = byName(S.model); if (!S.pic || !facesInCut(P).length) return;
+    const z0 = S.z, x0 = S.x, y0 = S.y, cz = cutZone(P), edge = 2.5;
+    const ok = () => {
+      const F = facesOnCase(P);
+      return F.every(f => f.x0 >= edge && f.y0 >= edge && f.x1 <= P.w - edge && f.y1 <= P.h - edge)
+          && !F.some(f => f.x0 < cz.x + cz.w && f.x1 > cz.x && f.y0 < cz.y + cz.h && f.y1 > cz.y);
+    };
+    let best = null;
+    for (let z = z0; z <= 4.0001 && !best; z = z * 1.08) {
+      S.z = z; const b = picBox(P), mx = (b.w - P.w) / 2, my = (b.h - P.h) / 2;
+      const st = Math.max(.5, Math.max(mx, my) / 60);
+      for (let x = -mx; x <= mx + 1e-6; x += st) for (let y = -my; y <= my + 1e-6; y += st) {
+        S.x = x; S.y = y;
+        if (!ok()) continue;
+        const cost = Math.hypot(x - x0, y - y0);
+        if (!best || cost < best.cost) best = { z, x, y, cost };
+      }
+    }
+    Object.assign(S, { z: z0, x: x0, y: y0 });
+    if (!best) { render(); toast("אין מקום להזיז את הפנים – נסו לסובב, להקטין או לבחור תמונה אחרת"); say("לא נמצא מקום שבו הפנים מחוץ לאזור המצלמה"); return; }
+    remember(); Object.assign(S, { z: best.z, x: best.x, y: best.y }); clamp(); render();
+    toast("הפנים הוזזו מאזור המצלמה ✓"); say("הפנים כבר לא באזור המצלמה");
+  }
+
+  function reset() { if (!S.pic) return; remember(); S.rot = 0; S.z = 1; S.x = S.y = 0; render(); say("העיצוב אופס"); }
+  function doUndo() { if (!undo.length) return; redo.push(snap()); restore(undo.pop()); say("בוטל"); }
+  function doRedo() { if (!redo.length) return; undo.push(snap()); restore(redo.pop()); say("בוצע שוב"); }
+
+  // a picture from a file: checked, resized (max 3000px – plenty for print) and kept in memory
+  async function loadFile(f) {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast("אפשר להעלות רק תמונה (JPG, PNG, HEIC)"); return; }
+    if (f.size > 40e6) { toast("הקובץ גדול מדי (עד 40MB)"); return; }
+    const url = URL.createObjectURL(f);
+    try {
+      const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const r = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
+      const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
+      const src = c.toDataURL("image/jpeg", .92);
+      const pic = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+      remember(); Object.assign(S, { pic, picSrc: src, rot: 0, z: 1, x: 0, y: 0 }); render(); findFaces(pic);
+      toast("התמונה עלתה ✓"); say("התמונה עלתה ומכסה את כל המגן. אפשר להזיז ולהגדיל.");
+      cv.focus({ preventScroll: true });
+    } catch (e) { toast("לא הצלחנו לפתוח את התמונה – נסו תמונה אחרת"); }
+    finally { URL.revokeObjectURL(url); }
+  }
+
+  /* ================= pointer: drag to move, pinch / wheel to zoom ================= */
+  const pts = new Map(); let pinch0 = null, dragged = false, pinched = false;
+  cv.addEventListener("pointerdown", e => { if (!S.pic) { $("file").click(); return; } cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { remember(); dragged = false; pinched = false; } if (pts.size === 2) { pinched = true; const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: S.z }; } });
+  cv.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; S.z = pinch0.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0.d; clamp(); render(); return; }
+    if (pts.size === 1) { dragged = true; move((e.clientX - prev[0]) / scale, (e.clientY - prev[1]) / scale); }
+  });
+  // a tap that moved nothing should not leave an empty step in "undo"
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; if (!pts.size && !dragged && !pinched) { undo.pop(); render(); } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", e => { if (!S.pic) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.08 : 1 / 1.08, false); }, { passive: false });
+
+  /* ================= keyboard ================= */
+  let moveTimer = null;
+  cv.addEventListener("keydown", e => {
+    if (!S.pic) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } return; }
+    const step = e.shiftKey ? 5 : 1;
+    const arrows = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (arrows[e.key]) { e.preventDefault(); if (!moveTimer) remember(); clearTimeout(moveTimer); moveTimer = setTimeout(() => { moveTimer = null; say("התמונה הוזזה"); }, 600); move(...arrows[e.key]); return; }
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomBy(1.1); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomBy(1 / 1.1); }
+    else if (e.key === "r" || e.key === "R" || e.key === "ר") { e.preventDefault(); rotate(); }
+    else if (e.key === "0") { e.preventDefault(); reset(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (!(e.ctrlKey || e.metaKey) || e.target.matches("input[type=text], textarea")) return;
+    if (e.key.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
+    else if (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey)) { e.preventDefault(); doRedo(); }
+  });
+
+  /* ================= upload: button, drag & drop, paste ================= */
+  $("btnUpload").onclick = () => $("file").click();
+  $("file").onchange = e => { loadFile(e.target.files[0]); e.target.value = ""; };
+  const stage = $("stage");
+  ["dragenter", "dragover"].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.add("drag-over"); }));
+  ["dragleave", "drop"].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.remove("drag-over"); }));
+  stage.addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
+  document.addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []].find(x => /^image\//.test(x.type)); if (f) loadFile(f); });
+
+  /* ================= buttons and fields ================= */
+  $("btnRotate").onclick = rotate; $("btnFit").onclick = fit; $("btnCenter").onclick = center; $("btnReset").onclick = reset;
+  $("btnZoomIn").onclick = () => zoomBy(1.15); $("btnZoomOut").onclick = () => zoomBy(1 / 1.15);
+  $("btnUndo").onclick = doUndo; $("btnRedo").onclick = doRedo;
+  let zoomStart = null;
+  $("zoom").addEventListener("pointerdown", () => { zoomStart = true; remember(); });
+  $("zoom").addEventListener("keydown", () => { if (!zoomStart) { zoomStart = true; remember(); } });
+  $("zoom").addEventListener("input", e => { S.z = e.target.value / 100; clamp(); render(); });
+  $("zoom").addEventListener("change", () => { zoomStart = null; say(`הגדלה ${Math.round(S.z * 100)} אחוז`); });
+
+  const sel = $("model");
+  const groups = {};
+  PHONES.forEach(p => (groups[p.g] = groups[p.g] || []).push(p));
+  sel.innerHTML = Object.entries(groups).map(([gname, list]) => `<optgroup label="${esc(gname)}">${list.map(p =>
+    `<option value="${esc(p.n)}" ${p.soon ? "disabled" : ""}>${esc(p.n)}${p.soon ? " – בקרוב" : ""}</option>`).join("")}</optgroup>`).join("");
+  sel.onchange = () => setModel(sel.value);
+
+  /* ================= my saved designs (in this browser) ================= */
+  const SAVE_KEY = "nc-lab-designs";
+  const loadSaved = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); } catch (e) { return []; } };
+  function thumb() {
+    const P = byName(S.model), s = 160 / P.h, c = document.createElement("canvas");
+    c.width = Math.round(P.w * s) + 8; c.height = 168; const cx = c.getContext("2d"); drawCase(cx, P, s, 4, 4); return c.toDataURL("image/jpeg", .8);
+  }
+  function smallPic() {   // keep a 1600px copy so several designs fit in the browser's storage
+    const r = Math.min(1, 1600 / Math.max(S.pic.naturalWidth, S.pic.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(S.pic.naturalWidth * r); c.height = Math.round(S.pic.naturalHeight * r);
+    c.getContext("2d").drawImage(S.pic, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .85);
+  }
+  $("btnSave").onclick = () => {
+    if (!S.pic) return;
+    const list = loadSaved();
+    const item = { id: Date.now().toString(36), at: Date.now(), model: S.model, rot: S.rot, z: S.z, x: S.x, y: S.y, pic: smallPic(), thumb: thumb() };
+    list.unshift(item);
+    while (list.length) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(list.slice(0, 8))); break; } catch (e) { list.pop(); if (!list.length) { toast("אין מקום לשמירה בדפדפן הזה"); return; } } }
+    toast("העיצוב נשמר ✓"); say("העיצוב נשמר בעיצובים השמורים שלי");
+  };
+  function renderSaved() {
+    const list = loadSaved(), ul = $("savedList");
+    ul.innerHTML = list.length ? list.map(d => `<li>
+        <img src="${esc(d.thumb)}" alt="">
+        <div>${esc(d.model)}</div><div style="color:var(--muted)">${new Date(d.at).toLocaleDateString("he-IL")}</div>
+        <div class="row"><button class="open" data-open="${esc(d.id)}" aria-label="פתיחת העיצוב של ${esc(d.model)}">פתיחה</button><button data-del="${esc(d.id)}" aria-label="מחיקת העיצוב של ${esc(d.model)}">מחיקה</button></div>
+      </li>`).join("") : `<li class="empty" style="grid-column:1/-1;border:none">עדיין אין עיצובים שמורים. כשתעצבו מגן, לחצו "שמירת העיצוב".</li>`;
+  }
+  $("btnSaved").onclick = () => { renderSaved(); $("savedDlg").showModal(); };
+  $("savedClose").onclick = () => $("savedDlg").close();
+  $("savedDlg").addEventListener("click", async e => {
+    if (e.target === $("savedDlg")) { $("savedDlg").close(); return; }
+    const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]");
+    if (d) { const list = loadSaved().filter(x => x.id !== d.dataset.del); try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); } catch (err) {} renderSaved(); say("העיצוב נמחק"); return; }
+    if (o) {
+      const it = loadSaved().find(x => x.id === o.dataset.open); if (!it) return;
+      const pic = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = it.pic; });
+      remember(); Object.assign(S, { model: byName(it.model) ? it.model : S.model, pic, picSrc: it.pic, rot: it.rot, z: it.z, x: it.x, y: it.y });
+      sel.value = S.model; clamp(); render(); findFaces(pic); $("savedDlg").close(); toast("העיצוב נפתח ✓"); cv.focus();
+    }
+  });
+
+  /* the print file at real size (300 DPI), for the order later: same picture and position, no camera drawing */
+  window.ncLabPrint = (dpi = 300) => {
+    const P = byName(S.model), s = dpi / 25.4, c = document.createElement("canvas");
+    c.width = Math.round(P.w * s); c.height = Math.round(P.h * s); drawCase(c.getContext("2d"), P, s, 0, 0, { print: true });
+    return c.toDataURL("image/jpeg", .92);
+  };
+
+  // for testing the face check in browsers without face detection: ncLabFaces([{x,y,width,height}]) in picture pixels
+  window.ncLabFaces = boxes => { if (S.pic) { S.pic._faces = boxes; render(); } };
+
+  /* ================= inside the store =================
+     The store opens this page in a frame over the site. It sends the models it sells, the case's model
+     and (when editing again) the picture and its position. "הוספה לסל" sends back the print file at
+     300 DPI plus the picture and position, so the design can be opened again later.
+     Messages are only taken from the page that opened us, on our own address. */
+  const EMBED = window.parent !== window;
+  if (!EMBED && !/[?&]dev\b/.test(location.search)) { location.replace("index.html#personal"); }
+  const toStore = m => window.parent.postMessage(m, location.origin);
+  if (EMBED) {
+    document.body.classList.add("embed");
+    $("btnCart").textContent = "הוספה לסל ✓";
+    $("btnBack").onclick = () => toStore({ type: "nc-lab-close" });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("savedDlg").open) toStore({ type: "nc-lab-close" }); });
+    $("btnCart").onclick = () => {
+      const P = byName(S.model); if (!S.pic || !P) return;
+      if (facesInCut(P).length && !confirm("יש פנים בתוך אזור המצלמה והם ייחתכו בהדפסה. להמשיך בכל זאת?")) return;
+      // a small picture of the case with its camera, for the cart
+      const ps = 6, pc = document.createElement("canvas"); pc.width = Math.round(P.w * ps); pc.height = Math.round(P.h * ps);
+      drawCase(pc.getContext("2d"), P, ps, 0, 0, { flat: true });
+      toStore({ type: "nc-lab-done", model: S.model, print: window.ncLabPrint(300), preview: pc.toDataURL("image/png"), src: S.picSrc, state: { rot: S.rot, z: S.z, x: S.x, y: S.y } });
+    };
+    window.addEventListener("message", async e => {
+      if (e.origin !== location.origin || e.source !== window.parent) return;
+      const d = e.data || {};
+      if (d.type !== "nc-lab-init") return;
+      // only the models the store sells (and that we can draw)
+      if (Array.isArray(d.models) && d.models.length) {
+        const allowed = new Set(d.models.map(String));
+        [...sel.querySelectorAll("option")].forEach(o => { if (!allowed.has(o.value)) o.remove(); });
+        [...sel.querySelectorAll("optgroup")].forEach(gr => { if (!gr.children.length) gr.remove(); });
+      }
+      const first = [...sel.options].find(o => !o.disabled);
+      S.model = byName(d.model) && sel.querySelector(`option[value="${CSS.escape(d.model)}"]:not([disabled])`) ? d.model : (first ? first.value : S.model);
+      if (d.model && S.model !== d.model) toast(`אין עדיין תבנית ל-${d.model} – בחרו דגם אחר`);
+      sel.value = S.model;
+      if (d.src) {
+        try {
+          const pic = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = d.src; });
+          Object.assign(S, { pic, picSrc: d.src }, d.state || {}); clamp(); findFaces(pic);
+        } catch (err) {}
+      }
+      undo.length = redo.length = 0; render();
+      (S.pic ? cv : $("btnUpload")).focus({ preventScroll: true });
+    });
+    toStore({ type: "nc-lab-ready" });
+  }
+
+  /* ================= start ================= */
+  try { const m = localStorage.getItem("nc-lab-model"); if (byName(m)) S.model = m; } catch (e) {}
+  sel.value = S.model;
+  new ResizeObserver(() => render()).observe(stage);
+  render();
+}
+</script>
+</body>
+</html>

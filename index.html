@@ -449,6 +449,15 @@
 
   .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
   .reveal.in{opacity:1;transform:none}
+  /* the design page, opened over the site */
+  .studio-bg{position:fixed;inset:0;z-index:90;background:rgba(10,10,14,.55);display:none}
+  .studio-bg.show{display:block}
+  .studio-bg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fafaf8}
+  @media (min-width:900px){.studio-bg iframe{inset:2vh 2vw;width:96vw;height:96vh;border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}}
+  .design-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:none;border-radius:999px;background:var(--gold);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .design-btn:hover{filter:brightness(.93)}
+  .design-btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+  .pv canvas.go{cursor:pointer}
 </style>
 <script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
 </head>
@@ -631,13 +640,14 @@
     <select id="mpSelect" aria-label="דגם הטלפון"></select>
     <div class="mp-note" id="mpNote">הדגם יחול על כל המגנים בחבילה. בסל אפשר לשנות כל מגן בנפרד.</div>
     <div class="mp-acts">
-      <button class="btn btn-dark" onclick="confirmModel()">הוספה לסל</button>
+      <button class="btn btn-dark" id="mpGo" onclick="confirmModel()">הוספה לסל</button>
       <button class="btn btn-light" onclick="closeModelPicker()">ביטול</button>
     </div>
     <div class="mp-help">כרגע אנחנו מייצרים מגנים לדגמים שברשימה בלבד.</div>
   </div>
 </div>
 
+<div class="studio-bg" id="studio" role="dialog" aria-modal="true" aria-label="עיצוב המגן"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -851,6 +861,7 @@
     const last = store.get("nclastModel", "");
     $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) ? last : "");
     $("#mpSelect").classList.remove("err");
+    $("#mpGo").textContent = openAfterAdd && !isReady(p) ? "המשך לעיצוב ←" : "הוספה לסל";
     $("#modelPicker").classList.add("show");
     setTimeout(() => $("#mpSelect").focus(), 60);
   }
@@ -869,7 +880,7 @@
     for (let i = 0; i < count(p); i++) { const k = `${id}:${c}:${isReady(p) ? "t" : "p"}${i}`; designs[k] = { model, text: "", crop: { x: 0, y: 0, z: 1 } }; delete images[k]; }
     save(); saveDesigns(); updateCart();
     toast(`נוסף לסל ✓ ${p.en || p.he}`);
-    if (openAfterAdd) { openAfterAdd = false; openCart(); }
+    if (openAfterAdd) { openAfterAdd = false; if (isReady(p)) openCart(); else openStudio(`${id}:${c}:p0`, true); }
     if (btn) { btn.classList.add("done"); btn.textContent = "נוסף ✓"; setTimeout(() => { btn.classList.remove("done"); btn.textContent = "הוספה לסל"; }, 1400); }
   }
   function addToCart(id, btn) { openAfterAdd = false; askModel(id, btn); }
@@ -880,6 +891,51 @@
     save(); updateCart();
   }
   const cartTotal = () => Object.entries(cart).reduce((s, [id, q]) => s + Number(byId(id).price) * q, 0);
+
+  /* ---------- the design page (lab.html) in a frame over the site ----------
+     It gets the models we sell, the case's model, and the picture + position when editing again.
+     It answers with the print file (300 DPI, exact case size) – that file goes to the order as is. */
+  let studioKey = null, studioBack = null, studioThenCart = false;
+  function openStudio(key, thenCart = false, back = null) {
+    studioKey = key; studioThenCart = thenCart; studioBack = back || document.activeElement;
+    const box = $("#studio");
+    box.innerHTML = `<iframe src="lab.html" title="עיצוב המגן"></iframe>`;
+    box.classList.add("show"); document.body.style.overflow = "hidden";
+    box.querySelector("iframe").focus();
+  }
+  function closeStudio() {
+    const box = $("#studio"); if (!box.classList.contains("show")) return;
+    box.classList.remove("show"); box.innerHTML = ""; document.body.style.overflow = "";
+    const k = studioKey, then = studioThenCart; studioKey = null;
+    if (then || $("#drawer").classList.contains("show")) { openCart(); updateCart(); }
+    const back = k && document.querySelector(`[data-design="${CSS.escape(k)}"]`);
+    const t = back || studioBack; if (t && t.focus) t.focus();
+  }
+  window.addEventListener("message", async e => {
+    const fr = $("#studio iframe");
+    if (!fr || e.source !== fr.contentWindow || e.origin !== location.origin || !studioKey) return;
+    const d = e.data || {}, key = studioKey;
+    if (d.type === "nc-lab-ready") {
+      const kept = images[key] || keptDesign[key];
+      fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels(), model: D(key).model,
+        src: kept ? kept.src : "", state: kept ? kept.state : null }, location.origin);
+    }
+    if (d.type === "nc-lab-close") closeStudio();
+    if (d.type === "nc-lab-done" && typeof d.print === "string" && d.print.startsWith("data:image/jpeg")) {
+      try {
+        const el = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = d.print; });
+        let pv = null;
+        if (typeof d.preview === "string" && d.preview.startsWith("data:image/png")) pv = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = d.preview; });
+        images[key] = { data: d.print, w: el.naturalWidth, h: el.naturalHeight, el, pv, lab: true, src: d.src, state: d.state };
+        delete keptDesign[key];
+        if (phoneModels().includes(d.model)) { D(key).model = d.model; store.set("nclastModel", d.model); }
+        D(key).crop = { x: 0, y: 0, z: 1 }; D(key).text = ""; saveDesigns();
+        studioThenCart = true; closeStudio(); toast("העיצוב נשמר במגן ✓");
+      } catch (err) { toast("משהו השתבש – נסו שוב"); }
+    }
+  });
+  // a design whose phone model was changed in the cart: the picture and position are kept, so it opens again ready to fit
+  const keptDesign = {};
 
   /* ---------- the picture on the case, per phone model ---------- */
   // Every size is in case widths (W = 1). ratio = width / height of the case back.
@@ -924,6 +980,12 @@
   // the preview: the case outline of this phone, the picture, the text and the camera cut-out on top
   function drawPreview(cv) {
     const key = cv.dataset.pv, d = D(key), G = geom(d.model), img = images[key], cr = crop(key);
+    if (img && img.lab && img.pv) {   // the design page's own drawing: exact case shape and camera
+      const W = 128, H = Math.round(W * img.pv.naturalHeight / img.pv.naturalWidth), k = window.devicePixelRatio || 1;
+      cv.width = W * k; cv.height = H * k; cv.style.height = H + "px";
+      const g = cv.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(img.pv, 0, 0, W, H);
+      cv.classList.remove("empty"); return;
+    }
     const T = tplOf(d.model), Ti = T && tplImg(T), size = T && tplSize(T, Ti);
     const W = 128, H = Math.round(size ? W * size[1] / size[0] : W / G.ratio), k = window.devicePixelRatio || 1;
     cv.width = W * k; cv.height = H * k; cv.style.height = H + "px";
@@ -954,6 +1016,7 @@
   // the print file: the same picture, position and text as the preview, at print size, without the camera overlay
   function printImage(key) {
     const d = D(key), img = images[key]; if (!img || !img.el) return "";
+    if (img.lab) return img.data;
     const G = geom(d.model), T = tplOf(d.model), size = T && tplSize(T, tplImg(T));
     const up = size ? Math.max(1, 1500 / size[0]) : 1;
     const W = size ? Math.round(size[0] * up) : 1500, H = size ? Math.round(size[1] * up) : Math.round(W / G.ratio);
@@ -985,19 +1048,17 @@
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
       <div class="fl">התמונה על המגן <span class="req">*</span>
         <div class="pv" data-pvwrap="${esc(c.key)}">
-          <canvas data-pv="${esc(c.key)}" role="img" aria-label="כך התמונה תיראה על המגן"></canvas>
+          <canvas data-pv="${esc(c.key)}" class="go" role="img" aria-label="כך התמונה תיראה על המגן"></canvas>
           <div class="pv-side">
-            ${d.model ? `<div class="pv-model">${esc(d.model)}</div>${tplOf(d.model) ? "" : `<div>תצוגה משוערת של צורת המגן</div>`}` : `<div>בחרו דגם כדי לראות את צורת המגן</div>`}
-            ${img ? `<label>הגדלה<input type="range" min="1" max="3" step="0.01" value="${cr.z}" data-zoom="${esc(c.key)}" aria-label="הגדלת התמונה"></label>
-                <div>גררו את התמונה כדי למקם אותה.</div>
-                ${Math.min(img.w, img.h) < 900 ? `<span class="warn-s">התמונה קטנה, ייתכן שתודפס פחות חדה</span>` : ""}
-                <div class="row-btns"><label class="link-btn">החלפת תמונה${fileIn}</label><button type="button" class="link-btn" data-rmimg="${esc(c.key)}">הסרה</button></div>`
+            ${d.model ? `<div class="pv-model">${esc(d.model)}</div>${tplOf(d.model) || img ? "" : `<div>תצוגה משוערת של צורת המגן</div>`}` : `<div>בחרו דגם כדי לראות את צורת המגן</div>`}
+            ${img ? `<div style="color:var(--ink);font-weight:500">✓ העיצוב מוכן</div>
+                <button type="button" class="design-btn alt" data-design="${esc(c.key)}">✏️ עריכת העיצוב</button>
+                <div class="row-btns"><button type="button" class="link-btn" data-rmimg="${esc(c.key)}">הסרת התמונה</button></div>`
               : sent ? `<span class="warn-s" style="color:var(--muted)">התמונה כבר נשלחה עם הזמנה #${esc(pending.id)}</span>`
-              : `<label class="up-btn">📷 העלאת תמונה${fileIn}</label><div>חובה. תמונה לאורך נראית הכי טוב.</div>`}
+              : `<button type="button" class="design-btn" data-design="${esc(c.key)}">🎨 ${keptDesign[c.key] ? "התאמת העיצוב לדגם החדש" : "לעצב את המגן"}</button><div>${keptDesign[c.key] ? "הדגם השתנה – פתחו כדי לבדוק שהתמונה יושבת נכון." : "מעלים תמונה, מזיזים ומגדילים – רואים בדיוק איך המגן ייצא."}</div>`}
           </div>
         </div>
       </div>
-      <label class="fl">טקסט על המגן (לא חובה: שם, משפט, תאריך)<input data-k="${esc(c.key)}" data-f="text" value="${esc(d.text)}" maxlength="40"></label>
     </div>`;
   }
 
@@ -1042,7 +1103,11 @@
   });
   $("#cartBody").addEventListener("change", e => {
     const el = e.target;
-    if (el.matches("select[data-f=model]")) { D(el.dataset.k).model = el.value; el.classList.remove("err"); saveDesigns(); updateCart(); }
+    if (el.matches("select[data-f=model]")) {
+      const k = el.dataset.k, im = images[k];
+      if (im && im.lab && el.value !== D(k).model) { keptDesign[k] = { src: im.src, state: im.state }; delete images[k]; toast("הדגם השתנה – פתחו את העיצוב כדי להתאים אותו"); }
+      D(k).model = el.value; el.classList.remove("err"); saveDesigns(); updateCart();
+    }
     if (el.dataset.upload) { pickImage(el.dataset.upload, el.files[0]); el.value = ""; }
   });
   $("#cartBody").addEventListener("click", e => {
@@ -1050,15 +1115,23 @@
     if (b.dataset.copymodel) {
       const m = D(b.dataset.copymodel).model.trim();
       if (!m) { toast("קודם כתבו את דגם הטלפון במגן הראשון"); return; }
-      caseList().forEach(c => D(c.key).model = m); saveDesigns(); updateCart(); toast("הדגם הועתק לכל המגנים ✓");
+      caseList().forEach(c => { const im = images[c.key]; if (im && im.lab && D(c.key).model !== m) { keptDesign[c.key] = { src: im.src, state: im.state }; delete images[c.key]; } D(c.key).model = m; });
+      saveDesigns(); updateCart(); toast("הדגם הועתק לכל המגנים ✓");
     }
-    if (b.dataset.rmimg) { delete images[b.dataset.rmimg]; updateCart(); }
+    if (b.dataset.rmimg) { delete images[b.dataset.rmimg]; delete keptDesign[b.dataset.rmimg]; updateCart(); }
+    if (b.dataset.design) {
+      if (!phoneModels().includes(D(b.dataset.design).model)) { toast("קודם בחרו את דגם הטלפון"); const s2 = document.querySelector(`#cartBody [data-k="${CSS.escape(b.dataset.design)}"][data-f=model]`); if (s2) { s2.classList.add("err"); s2.focus(); } return; }
+      openStudio(b.dataset.design, true, b);
+    }
   });
 
   // drag the picture inside the case
   let drag = null;
   $("#cartBody").addEventListener("pointerdown", e => {
-    const cv = e.target.closest("canvas[data-pv]"); if (!cv || !images[cv.dataset.pv]) return;
+    const cv = e.target.closest("canvas[data-pv]"); if (!cv) return;
+    const card = cv.closest(".case-card"), btn = card && card.querySelector("[data-design]");
+    if (btn) { e.preventDefault(); btn.click(); return; }
+    if (!images[cv.dataset.pv]) return;
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
     drag = { cv, key: cv.dataset.pv, x: e.clientX, y: e.clientY };
   });
@@ -1236,7 +1309,7 @@
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2000); }
 
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { if ($("#modelPicker").classList.contains("show")) closeModelPicker(); else closeCart(); }
+    if (e.key === "Escape") { if ($("#studio").classList.contains("show")) closeStudio(); else if ($("#modelPicker").classList.contains("show")) closeModelPicker(); else closeCart(); }
     if (e.key === "Enter" && e.target.id === "mpSelect") confirmModel();
   });
 
