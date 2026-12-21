@@ -740,10 +740,7 @@
     const st = (C.styles || {}).personal || {};
     $("#personal").style.display = P.length ? "" : "none";
     $("#styleBullets").innerHTML = String(st.bullets || "").split("\n").filter(s => s.trim()).map(b => `<li>${esc(b)}</li>`).join("");
-    $("#personalOpts").innerHTML = P.map(p => { const save = saving(p);
-      return `<div class="p-opt"><div><b>${esc(p.he)}</b>${p.badge ? ` <span class="tag p">${esc(p.badge)}</span>` : ""}<small>${esc(p.desc || contains(p))}</small></div>
-        <div class="r"><span class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</span>
-        <button class="btn btn-blue" onclick="startPersonal('${esc(p.id)}')">להתחיל לעצב</button></div></div>`; }).join("");
+    renderAllPersonal();
     $("#styleVisual").innerHTML = st.image ? `<img class="style-img" src="${esc(st.image)}" alt="">`
       : `<div class="trio">${pcase(p0)}${pcase(p0, "", 1)}${pcase(p0)}</div>`;
 
@@ -790,7 +787,7 @@
               <div class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</div>
               ${save > 0 ? `<div class="save">חוסכים ${ils(save)}</div>` : ""}
             </div>
-            <button class="add" onclick="addToCart('${esc(p.id)}', this)">הוספה לסל</button>
+            ${allSoldOut(p) ? `<button class="add" disabled style="opacity:.5;cursor:not-allowed">אזל מהמלאי</button>` : `<button class="add" onclick="addToCart('${esc(p.id)}', this)">הוספה לסל</button>`}
           </div>
         </div>
       </article>`;
@@ -806,6 +803,13 @@
   // a personal case opens the cart right after the phone model is chosen, to upload the picture there
   let openAfterAdd = false;
   function startPersonal(id) { openAfterAdd = true; askModel(id, null); }
+  function renderAllPersonal() {
+    const P = (C.products || []).filter(p => !isReady(p) && p.visible !== false);
+    $("#personalOpts").innerHTML = P.map(p => { const save = saving(p);
+      return `<div class="p-opt"><div><b>${esc(p.he)}</b>${p.badge ? ` <span class="tag p">${esc(p.badge)}</span>` : ""}<small>${esc(p.desc || contains(p))}</small></div>
+        <div class="r"><span class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</span>
+        ${allSoldOut(p) ? `<button class="btn btn-blue" disabled style="opacity:.5">אזל מהמלאי</button>` : `<button class="btn btn-blue" onclick="startPersonal('${esc(p.id)}')">להתחיל לעצב</button>`}</div></div>`; }).join("");
+  }
 
   /* ---------- cart ---------- */
   // cart:    { productId: quantity }
@@ -831,11 +835,32 @@
   // the phone models customers can order (edited in the dashboard, under מוצרים ומחירים)
   const phoneModels = () => String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
   const brandOf = m => /^iphone/i.test(m) ? "Apple" : /samsung|galaxy/i.test(m) ? "Samsung" : "דגמים נוספים";
-  function modelOptions(selected) {
+  function modelOptions(selected, p) {
     const groups = {};
     phoneModels().forEach(m => (groups[brandOf(m)] = groups[brandOf(m)] || []).push(m));
-    return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(m =>
-      `<option ${m === selected ? "selected" : ""}>${esc(m)}</option>`).join("")}</optgroup>`).join("");
+    return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(m => {
+      const out = p && soldOut(p, m);
+      return `<option value="${esc(m)}" ${m === selected ? "selected" : ""} ${out && m !== selected ? "disabled" : ""}>${esc(m)}${out ? " – אזל מהמלאי" : ""}</option>`; }).join("")}</optgroup>`).join("");
+  }
+
+  /* ---------- stock: which phone models are sold out (from the orders sheet; no numbers) ---------- */
+  let SOLD = { blank: [], ready: {} };
+  function soldOut(p, m) {
+    if (!p || !m) return false;
+    if (isReady(p)) { const r = SOLD.ready[p.id]; return !!(r && (r.all || r.models.includes(m))); }
+    return SOLD.blank.includes(m);
+  }
+  const allSoldOut = p => isReady(p) ? !!(SOLD.ready[p.id] && SOLD.ready[p.id].all) : phoneModels().length > 0 && phoneModels().every(m => SOLD.blank.includes(m));
+  async function loadStock() {
+    const url = String(C.settings.ordersUrl || "").trim();
+    if (!/^https:\/\/script\.google\.com\//.test(url)) return;
+    try {
+      const d = await (await fetch(url + "?action=stock", { cache: "no-store" })).json();
+      if (!d || !d.ok) return;
+      SOLD = { blank: Array.isArray(d.blank) ? d.blank.map(String) : [], ready: {} };
+      Object.entries(d.ready || {}).forEach(([id, r]) => SOLD.ready[id] = { all: !!(r && r.all), models: Array.isArray(r && r.models) ? r.models.map(String) : [] });
+      renderProducts(); renderAllPersonal(); updateCart();
+    } catch (e) {}
   }
   function caseList() {
     const out = [];
@@ -859,7 +884,7 @@
     $("#mpName").textContent = label(p);
     $("#mpNote").style.display = count(p) > 1 ? "" : "none";
     const last = store.get("nclastModel", "");
-    $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) ? last : "");
+    $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) && !soldOut(p, last) ? last : "", p);
     $("#mpSelect").classList.remove("err");
     $("#mpGo").textContent = openAfterAdd && !isReady(p) ? "המשך לעיצוב ←" : "הוספה לסל";
     $("#modelPicker").classList.add("show");
@@ -869,6 +894,7 @@
   function confirmModel() {
     const m = $("#mpSelect").value;
     if (!m) { $("#mpSelect").classList.add("err"); toast("בחרו את דגם הטלפון"); return; }
+    if (pendingAdd && soldOut(byId(pendingAdd.id), m)) { $("#mpSelect").classList.add("err"); toast("הדגם הזה אזל מהמלאי"); return; }
     const { id, btn } = pendingAdd;
     closeModelPicker(); store.set("nclastModel", m);
     doAdd(id, m, btn);
@@ -917,7 +943,8 @@
     const d = e.data || {}, key = studioKey;
     if (d.type === "nc-lab-ready") {
       const kept = images[key] || keptDesign[key];
-      fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels(), model: D(key).model,
+      const pp = byId(String(key).split(":")[0]);
+      fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels().filter(m => !soldOut(pp, m)), model: D(key).model,
         src: kept ? kept.src : "", state: kept ? kept.state : null }, location.origin);
     }
     if (d.type === "nc-lab-close") closeStudio();
@@ -1034,7 +1061,7 @@
       <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag p">מגן מוכן</span></div>
       <div class="rd">${pcase(c.p)}<div><b>${esc(c.p.he)}</b><br><small>עיצוב מהקולקציה – לא צריך להעלות תמונה</small></div></div>
       <label class="fl" style="margin-top:12px">דגם הטלפון
-        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model)}</select>
+        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p)}</select>
       </label>
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
     </div>`;
@@ -1043,7 +1070,7 @@
     return `<div class="case-card" data-card="${esc(c.key)}">
       <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag p">${esc(c.p.he)}</span>${c.p.en ? `<small>${esc(c.p.en)}</small>` : ""}</div>
       <label class="fl">דגם הטלפון
-        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model)}</select>
+        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p)}</select>
       </label>
       ${n === 1 && total > 1 ? `<button type="button" class="link-btn" data-copymodel="${esc(c.key)}">אותו דגם לכל המגנים</button>` : ""}
       <div class="fl">התמונה על המגן <span class="req">*</span>
@@ -1175,6 +1202,7 @@
     caseList().forEach((c, i) => {
       const d = D(c.key), n = i + 1;
       if (!phoneModels().includes(d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
+      else if (soldOut(c.p, d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `${d.model} אזל מהמלאי (מגן ${n}) – בחרו דגם אחר`]);
       if (c.kind === "p" && !images[c.key] && !sentAlready) bad.push([`[data-pvwrap="${c.key}"]`, `במגן ${n} חסרה תמונה`]);
     });
     if (info.name.trim().length < 2) bad.push(['[data-info=name]', "חסר שם מלא"]);
@@ -1282,7 +1310,8 @@
       } catch (err) {
         if (w) w.close();
         renderCheckout();
-        toast({ details: "נא לבדוק את השם והטלפון", items: "אחד המוצרים כבר לא זמין – רעננו את הדף", designs: "חסרים פרטי עיצוב", busy: "יש הרבה הזמנות כרגע – נסו שוב בעוד כמה דקות", closed: "ההזמנות באתר ייפתחו בקרוב" }[err.message]
+        if (err.message === "stock") loadStock();
+        toast({ details: "נא לבדוק את השם והטלפון", items: "אחד המוצרים כבר לא זמין – רעננו את הדף", designs: "חסרים פרטי עיצוב", busy: "יש הרבה הזמנות כרגע – נסו שוב בעוד כמה דקות", closed: "ההזמנות באתר ייפתחו בקרוב", stock: "אחד הדגמים בסל אזל מהמלאי – בחרו דגם אחר" }[err.message]
           || "משהו השתבש – נסו שוב בעוד רגע");
         return;
       }
@@ -1321,6 +1350,7 @@
   });
 
   renderAll();
+  if (!PREVIEW) loadStock();
   if (location.hash === "#cart") openCart();   // "back to cart" from a failed payment
 
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });

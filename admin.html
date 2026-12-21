@@ -134,6 +134,21 @@
   .o-sel{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
   .o-sel select{margin-inline-start:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fcfbf9;font-size:14px}
   .empty-o{text-align:center;color:var(--muted);padding:50px 10px}
+  /* stock */
+  .stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .stk-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 10px;background:#fff;font-size:13.5px}
+  .stk-row span{direction:ltr;unicode-bidi:isolate}
+  .stk-row input{width:78px;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font:inherit;background:#fcfbf9}
+  .stk-row input:focus{outline:none;border-color:var(--ink);background:#fff}
+  .stk-row.zero{border-color:#e7b4b4;background:#fdf1f1}
+  .stk-row.low{border-color:#ecd39a;background:#fff9ea}
+  .stk-row.changed input{border-color:#2563eb;box-shadow:0 0 0 2px #dbe6ff}
+  .stk-gen{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .stk-gen .stk-row{min-width:260px}
+  .stk-sum{font-size:12.5px;color:var(--muted);font-weight:400;margin-inline-start:8px}
+  .stk-bar{position:sticky;bottom:0;background:var(--bg,#f6f5f2);padding:12px 0;display:flex;gap:10px;align-items:center;z-index:2}
+  .stk-bar .sbtn{padding:10px 18px;font-size:15px}
+  .o-stock{font-size:12.5px;color:var(--muted)}
   @media (max-width:700px){.stats{grid-template-columns:1fr}.ord-tools input{min-width:0;width:100%}}
 
   .color-field{display:flex;align-items:center;gap:10px}
@@ -210,6 +225,7 @@
 <div class="layout" id="layout">
   <nav class="side" id="side">
     <button data-tab="orders"><span class="ico">🛍</span>הזמנות <span class="nav-badge" id="ordBadge" style="display:none"></span></button>
+    <button data-tab="stock"><span class="ico">📦</span>מלאי</button>
     <button data-tab="payment"><span class="ico">💳</span>תשלום וסליקה</button>
     <hr>
     <button data-tab="general" class="on"><span class="ico">⚙</span>כללי ופתיחה</button>
@@ -307,7 +323,11 @@ const SITE = "__SITE__";             // כתובת האתר (משם נלקחים
 const SHEET = "הזמנות";
 const FOLDER = "Next Case – תמונות מהזמנות";
 const HEAD = ["מספר", "תאריך", "סטטוס", "תשלום", "שם", "טלפון", "כתובת", "הערות הלקוח", "פריטים", "סכום",
-  "אסמכתת תשלום", "הערות שלי", "עיצוב לכל מגן", "תמונות", "נתונים"];
+  "אסמכתת תשלום", "הערות שלי", "עיצוב לכל מגן", "תמונות", "נתונים", "מלאי"];
+const STOCK = "מלאי";                      // stock: one row per product + phone model
+const STOCK_HEAD = ["מוצר", "שם", "דגם", "כמות"];
+const BLANK = "__blank";                   // blank cases for personal designs, per phone model
+const GENERAL = "כללי";                    // a ready design's stock for all phone models together
 const STATUSES = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
 const PAYMENTS = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
 
@@ -322,8 +342,11 @@ function handle_(p) {
   try {
     if (p.action === "new") return out_(newOrder_(p));
     if (p.action === "paid") return out_(markPaid_(p));
+    if (p.action === "stock") return out_(soldOut_());
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true, version: 5 });
+    if (p.action === "ping") return out_({ ok: true, version: 6 });
+    if (p.action === "stockGet") return out_(stockGet_());
+    if (p.action === "stockSet") return out_(stockSet_(p));
     if (p.action === "list") return out_(list_());
     if (p.action === "update") return out_(update_(p));
     if (p.action === "image") return out_(image_(p));
@@ -416,8 +439,8 @@ function newOrder_(p) {
     lines.push(pr.name + " ×" + q);
     // the same case keys the site builds: product:copy:t0 / p0
     for (let c = 0; c < q; c++) {
-      for (let i = 0; i < pr.t; i++) cases.push({ key: it.id + ":" + c + ":t" + i, product: pr.name, kind: "t", design: it.id });
-      for (let i = 0; i < pr.p; i++) cases.push({ key: it.id + ":" + c + ":p" + i, product: pr.name, kind: "p" });
+      for (let i = 0; i < pr.t; i++) cases.push({ key: it.id + ":" + c + ":t" + i, product: pr.name, kind: "t", design: it.id, pid: it.id });
+      for (let i = 0; i < pr.p; i++) cases.push({ key: it.id + ":" + c + ":p" + i, product: pr.name, kind: "p", pid: it.id });
     }
   });
   if (!lines.length) return { ok: false, error: "items" };
@@ -431,11 +454,14 @@ function newOrder_(p) {
     // a ready-made case is its own design; a personal case brings its picture and text
     const model = clean_(d.model, 60);
     return { n: i + 1, product: c.product, kind: c.kind, model: site.models[model] ? model : (model ? "⚠ לא מהרשימה: " + model : ""),
-      design: c.kind === "t" ? c.design : "", designName: c.kind === "t" ? clean_(c.product, 120) : "",
+      pid: c.pid, design: c.kind === "t" ? c.design : "", designName: c.kind === "t" ? clean_(c.product, 120) : "",
       text: c.kind === "p" ? clean_(d.text, 120) : "",
       image: c.kind === "p" && img.length < 8e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(img) ? img : "", file: "",
       tooBig: c.kind === "p" && img.length >= 8e6 };
   });
+  // stock: every case needs a case in stock for its phone model (when the owner tracks it)
+  const short = stockShort_(data);
+  if (short.length) return { ok: false, error: "stock", items: short };
   // one picture up to ~6MB, and up to ~30MB of pictures in one order
   let bytes = 0;
   data.forEach(function (d) { bytes += d.image.length; if (bytes > 30e6) { d.image = ""; d.tooBig = true; } });
@@ -447,7 +473,7 @@ function newOrder_(p) {
     const sh = sheet_();
     id = String(1000 + sh.getLastRow());
     sh.appendRow([id, new Date(), "חדשה", "ממתין לתשלום", name, phone,
-      address, clean_(p.notes, 1500), lines.join("\n"), total, "", "", "", "", ""]);
+      address, clean_(p.notes, 1500), lines.join("\n"), total, "", "", "", "", "", ""]);
     row = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -503,7 +529,7 @@ function list_() {
     try { cases = JSON.parse(r[14] || "[]"); } catch (e) {}
     return { id: String(r[0]), date: r[1] instanceof Date ? r[1].toISOString() : String(r[1]), status: r[2], payment: r[3],
       name: String(r[4]).replace(/^'/, ""), phone: String(r[5]).replace(/^'/, ""), address: r[6], notes: r[7], items: r[8],
-      total: Number(r[9]) || 0, ref: r[10], memo: r[11], cases: cases };
+      total: Number(r[9]) || 0, ref: r[10], memo: r[11], cases: cases, stock: String(r[15] || "") };
   }).reverse();
   return { ok: true, orders: orders };
 }
@@ -515,6 +541,7 @@ function update_(p) {
   if (p.status && STATUSES.indexOf(p.status) >= 0) sh.getRange(row, 3).setValue(p.status);
   if (p.payment && PAYMENTS.indexOf(p.payment) >= 0) sh.getRange(row, 4).setValue(p.payment);
   if (p.memo != null) sh.getRange(row, 12).setValue(clean_(p.memo, 1000));
+  syncStock_(sh, row);
   return { ok: true };
 }
 
@@ -547,7 +574,107 @@ function markPaid_(p) {
   if (wrongSum) {
     sh.getRange(row, 12).setValue("שימו לב: שולם " + sum + " ₪ במקום " + expected + " ₪");
   }
+  syncStock_(sh, row);
   return { ok: true };
+}
+
+// ===== stock =====
+// The "מלאי" sheet: product id, name, phone model (or "כללי"), quantity. An empty quantity = not tracked.
+// Personal designs use blank cases per phone model (product "__blank").
+// Stock goes down once an order is paid, and comes back if a paid order is cancelled or refunded.
+function stockSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(STOCK);
+  if (!sh) { sh = ss.insertSheet(STOCK); sh.appendRow(STOCK_HEAD); sh.setFrozenRows(1); sh.setRightToLeft(true); }
+  return sh;
+}
+// { "product|model": { row, q } } – q is a number, or null when the cell is empty
+function stockRead_() {
+  const sh = stockSheet_(), n = sh.getLastRow() - 1, map = {};
+  if (n < 1) return map;
+  sh.getRange(2, 1, n, 4).getValues().forEach(function (r, i) {
+    if (!r[0] || !r[2]) return;
+    const q = r[3] === "" || r[3] === null ? null : Number(r[3]);
+    map[String(r[0]) + "|" + String(r[2])] = { row: i + 2, q: isNaN(q) ? null : q };
+  });
+  return map;
+}
+// how many cases of each stock line an order uses
+function stockNeeds_(cases) {
+  const need = {};
+  const add = function (k) { need[k] = (need[k] || 0) + 1; };
+  (cases || []).forEach(function (c) {
+    const m = String(c.model || "");
+    if (!m || /^⚠/.test(m)) return;
+    if (c.kind === "p") add(BLANK + "|" + m);
+    else if (c.design || c.pid) { const id = c.design || c.pid; add(id + "|" + m); add(id + "|" + GENERAL); }
+  });
+  return need;
+}
+function stockShort_(cases) {
+  const st = stockRead_(), need = stockNeeds_(cases), out = [];
+  Object.keys(need).forEach(function (k) {
+    const s = st[k];
+    if (s && s.q !== null && s.q < need[k]) out.push(k.split("|")[1] === GENERAL ? k.split("|")[0] : k.split("|")[1]);
+  });
+  return out;
+}
+// paid and not cancelled → taken from stock (once); otherwise → given back (if it was taken)
+function syncStock_(sh, row) {
+  const v = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
+  const should = v[3] === "שולם" && v[2] !== "בוטלה";
+  const taken = v[15] === "ירד מהמלאי";
+  if (should === taken) return;
+  let cases = [];
+  try { cases = JSON.parse(v[14] || "[]"); } catch (e) {}
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const st = stockRead_(), need = stockNeeds_(cases), ss = stockSheet_();
+    Object.keys(need).forEach(function (k) {
+      const s = st[k];
+      if (s && s.q !== null) ss.getRange(s.row, 4).setValue(s.q + (should ? -need[k] : need[k]));
+    });
+    sh.getRange(row, 16).setValue(should ? "ירד מהמלאי" : "הוחזר למלאי");
+  } finally { lock.releaseLock(); }
+}
+// for the site: which phone models are out of stock (no numbers are shown)
+function soldOut_() {
+  const st = stockRead_(), blank = [], ready = {};
+  Object.keys(st).forEach(function (k) {
+    const s = st[k]; if (s.q === null || s.q > 0) return;
+    const id = k.split("|")[0], m = k.split("|")[1];
+    if (id === BLANK) blank.push(m);
+    else { ready[id] = ready[id] || { all: false, models: [] }; if (m === GENERAL) ready[id].all = true; else ready[id].models.push(m); }
+  });
+  return { ok: true, blank: blank, ready: ready };
+}
+function stockGet_() {
+  const st = stockRead_(), rows = [];
+  Object.keys(st).forEach(function (k) { rows.push({ p: k.split("|")[0], m: k.split("|")[1], q: st[k].q }); });
+  return { ok: true, rows: rows };
+}
+// changes from the dashboard: [{ p, m, q }] – q a whole number, or "" to stop tracking
+function stockSet_(p) {
+  const changes = Array.isArray(p.changes) ? p.changes.slice(0, 2000) : [];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = stockSheet_(), st = stockRead_();
+    let names = {};
+    try { const pr = products_().prods; Object.keys(pr).forEach(function (id) { names[id] = pr[id].name; }); } catch (e) {}
+    names[BLANK] = "מגן ריק לעיצוב אישי";
+    changes.forEach(function (c) {
+      const id = clean_(c.p, 60), m = clean_(c.m, 60);
+      if (!id || !m || /^'/.test(id) || /^'/.test(m)) return;
+      const q = c.q === "" || c.q === null ? "" : Math.max(-9999, Math.min(99999, Math.round(Number(c.q))));
+      if (q !== "" && isNaN(q)) return;
+      const s = st[id + "|" + m];
+      if (s) sh.getRange(s.row, 4).setValue(q);
+      else if (q !== "") { sh.appendRow([id, names[id] || id, m, q]); st[id + "|" + m] = { row: sh.getLastRow(), q: q }; }
+    });
+  } finally { lock.releaseLock(); }
+  return stockGet_();
 }
 </script>
 
@@ -787,7 +914,7 @@ function markPaid_(p) {
   };
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
-  const SCRIPT_VERSION = 5;   // the version of the orders code shown in the dashboard (gsTemplate)
+  const SCRIPT_VERSION = 6;   // the version of the orders code shown in the dashboard (gsTemplate)
   const ORD_KEY = "nc-orders";
   const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
   const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
@@ -922,6 +1049,7 @@ function markPaid_(p) {
       ${o.notes ? `<div class="o-notes">${esc(o.notes)}</div>` : ""}
       ${o.memo ? `<div class="o-memo">${esc(o.memo)}</div>` : ""}
       ${o.ref ? `<div class="o-line">אסמכתא: <span dir="ltr">${esc(o.ref)}</span></div>` : ""}
+      ${o.stock ? `<div class="o-stock">📦 ${esc(o.stock)}</div>` : ""}
       <div class="o-sel">
         <label>סטטוס<select data-oid="${esc(o.id)}" data-ofield="status">${opts(ORD_STATUS, o.status)}</select></label>
         <label>תשלום<select data-oid="${esc(o.id)}" data-ofield="payment">${opts(ORD_PAY, o.payment)}</select></label>
@@ -945,7 +1073,7 @@ function markPaid_(p) {
         <input type="search" data-osearch placeholder="חיפוש לפי שם, טלפון או מספר" value="${esc(ORD.q)}">
       </div>
       <div id="ordList">${ordList()}</div>
-      ${ORD.ver != null && ORD.ver < SCRIPT_VERSION ? `<div class="card warn" style="margin-top:20px"><b>יש עדכון אבטחה לקוד שבגיליון</b> (מגן מפני הצפה בהזמנות מזויפות ותמונות ענקיות). לוקח 2 דקות:
+      ${ORD.ver != null && ORD.ver < SCRIPT_VERSION ? `<div class="card warn" style="margin-top:20px"><b>יש עדכון לקוד שבגיליון</b> (ניהול מלאי, והגנה מפני הזמנות מזויפות). לוקח 2 דקות:
         <ol style="margin:8px 0 10px;padding-inline-start:20px;line-height:1.8">
           <li>לוחצים כאן: <button class="sbtn dark" data-o="copy">העתקת הקוד המעודכן</button></li>
           <li>בגיליון: <b>תוספים</b> ← <b>Apps Script</b>, מוחקים את כל הקוד ומדביקים את החדש, ולוחצים שמירה 💾</li>
@@ -959,6 +1087,77 @@ function markPaid_(p) {
       </details>`;
   }
   TABS.orders = () => ordersReady() ? ordersView() : ordersSetup();
+
+  /* ---------- stock (kept in the "מלאי" sheet, next to the orders) ----------
+     Empty = not tracked (always available). 0 = sold out: the site greys the model out and the sheet refuses it.
+     Stock goes down by itself when an order is paid, and comes back if a paid order is cancelled or refunded. */
+  const STK = { rows: null, loading: false, error: "", edits: {} };
+  const BLANK = "__blank", GENERAL = "כללי";
+  const stkVal = (p, m) => { const k = p + "|" + m; if (k in STK.edits) return STK.edits[k]; const r = (STK.rows || []).find(x => x.p === p && x.m === m); return r && r.q !== null && r.q !== "" ? r.q : ""; };
+  async function loadStock() {
+    if (!ordersReady() || STK.loading) return;
+    STK.loading = true; STK.error = "";
+    try {
+      if (ORD.ver == null) { try { ORD.ver = Number((await ordCall({ action: "ping" })).version) || 0; } catch (e) { ORD.ver = 0; } }
+      if (ORD.ver >= 6) STK.rows = (await ordCall({ action: "stockGet" })).rows || [];
+    } catch (e) { STK.error = "לא הצלחתי לטעון את המלאי. בדקו את החיבור לאינטרנט ונסו לרענן."; }
+    STK.loading = false;
+    if (tab === "stock") renderTab(true);
+  }
+  function stkCell(p, m, label) {
+    const v = stkVal(p, m), k = p + "|" + m, n = v === "" ? null : Number(v);
+    const cls = n === null ? "" : n <= 0 ? "zero" : n <= 2 ? "low" : "";
+    return `<label class="stk-row ${cls} ${k in STK.edits ? "changed" : ""}"><span>${esc(label || m)}</span>
+      <input type="number" inputmode="numeric" min="0" step="1" data-stk="${esc(k)}" value="${esc(v)}" placeholder="—" aria-label="מלאי ${esc(label || m)}"></label>`;
+  }
+  TABS.stock = () => {
+    if (!ordersReady()) return `<h2>מלאי</h2><div class="card warn">קודם מחברים את גיליון ההזמנות (במסך <b>הזמנות</b>). המלאי נשמר באותו גיליון.</div>`;
+    if (STK.error) return `<h2>מלאי</h2><div class="card warn">${esc(STK.error)}</div>`;
+    if (ORD.ver == null || (ORD.ver >= 6 && !STK.rows)) { loadStock(); return `<h2>מלאי</h2><div class="empty-o">טוען את המלאי…</div>`; }
+    if (ORD.ver < 6) return `<h2>מלאי</h2><div class="card warn"><b>כדי להשתמש במלאי צריך לעדכן את הקוד שבגיליון.</b> לוקח 2 דקות:
+        <ol style="margin:8px 0 10px;padding-inline-start:20px;line-height:1.8">
+          <li>לוחצים כאן: <button class="sbtn dark" data-o="copy">העתקת הקוד המעודכן</button></li>
+          <li>בגיליון: <b>תוספים</b> ← <b>Apps Script</b>, מוחקים את כל הקוד ומדביקים את החדש, ולוחצים שמירה 💾</li>
+          <li><b>פריסה</b> ← <b>ניהול הפריסות</b> ← העיפרון ✏️ ← בגרסה בוחרים <b>"גרסה חדשה"</b> ← <b>פריסה</b></li>
+          <li>חוזרים לכאן ולוחצים <button class="sbtn" data-o="stkreload">בדיקה מחדש</button></li>
+        </ol></div>`;
+    const models = String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
+    const ready = (C.products || []).filter(p => p.kind === "ready");
+    const changed = Object.keys(STK.edits).length;
+    const sumOf = id => {
+      const g = stkVal(id, GENERAL), per = models.filter(m => stkVal(id, m) !== "");
+      const zero = per.filter(m => Number(stkVal(id, m)) <= 0).length;
+      return [g !== "" ? `כללי: ${g}` : "", per.length === 1 ? "דגם אחד במעקב" : per.length ? `${per.length} דגמים במעקב` : "", zero ? `${zero} אזלו` : "", g === "" && !per.length ? "ללא מעקב" : ""].filter(Boolean).join(" · ");
+    };
+    return `<div class="ord-head"><h2>מלאי</h2><button class="sbtn" data-o="stkreload">↻ רענון</button></div>
+      <div class="hint">כותבים כמה מגנים יש לכם. <b>משאירים ריק</b> = לא עוקבים (תמיד אפשר להזמין). <b>0</b> = אזל: באתר הדגם יופיע כ"אזל מהמלאי" ואי אפשר יהיה להזמין אותו.
+        כשהזמנה משולמת, המלאי יורד לבד. אם מבטלים הזמנה ששולמה או מחזירים כסף, המלאי חוזר.</div>
+      <div class="card">
+        <div class="card-head"><b>עיצוב אישי – מגנים ריקים לפי דגם טלפון</b></div>
+        <div class="note" style="margin-bottom:10px">כל מגן בעיצוב אישי לוקח מגן ריק אחד של הדגם שהלקוח בחר.</div>
+        <div class="stk-grid">${models.map(m => stkCell(BLANK, m)).join("")}</div>
+      </div>
+      <h3 style="margin:22px 0 10px;font-size:17px;font-weight:500">מגנים מוכנים</h3>
+      ${ready.length ? ready.map(p => `<details class="card">
+        <summary>${esc(p.he || p.en || p.id)}<span class="stk-sum">${esc(sumOf(p.id))}</span></summary>
+        <div class="stk-gen">${stkCell(p.id, GENERAL, "מלאי כללי – כל הדגמים יחד")}</div>
+        <div class="note" style="margin-bottom:8px">ולפי דגם טלפון (לא חובה):</div>
+        <div class="stk-grid">${models.map(m => stkCell(p.id, m)).join("")}</div>
+      </details>`).join("") : `<div class="card">עוד אין מגנים מוכנים.</div>`}
+      <div class="stk-bar"><button class="sbtn dark" data-o="stksave" ${changed ? "" : "disabled"}>שמירת המלאי${changed ? ` (${changed})` : ""}</button>
+        ${changed ? `<button class="sbtn" data-o="stkundo">ביטול השינויים</button>` : `<span class="note">הכל שמור</span>`}</div>`;
+  };
+  $("#editor").addEventListener("input", e => {
+    const i = e.target.closest("[data-stk]"); if (!i) return;
+    const k = i.dataset.stk, [pp, mm] = k.split("|");
+    const orig = (STK.rows || []).find(x => x.p === pp && x.m === mm), was = orig && orig.q !== null && orig.q !== "" ? String(orig.q) : "";
+    const v = i.value.trim() === "" ? "" : String(Math.max(0, Math.round(Number(i.value))));
+    if (v === was) delete STK.edits[k]; else STK.edits[k] = v;
+    const row = i.closest(".stk-row"), n = v === "" ? null : Number(v);
+    row.classList.toggle("changed", k in STK.edits); row.classList.toggle("zero", n !== null && n <= 0); row.classList.toggle("low", n !== null && n > 0 && n <= 2);
+    const c = Object.keys(STK.edits).length, b = document.querySelector('[data-o="stksave"]');
+    if (b) { b.disabled = !c; b.textContent = "שמירת המלאי" + (c ? ` (${c})` : ""); }
+  });
 
   // customers' pictures are private in the owner's Drive; the script hands them to the dashboard one by one
   const THUMBS = {};
@@ -1021,6 +1220,16 @@ function markPaid_(p) {
     if (act === "copyval") return copyText(b.parentElement.querySelector("input").value);
     if (act === "showkey") { const i = $("#ordKeyShow"); i.type = i.type === "password" ? "text" : "password"; return; }
     if (act === "refresh") { ORD.list = null; return loadOrders(); }
+    if (act === "stkreload") { if (Object.keys(STK.edits).length && !(await ask("יש שינויים במלאי שלא נשמרו. לטעון מחדש בלי לשמור אותם?", "טעינה מחדש"))) return; STK.edits = {}; STK.rows = null; if (ORD.ver < 6) ORD.ver = null; renderTab(true); return; }
+    if (act === "stkundo") { STK.edits = {}; return renderTab(true); }
+    if (act === "stksave") {
+      const changes = Object.entries(STK.edits).map(([k, q]) => { const [pp, mm] = k.split("|"); return { p: pp, m: mm, q }; });
+      if (!changes.length) return;
+      b.disabled = true; b.textContent = "שומר…";
+      try { STK.rows = (await ordCall({ action: "stockSet", changes }, true)).rows || []; STK.edits = {}; toast("המלאי נשמר ✓"); }
+      catch (err) { toast("המלאי לא נשמר – נסו שוב"); }
+      return renderTab(true);
+    }
     if (act === "filter") { ORD.filter = b.dataset.f; return renderTab(true); }
     if (act === "test" || act === "usekey") {
       const url = (act === "test" ? $("#ordUrl") : $("#ordUrl2")).value.trim();
