@@ -44,6 +44,8 @@
   .brand span b{font-weight:400}
   .links{display:flex;gap:28px;font-size:15px;color:var(--ink-2);margin-inline-start:40px;flex:1}
   .links a:hover{color:var(--ink)}
+  .links a{white-space:nowrap}
+  @media (max-width:1180px){.links{gap:18px;margin-inline-start:24px;font-size:14.5px}.links a[href="#how"]{display:none}}
   .cart-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:14.5px;display:flex;align-items:center;gap:9px}
   .cart-btn svg{width:17px;height:17px}
   .cart-count{background:#fff;color:var(--ink);border-radius:999px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;padding:0 6px}
@@ -141,6 +143,15 @@
   .prod .stage .pc:only-child{width:36%}
   .prod .stage .pc:nth-child(4),.prod .stage .pc:nth-last-child(4){width:24%}
   .prod .stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .acc-ic{width:44%;max-width:150px;color:var(--gold)}
+  .acc-ic svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .acc-set{display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%}
+  .acc-set>*{flex:0 0 auto}
+  .acc-set .acc-ic{width:28%}
+  .acc-set .pc{width:26% !important;margin:0 !important;transform:none !important}
+  .acc-set img{width:30%;border-radius:12px}
+  .cc-ic{width:56px;height:56px;border-radius:12px;background:var(--cream);display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+  .cc-ic img{width:100%;height:100%;object-fit:cover}.cc-ic .acc-ic{width:70%}
   .badge{position:absolute;top:12px;right:12px;background:#fff;color:var(--ink);font-size:12px;font-weight:600;padding:4px 11px;border-radius:8px;z-index:3}
   .badge.gold{background:var(--gold);color:#fff}
   .prod .info{padding:14px 4px 4px;display:flex;flex-direction:column;flex:1}
@@ -475,6 +486,8 @@
     <nav class="links">
       <a href="#personal">עיצוב אישי</a>
       <a href="#ready">מגנים מוכנים</a>
+      <a href="#more" id="navMore">אביזרים</a>
+      <a href="#bundles" id="navBundles">מארזים</a>
       <a href="#how">איך זה עובד</a>
       <a href="#reviews" id="navReviews">ממליצים</a>
       <a href="#faq">שאלות</a>
@@ -521,6 +534,25 @@
       <div class="filters" id="filters"></div>
     </div>
     <div class="ready-grid" id="products"></div>
+  </div>
+</section>
+
+<!-- ACCESSORIES -->
+<section id="more" style="padding-top:30px;display:none">
+  <div class="wrap">
+    <div class="row-head reveal">
+      <div><h2 id="moreTitle"></h2><p id="moreSub"></p></div>
+      <div class="filters" id="accFilters"></div>
+    </div>
+    <div class="ready-grid" id="accProducts"></div>
+  </div>
+</section>
+
+<!-- BUNDLES -->
+<section id="bundles" style="padding-top:30px;display:none">
+  <div class="wrap">
+    <div class="row-head reveal"><div><h2 id="bundlesTitle"></h2><p id="bundlesSub"></p></div></div>
+    <div class="ready-grid" id="bundleProducts"></div>
   </div>
 </section>
 
@@ -667,7 +699,7 @@
   const catOf = p => String(p.category || "").trim();
   const label = p => p.en ? `${p.en} – ${p.he}` : p.he;
   const labelHtml = p => p.en ? `<bdi>${esc(p.en)}</bdi> – ${esc(p.he)}` : esc(p.he);
-  const contains = p => count(p) > 1 ? `${count(p)} מגנים` : "מגן אחד";
+  const contains = p => isBundle(p) ? partsOf(p).map(q => q.he).join(" + ") : isItem(p) ? (catOf(p) || "פריט אחד") : count(p) > 1 ? `${count(p)} מגנים` : "מגן אחד";
   // a case colour from the dashboard: light cases get dark letters, dark cases get light blue letters
   const isLight = hex => { const m = String(hex || "").match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); if (!m) return false;
     const [r, g, b] = m.slice(1).map(x => parseInt(x, 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 150; };
@@ -676,6 +708,34 @@
 
   // two kinds of products: "personal" (the customer uploads a picture) and "ready" (a finished design, no picture)
   const isReady = p => p && p.kind === "ready";
+  // more products: "item" (a watch, a strap, an AirPods cover, a screen protector…) and "bundle" (a few products for one price)
+  const isItem = p => p && p.kind === "item";
+  const isBundle = p => p && p.kind === "bundle";
+  const isPersonal = p => p && !isReady(p) && !isItem(p) && !isBundle(p);
+  const partsOf = b => (b.parts || []).map(byId).filter(q => q && !isBundle(q));
+  // what the customer picks for a product: the phone model for cases, an accessory's own list (or the phone models), or nothing
+  const choicesOf = q => isItem(q) ? (q.byPhone ? phoneModels() : String(q.choices || "").split("\n").map(x => x.trim()).filter(Boolean)) : phoneModels();
+  const choiceLabel = q => isItem(q) && !q.byPhone ? (String(q.choiceLabel || "").trim() || "בחירה") : "דגם הטלפון";
+  const usesPhone = q => !isItem(q) || !!q.byPhone;
+  // the units one copy of a product is made of: cases (t/p) and accessories (i). The orders sheet builds the same keys.
+  function unitsOf(p, id, c) {
+    const letter = q => isReady(q) ? "t" : isItem(q) ? "i" : "p";
+    if (isBundle(p)) return (p.parts || []).map((qid, j) => { const q = byId(qid); return q && !isBundle(q) ? { key: `${id}:${c}:${letter(q)}${j}`, p: q, kind: letter(q), bundle: p } : null; }).filter(Boolean);
+    if (isItem(p)) return [{ key: `${id}:${c}:i0`, p, kind: "i" }];
+    return Array.from({ length: count(p) }, (_, i) => ({ key: `${id}:${c}:${letter(p)}${i}`, p, kind: letter(p) }));
+  }
+  const unitByKey = key => caseList().find(c => c.key === key);
+  const ICONS = {
+    watch: `<svg viewBox="0 0 64 64"><rect x="20" y="4" width="24" height="12" rx="3"/><rect x="20" y="48" width="24" height="12" rx="3"/><rect x="14" y="14" width="36" height="36" rx="10"/><path d="M32 24v9l6 4"/><path d="M50 28h3v8h-3"/></svg>`,
+    strap: `<svg viewBox="0 0 64 64"><path d="M22 4h20v20H22zM22 40h20v20H22z"/><rect x="16" y="22" width="32" height="20" rx="7"/><path d="M28 48v0M28 54v0M36 48v0M36 54v0" stroke-width="4"/></svg>`,
+    airpods: `<svg viewBox="0 0 64 64"><rect x="10" y="18" width="44" height="34" rx="14"/><path d="M10 30h44"/><circle cx="32" cy="40" r="2.5"/></svg>`,
+    screen: `<svg viewBox="0 0 64 64"><rect x="18" y="4" width="28" height="56" rx="6"/><path d="M26 9h12"/><path d="M22 44l18-18M24 54l20-20" opacity=".55"/></svg>`,
+    box: `<svg viewBox="0 0 64 64"><path d="M8 20l24-12 24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12M32 32v26"/></svg>`
+  };
+  const iconOf = p => { const t = (p.category || "") + " " + (p.he || "");
+    return /רצוע/.test(t) ? ICONS.strap : /שעון/.test(t) ? ICONS.watch : /איירפוד|airpod/i.test(t) ? ICONS.airpods : /מסך/.test(t) ? ICONS.screen : ICONS.box; };
+  // an accessory's picture: the uploaded image, or a clean drawing by its category
+  const accArt = p => p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="acc-ic">${iconOf(p)}</div>`;
   const LENS = `<span class="lens"><i></i><i></i><i></i><i></i></span>`;
   const colOf = p => /^#[\da-f]{6}$/i.test((p || {}).color || "") ? p.color : "#121214";
   // a case with a picture printed on it; personal cases show a sample photo (or the dashboard's sample image)
@@ -684,10 +744,12 @@
     const inner = src ? `<img src="${esc(src)}" alt="">` : `<span class="art a0">${sample ? `<span class="nm">NOA</span>` : ""}</span>`;
     return `<div class="pc ${cls}" style="--mb:${colOf(p)}"><div class="shot">${inner}</div>${LENS}</div>`; };
   const readyList = () => visible().filter(isReady);
-  const personalList = () => visible().filter(p => !isReady(p));
+  const personalList = () => visible().filter(isPersonal);
+  const itemList = () => visible().filter(isItem);
+  const bundleList = () => visible().filter(p => isBundle(p) && partsOf(p).length);
   const fromPrice = list => list.length ? Math.min(...list.map(p => Number(p.price))) : 0;
 
-  let filter = "all";
+  let filter = "all", accFilter = "all";
 
   function renderAll() {
     const S = C.settings, H = C.headings || {};
@@ -710,7 +772,7 @@
     const maxSave = Math.max(0, ...vis.map(saving));
     $("#trust").innerHTML = [
       S.trustNote ? `<li>${esc(S.trustNote)}</li>` : "",
-      vis.length ? `<li>החל מ-${ils(fromPrice(vis))}</li>` : "",
+      [...R, ...P].length ? `<li>מגנים החל מ-${ils(fromPrice([...R, ...P]))}</li>` : "",
       maxSave > 0 ? `<li>עד ${ils(maxSave)} חיסכון</li>` : ""
     ].join("");
 
@@ -736,6 +798,8 @@
     $("#filters").innerHTML = [`<button class="chip ${filter === "all" ? "on" : ""}" data-f="all">הכל</button>`,
       ...cats.map(k => `<button class="chip ${filter === k ? "on" : ""}" data-f="${esc(k)}">${esc(k)}</button>`)].join("");
     renderProducts();
+
+    renderAccessories();
 
     // personal design
     const st = (C.styles || {}).personal || {};
@@ -772,6 +836,49 @@
     if (PREVIEW) document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
   }
 
+  // accessories (with category chips) and bundles
+  function prodCard(p, art, sub) {
+    const save = saving(p);
+    return `<article class="prod">
+        ${p.badge ? `<span class="badge ${p.gold ? "gold" : ""}">${esc(p.badge)}</span>` : ""}
+        <div class="stage">${art}</div>
+        <div class="info">
+          ${catOf(p) && !isBundle(p) ? `<div class="cat-t">${esc(catOf(p))}</div>` : ""}
+          <h3>${p.en ? `<span class="en">${esc(p.en)}</span> · ` : ""}${esc(p.he)}</h3>
+          ${sub ? `<div class="contains">${sub}</div>` : ""}
+          <div class="bottom">
+            <div>
+              <div class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</div>
+              ${save > 0 ? `<div class="save">חוסכים ${ils(save)}</div>` : ""}
+            </div>
+            ${allSoldOut(p) ? `<button class="add" disabled style="opacity:.5;cursor:not-allowed">אזל מהמלאי</button>` : `<button class="add" onclick="addToCart('${esc(p.id)}', this)">הוספה לסל</button>`}
+          </div>
+        </div>
+      </article>`;
+  }
+  function renderAccessories() {
+    const I = itemList(), B = bundleList(), H = C.headings || {};
+    const cats = [...new Set(I.map(catOf).filter(Boolean))];
+    if (accFilter !== "all" && !cats.includes(accFilter)) accFilter = "all";
+    $("#more").style.display = I.length ? "" : "none";
+    $("#navMore").style.display = I.length ? "" : "none";
+    $("#moreTitle").textContent = H.moreTitle || "שעונים ואביזרים";
+    $("#moreSub").textContent = H.moreSub || "שעונים חכמים, רצועות, כיסויים לאיירפודס ומגני מסך.";
+    $("#accFilters").style.display = cats.length > 1 ? "" : "none";
+    $("#accFilters").innerHTML = [`<button class="chip ${accFilter === "all" ? "on" : ""}" data-f="all">הכל</button>`,
+      ...cats.map(k => `<button class="chip ${accFilter === k ? "on" : ""}" data-f="${esc(k)}">${esc(k)}</button>`)].join("");
+    $("#accProducts").innerHTML = I.filter(p => accFilter === "all" || catOf(p) === accFilter)
+      .map(p => prodCard(p, accArt(p), esc(p.desc || ""))).join("");
+    $("#bundles").style.display = B.length ? "" : "none";
+    $("#navBundles").style.display = B.length ? "" : "none";
+    $("#bundlesTitle").textContent = H.bundlesTitle || "מארזים משתלמים";
+    $("#bundlesSub").textContent = H.bundlesSub || "כמה מוצרים יחד, במחיר נמוך יותר.";
+    $("#bundleProducts").innerHTML = B.map(p => {
+      const parts = partsOf(p);
+      const art = p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="acc-set">${parts.slice(0, 3).map(q => isItem(q) ? accArt(q) : pcase(q)).join("")}</div>`;
+      return prodCard(p, art, `${esc(p.desc ? p.desc + " · " : "")}כולל: ${parts.map(q => esc(q.he)).join(" + ")}`);
+    }).join("");
+  }
   function renderProducts() {
     const list = readyList().filter(p => filter === "all" || catOf(p) === filter);
     $("#products").innerHTML = list.map(p => {
@@ -795,6 +902,10 @@
     }).join("");
   }
 
+  $("#accFilters").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    accFilter = c.dataset.f; renderAccessories();
+  });
   $("#filters").addEventListener("click", e => {
     const c = e.target.closest(".chip"); if (!c) return;
     filter = c.dataset.f;
@@ -839,11 +950,12 @@
   // the phone models as <option>s. A model is greyed out when the stock can't cover it:
   // for a new item `n` more cases, for a case already in the cart (exceptKey) just that case.
   function modelOptions(selected, p, exceptKey = null, n = 1) {
+    const one = m => { const out = p && !canTake(p, m, n, exceptKey);
+      return `<option value="${esc(m)}" ${m === selected ? "selected" : ""} ${out && m !== selected ? "disabled" : ""}>${esc(m)}${out ? (stockOf(p, m) === 0 ? " – אזל מהמלאי" : " – לא נשאר במלאי") : ""}</option>`; };
+    if (p && !usesPhone(p)) return choicesOf(p).map(one).join("");
     const groups = {};
     phoneModels().forEach(m => (groups[brandOf(m)] = groups[brandOf(m)] || []).push(m));
-    return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(m => {
-      const out = p && !canTake(p, m, n, exceptKey);
-      return `<option value="${esc(m)}" ${m === selected ? "selected" : ""} ${out && m !== selected ? "disabled" : ""}>${esc(m)}${out ? (stockOf(p, m) === 0 ? " – אזל מהמלאי" : " – לא נשאר במלאי") : ""}</option>`; }).join("")}</optgroup>`).join("");
+    return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map(one).join("")}</optgroup>`).join("");
   }
 
   /* ---------- stock (from the orders sheet) ----------
@@ -852,7 +964,8 @@
      general line ("id|כללי"). The cart never asks for more than is left; the sheet checks again on the order. */
   const BLANK = "__blank", GENERAL = "כללי";
   let STOCK = null;                      // null = not known yet
-  const stockLines = (p, m) => isReady(p) ? [p.id + "|" + m, p.id + "|" + GENERAL] : [BLANK + "|" + m];
+  const stockLines = (p, m) => isItem(p) ? (m ? [p.id + "|" + m, p.id + "|" + GENERAL] : [p.id + "|" + GENERAL])
+    : isReady(p) ? [p.id + "|" + m, p.id + "|" + GENERAL] : [BLANK + "|" + m];
   function stockQty(line) {
     if (!STOCK) return null;
     if (STOCK.counts) return line in STOCK.counts ? Number(STOCK.counts[line]) : null;
@@ -867,19 +980,21 @@
   // how many of each line the cart already uses (optionally without one case)
   function cartUse(exceptKey) {
     const use = {};
-    caseList().forEach(c => { if (c.key === exceptKey) return; const m = D(c.key).model; if (!m) return; stockLines(c.p, m).forEach(l => use[l] = (use[l] || 0) + 1); });
+    caseList().forEach(c => { if (c.key === exceptKey) return; const m = D(c.key).model; if (!m && !isItem(c.p)) return; stockLines(c.p, m).forEach(l => use[l] = (use[l] || 0) + 1); });
     return use;
   }
   function canTake(p, m, n = 1, exceptKey = null) {
-    if (!p || !m) return true;
+    if (!p || (!m && !isItem(p))) return true;
     const use = cartUse(exceptKey);
     return stockLines(p, m).every(l => { const q = stockQty(l); return q === null || (use[l] || 0) + n <= q; });
   }
   const soldOut = (p, m) => stockOf(p, m) === 0;
   const allSoldOut = p => {
     if (!STOCK) return false;
-    if (isReady(p) && stockQty(p.id + "|" + GENERAL) === 0) return true;
-    return phoneModels().length > 0 && phoneModels().every(m => soldOut(p, m));
+    if (isBundle(p)) return partsOf(p).some(allSoldOut);
+    if ((isReady(p) || isItem(p)) && stockQty(p.id + "|" + GENERAL) === 0) return true;
+    const ch = choicesOf(p);
+    return ch.length > 0 && ch.every(m => soldOut(p, m));
   };
   // lines in the cart that ask for more than is left
   function overStock() {
@@ -900,7 +1015,7 @@
         const counts = d.counts && typeof d.counts === "object" ? Object.fromEntries(Object.entries(d.counts).map(([k, v]) => [String(k), Number(v) || 0])) : null;
         STOCK = { blank: Array.isArray(d.blank) ? d.blank.map(String) : [], ready, counts };
         store.set("ncstock", { at: Date.now(), s: STOCK });
-        renderProducts(); renderAllPersonal(); updateCart();
+        renderProducts(); renderAllPersonal(); renderAccessories(); updateCart();
       } catch (e) {}
     })();
   }
@@ -916,9 +1031,7 @@
     const out = [];
     Object.entries(cart).forEach(([id, q]) => {
       const p = byId(id); if (!p) return;
-      for (let c = 0; c < q; c++) {
-        for (let i = 0; i < count(p); i++) out.push(isReady(p) ? { key: `${id}:${c}:t${i}`, p, kind: "t" } : { key: `${id}:${c}:p${i}`, p, kind: "p" });
-      }
+      for (let c = 0; c < q; c++) out.push(...unitsOf(p, id, c));
     });
     return out;
   }
@@ -931,12 +1044,19 @@
     const p = byId(id); if (!p || p.visible === false) return;
     if (!phoneModels().length) { toast("ההזמנות באתר ייפתחו בקרוב"); return; }
     if (stockLoading) { if (btn) btn.disabled = true; await stockFresh(); if (btn) btn.disabled = false; }
-    if (allSoldOut(p)) { toast("המוצר הזה אזל מהמלאי"); renderProducts(); renderAllPersonal(); return; }
+    if (allSoldOut(p)) { toast("המוצר הזה אזל מהמלאי"); renderProducts(); renderAllPersonal(); renderAccessories(); return; }
+    // a bundle, or an accessory with nothing to pick: straight to the cart (a bundle's choices are made there)
+    if (isBundle(p) || (isItem(p) && !choicesOf(p).length)) {
+      if (!canTake(p, "", 1)) { toast("לא נשאר במלאי"); return; }
+      doAdd(id, "", btn); if (isBundle(p)) { openCart(); toast("נוסף לסל ✓ בחרו בסל את הפרטים לכל פריט"); } return;
+    }
     pendingAdd = { id, btn };
+    $("#mpTitle").textContent = isItem(p) ? (p.byPhone ? "לאיזה טלפון?" : `בחרו ${choiceLabel(p)}`) : "לאיזה טלפון המגן?";
+    $("#mpSelect").setAttribute("aria-label", choiceLabel(p));
     $("#mpName").textContent = label(p);
     $("#mpNote").style.display = count(p) > 1 ? "" : "none";
-    const last = store.get("nclastModel", "");
-    $("#mpSelect").innerHTML = `<option value="">בחרו דגם…</option>` + modelOptions(phoneModels().includes(last) && canTake(p, last, count(p)) ? last : "", p, null, count(p));
+    const last = usesPhone(p) ? store.get("nclastModel", "") : "", n = isItem(p) ? 1 : count(p);
+    $("#mpSelect").innerHTML = `<option value="">${usesPhone(p) ? "בחרו דגם…" : "בחרו…"}</option>` + modelOptions(choicesOf(p).includes(last) && canTake(p, last, n) ? last : "", p, null, n);
     $("#mpSelect").classList.remove("err");
     $("#mpGo").textContent = openAfterAdd && !isReady(p) ? "המשך לעיצוב ←" : "הוספה לסל";
     $("#modelPicker").classList.add("show");
@@ -945,17 +1065,20 @@
   function closeModelPicker() { $("#modelPicker").classList.remove("show"); pendingAdd = null; }
   function confirmModel() {
     const m = $("#mpSelect").value;
-    if (!m) { $("#mpSelect").classList.add("err"); toast("בחרו את דגם הטלפון"); return; }
-    if (pendingAdd && !canTake(byId(pendingAdd.id), m, count(byId(pendingAdd.id)))) { $("#mpSelect").classList.add("err"); toast(soldOut(byId(pendingAdd.id), m) ? "הדגם הזה אזל מהמלאי" : "לא נשאר מספיק במלאי לדגם הזה"); return; }
+    if (!m) { $("#mpSelect").classList.add("err"); toast(pendingAdd && usesPhone(byId(pendingAdd.id)) ? "בחרו את דגם הטלפון" : "צריך לבחור"); return; }
+    if (pendingAdd && !canTake(byId(pendingAdd.id), m, isItem(byId(pendingAdd.id)) ? 1 : count(byId(pendingAdd.id)))) { $("#mpSelect").classList.add("err"); toast(soldOut(byId(pendingAdd.id), m) ? "הדגם הזה אזל מהמלאי" : "לא נשאר מספיק במלאי לדגם הזה"); return; }
     const { id, btn } = pendingAdd;
-    closeModelPicker(); store.set("nclastModel", m);
+    closeModelPicker(); if (usesPhone(byId(id))) store.set("nclastModel", m);
     doAdd(id, m, btn);
   }
   function doAdd(id, model, btn) {
     const p = byId(id);
     cart[id] = (cart[id] || 0) + 1;
     const c = cart[id] - 1;
-    for (let i = 0; i < count(p); i++) { const k = `${id}:${c}:${isReady(p) ? "t" : "p"}${i}`; designs[k] = { model, text: "", crop: { x: 0, y: 0, z: 1 } }; delete images[k]; }
+    // a bundle part gets the phone model from the last order when it fits (the customer can change it in the cart)
+    const last = store.get("nclastModel", "");
+    unitsOf(p, id, c).forEach(u => { const m = model && choicesOf(u.p).includes(model) ? model : isBundle(p) && usesPhone(u.p) && choicesOf(u.p).includes(last) && canTake(u.p, last, 1, u.key) ? last : "";
+      designs[u.key] = { model: m, text: "", crop: { x: 0, y: 0, z: 1 } }; delete images[u.key]; });
     save(); saveDesigns(); updateCart();
     toast(`נוסף לסל ✓ ${p.en || p.he}`);
     if (openAfterAdd) { openAfterAdd = false; if (isReady(p)) openCart(); else openStudio(`${id}:${c}:p0`, true); }
@@ -995,7 +1118,7 @@
     const d = e.data || {}, key = studioKey;
     if (d.type === "nc-lab-ready") {
       const kept = images[key] || keptDesign[key];
-      const pp = byId(String(key).split(":")[0]);
+      const pp = (unitByKey(key) || {}).p || byId(String(key).split(":")[0]);
       fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels().filter(m => canTake(pp, m, 1, key)), model: D(key).model,
         src: kept ? kept.src : "", state: kept ? kept.state : null }, location.origin);
     }
@@ -1007,7 +1130,7 @@
         if (typeof d.preview === "string" && d.preview.startsWith("data:image/png")) pv = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = d.preview; });
         images[key] = { data: d.print, w: el.naturalWidth, h: el.naturalHeight, el, pv, lab: true, src: d.src, state: d.state };
         delete keptDesign[key];
-        if (phoneModels().includes(d.model) && !canTake(byId(String(key).split(":")[0]), d.model, 1, key)) { toast("לא נשאר במלאי לדגם הזה – בחרו דגם אחר"); return; }
+        if (phoneModels().includes(d.model) && !canTake((unitByKey(key) || {}).p || byId(String(key).split(":")[0]), d.model, 1, key)) { toast("לא נשאר במלאי לדגם הזה – בחרו דגם אחר"); return; }
         if (phoneModels().includes(d.model)) { D(key).model = d.model; store.set("nclastModel", d.model); }
         D(key).crop = { x: 0, y: 0, z: 1 }; D(key).text = ""; saveDesigns();
         studioThenCart = true; closeStudio(); toast("העיצוב נשמר במגן ✓");
@@ -1109,9 +1232,17 @@
 
   function caseCard(c, n, total) {
     const d = D(c.key), img = images[c.key], cr = crop(c.key);
-    if (d.model && !phoneModels().includes(d.model)) d.model = "";   // not on the list (any more)
+    if (d.model && !choicesOf(c.p).includes(d.model)) d.model = "";   // not on the list (any more)
+    const inB = c.bundle ? `<span class="tag p">${esc(c.bundle.he)}</span>` : "";
+    if (c.kind === "i") { const ch = choicesOf(c.p);
+      return `<div class="case-card" data-card="${esc(c.key)}">
+      <div class="cc-head"><b>פריט ${n} מתוך ${total}</b>${inB}</div>
+      <div class="rd"><div class="cc-ic">${accArt(c.p)}</div><div><b>${esc(c.p.he)}</b><br><small>${esc(catOf(c.p))}</small></div></div>
+      ${ch.length ? `<label class="fl" style="margin-top:12px">${esc(choiceLabel(c.p))}
+        <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו…</option>${modelOptions(d.model, c.p, c.key)}</select></label>` : ""}
+    </div>`; }
     if (c.kind === "t") return `<div class="case-card" data-card="${esc(c.key)}">
-      <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag p">מגן מוכן</span></div>
+      <div class="cc-head"><b>פריט ${n} מתוך ${total}</b><span class="tag p">מגן מוכן</span>${inB}</div>
       <div class="rd">${pcase(c.p)}<div><b>${esc(c.p.he)}</b><br><small>עיצוב מהקולקציה – לא צריך להעלות תמונה</small></div></div>
       <label class="fl" style="margin-top:12px">דגם הטלפון
         <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p, c.key)}</select>
@@ -1121,7 +1252,7 @@
     const sent = !img && pending && pending.sig === orderSig();
     const fileIn = `<input type="file" accept="image/*" data-upload="${esc(c.key)}" hidden>`;
     return `<div class="case-card" data-card="${esc(c.key)}">
-      <div class="cc-head"><b>מגן ${n} מתוך ${total}</b><span class="tag p">${esc(c.p.he)}</span>${c.p.en ? `<small>${esc(c.p.en)}</small>` : ""}</div>
+      <div class="cc-head"><b>פריט ${n} מתוך ${total}</b><span class="tag p">${esc(c.p.he)}</span>${inB}${c.p.en ? `<small>${esc(c.p.en)}</small>` : ""}</div>
       <label class="fl">דגם הטלפון
         <select data-k="${esc(c.key)}" data-f="model"><option value="">בחרו דגם…</option>${modelOptions(d.model, c.p, c.key)}</select>
       </label>
@@ -1160,7 +1291,7 @@
       </div>`;
     }).join("") + `
       ${overStock().length ? `<div class="warn-s" style="display:block;margin:10px 0;padding:10px 12px;border-radius:10px;background:#fdecec;color:#a12f2f">⚠ יש בסל יותר מגנים ממה שנשאר במלאי. סמנו דגם אחר או הורידו כמות.</div>` : ""}
-      <h4 class="cart-sec">העיצוב של כל מגן</h4>
+      <h4 class="cart-sec">הפרטים של כל פריט</h4>
       ${cases.map((c, i) => caseCard(c, i + 1, cases.length)).join("")}
       <h4 class="cart-sec">פרטים למשלוח</h4>
       <div class="form">
@@ -1196,7 +1327,7 @@
     if (b.dataset.copymodel) {
       const m = D(b.dataset.copymodel).model.trim();
       if (!m) { toast("קודם כתבו את דגם הטלפון במגן הראשון"); return; }
-      caseList().forEach(c => { const im = images[c.key]; if (im && im.lab && D(c.key).model !== m) { keptDesign[c.key] = { src: im.src, state: im.state }; delete images[c.key]; } D(c.key).model = m; });
+      caseList().forEach(c => { if (!usesPhone(c.p) || !choicesOf(c.p).includes(m)) return; const im = images[c.key]; if (im && im.lab && D(c.key).model !== m) { keptDesign[c.key] = { src: im.src, state: im.state }; delete images[c.key]; } D(c.key).model = m; });
       saveDesigns(); updateCart(); toast("הדגם הועתק לכל המגנים ✓");
     }
     if (b.dataset.rmimg) { delete images[b.dataset.rmimg]; delete keptDesign[b.dataset.rmimg]; updateCart(); }
@@ -1255,9 +1386,11 @@
     const bad = [];
     caseList().forEach((c, i) => {
       const d = D(c.key), n = i + 1;
-      if (!phoneModels().includes(d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, `חסר דגם טלפון במגן ${n}`]);
-      else if (!canTake(c.p, d.model, 1, c.key)) bad.push([`[data-k="${c.key}"][data-f=model]`, soldOut(c.p, d.model) ? `${d.model} אזל מהמלאי (מגן ${n}) – בחרו דגם אחר` : `לא נשאר מספיק במלאי ל-${d.model} (מגן ${n}) – הורידו כמות או בחרו דגם אחר`]);
-      if (c.kind === "p" && !images[c.key] && !sentAlready) bad.push([`[data-pvwrap="${c.key}"]`, `במגן ${n} חסרה תמונה`]);
+      const ch = choicesOf(c.p);
+      if (!ch.length) { if (!canTake(c.p, "", 1, c.key)) bad.push([null, `${c.p.he} – לא נשאר מספיק במלאי`]); return; }
+      if (!ch.includes(d.model)) bad.push([`[data-k="${c.key}"][data-f=model]`, usesPhone(c.p) ? `חסר דגם טלפון בפריט ${n}` : `חסרה בחירה (${choiceLabel(c.p)}) בפריט ${n}`]);
+      else if (!canTake(c.p, d.model, 1, c.key)) bad.push([`[data-k="${c.key}"][data-f=model]`, soldOut(c.p, d.model) ? `${d.model} אזל מהמלאי (פריט ${n}) – בחרו אחר` : `לא נשאר מספיק במלאי ל-${d.model} (פריט ${n}) – הורידו כמות או בחרו אחר`]);
+      if (c.kind === "p" && !images[c.key] && !sentAlready) bad.push([`[data-pvwrap="${c.key}"]`, `בפריט ${n} חסר עיצוב`]);
     });
     if (info.name.trim().length < 2) bad.push(['[data-info=name]', "חסר שם מלא"]);
     if (info.phone.replace(/\D/g, "").length < 9) bad.push(['[data-info=phone]', "חסר מספר טלפון תקין"]);
@@ -1315,6 +1448,7 @@
       items: Object.entries(cart).map(([id, q]) => ({ id, q })),
       designs: caseList().map(c => {
         const d = D(c.key);
+        if (c.kind === "i") return { key: c.key, model: String(d.model || "").trim(), item: c.p.id };
         if (c.kind === "t") return { key: c.key, model: d.model.trim(), design: c.p.id };
         return { key: c.key, model: d.model.trim(), text: (d.text || "").trim(), crop: crop(c.key), image: withImages ? printImage(c.key) : "" };
       })

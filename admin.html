@@ -231,6 +231,7 @@
     <button data-tab="general" class="on"><span class="ico">⚙</span>כללי ופתיחה</button>
     <button data-tab="products"><span class="ico">✎</span>עיצוב אישי ומחירים</button>
     <button data-tab="ready"><span class="ico">▦</span>מגנים מוכנים</button>
+    <button data-tab="more"><span class="ico">⌚</span>אביזרים ומארזים</button>
     <button data-tab="templates"><span class="ico">▣</span>תבניות הדפסה</button>
     <button data-tab="business"><span class="ico">§</span>פרטי העסק ותקנון</button>
     <button data-tab="reviews"><span class="ico">★</span>ממליצים</button>
@@ -344,7 +345,7 @@ function handle_(p) {
     if (p.action === "paid") return out_(markPaid_(p));
     if (p.action === "stock") return out_(soldOut_());
     if (p.key !== ADMIN_KEY) return out_({ ok: false, error: "key" });
-    if (p.action === "ping") return out_({ ok: true, version: 7 });
+    if (p.action === "ping") return out_({ ok: true, version: 8 });
     if (p.action === "stockGet") return out_(stockGet_());
     if (p.action === "stockSet") return out_(stockSet_(p));
     if (p.action === "list") return out_(list_());
@@ -405,15 +406,37 @@ function folder_() {
 function products_() {
   const text = UrlFetchApp.fetch(SITE + "content.js?t=" + Date.now()).getContentText();
   const c = JSON.parse(text.replace(/^\s*window\.SITE_CONTENT\s*=\s*/, "").replace(/;\s*$/, ""));
-  const m = {}, designs = {};
-  c.products.forEach(function (p) {
-    if (p.visible === false) return;
-    const n = Math.max(1, parseInt(p.count, 10) || ((Number(p.t) || 0) + (Number(p.p) || 0)) || 1);
-    const ready = p.kind === "ready";
-    m[p.id] = { price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, t: ready ? n : 0, p: ready ? 0 : n };
-  });
+  const m = {}, designs = {}, all = {};
   const models = {};
   String((c.settings || {}).phoneModels || "").split("\n").forEach(function (x) { x = x.trim(); if (x) models[x] = true; });
+  // every product, also hidden ones (a bundle may hold a part that isn't sold on its own)
+  c.products.forEach(function (p) {
+    const kind = p.kind === "ready" || p.kind === "item" || p.kind === "bundle" ? p.kind : "personal";
+    const n = Math.max(1, parseInt(p.count, 10) || ((Number(p.t) || 0) + (Number(p.p) || 0)) || 1);
+    // what the customer chooses: the phone model for cases; for an accessory its own list (or the phone models)
+    let choices = null, label = "דגם הטלפון";
+    if (kind === "item") {
+      label = String(p.choiceLabel || "").trim() || "בחירה";
+      if (p.byPhone) { choices = models; label = "דגם הטלפון"; }
+      else { choices = {}; String(p.choices || "").split("\n").forEach(function (x) { x = x.trim(); if (x) choices[x] = true; }); }
+    }
+    all[p.id] = { kind: kind, n: n, price: Number(p.price), name: p.en ? p.en + " – " + p.he : p.he, visible: p.visible !== false,
+      choices: choices, label: label, parts: Array.isArray(p.parts) ? p.parts.map(String) : [] };
+  });
+  // the units one copy of a product is made of (the site builds the same keys: product:copy:t0 / p0 / i0)
+  Object.keys(all).forEach(function (id) {
+    const p = all[id]; if (!p.visible) return;
+    const units = [];
+    const one = function (q, qid, j, n) {
+      const letter = q.kind === "ready" ? "t" : q.kind === "item" ? "i" : "p";
+      for (let i = 0; i < n; i++) units.push({ letter: letter, idx: j + i, pid: qid, name: q.name, label: q.label, choices: q.choices });
+    };
+    if (p.kind === "bundle") p.parts.forEach(function (qid, j) { const q = all[qid]; if (q && q.kind !== "bundle") one(q, qid, j, 1); });
+    else one(p, id, 0, p.kind === "item" ? 1 : p.n);
+    if (!units.length) return;
+    m[id] = { price: p.price, name: p.name, bundle: p.kind === "bundle", units: units,
+      t: units.filter(function (u) { return u.letter === "t"; }).length, p: units.filter(function (u) { return u.letter === "p"; }).length };
+  });
   const payUrl = String(((c.settings || {}).payment || {}).url || "").trim();
   return { prods: m, designs: designs, models: models, payReady: /^https:\/\//i.test(payUrl) };
 }
@@ -437,14 +460,14 @@ function newOrder_(p) {
     if (!pr) return;
     total += pr.price * q;
     lines.push(pr.name + " ×" + q);
-    // the same case keys the site builds: product:copy:t0 / p0
-    for (let c = 0; c < q; c++) {
-      for (let i = 0; i < pr.t; i++) cases.push({ key: it.id + ":" + c + ":t" + i, product: pr.name, kind: "t", design: it.id, pid: it.id });
-      for (let i = 0; i < pr.p; i++) cases.push({ key: it.id + ":" + c + ":p" + i, product: pr.name, kind: "p", pid: it.id });
-    }
+    // the same keys the site builds: product:copy:t0 / p0 / i0
+    for (let c = 0; c < q; c++) pr.units.forEach(function (u) {
+      cases.push({ key: it.id + ":" + c + ":" + u.letter + u.idx, product: u.name, kind: u.letter, design: u.letter === "t" ? u.pid : "",
+        pid: u.pid, bundle: pr.bundle ? pr.name : "", label: u.label, choices: u.choices });
+    });
   });
   if (!lines.length) return { ok: false, error: "items" };
-  if (cases.length > 40) return { ok: false, error: "items" };
+  if (cases.length > 60) return { ok: false, error: "items" };
 
   const sent = Object.create(null);
   (Array.isArray(p.designs) ? p.designs : []).forEach(function (d) { if (d && d.key) sent[String(d.key)] = d; });
@@ -452,9 +475,9 @@ function newOrder_(p) {
     const d = sent[c.key] || {};
     const img = String(d.image || "");
     // a ready-made case is its own design; a personal case brings its picture and text
-    const model = clean_(d.model, 60);
-    return { n: i + 1, product: c.product, kind: c.kind, model: site.models[model] ? model : (model ? "⚠ לא מהרשימה: " + model : ""),
-      pid: c.pid, design: c.kind === "t" ? c.design : "", designName: c.kind === "t" ? clean_(c.product, 120) : "",
+    const model = clean_(d.model, 60), allowed = c.kind === "i" ? c.choices : site.models;
+    return { n: i + 1, product: c.product, kind: c.kind, model: allowed[model] ? model : (model ? "⚠ לא מהרשימה: " + model : ""),
+      label: c.label, bundle: c.bundle, pid: c.pid, design: c.kind === "t" ? c.design : "", designName: c.kind === "t" ? clean_(c.product, 120) : "",
       text: c.kind === "p" ? clean_(d.text, 120) : "",
       image: c.kind === "p" && img.length < 8e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(img) ? img : "", file: "",
       tooBig: c.kind === "p" && img.length >= 8e6 };
@@ -502,8 +525,9 @@ function newOrder_(p) {
   data.forEach(function (d) { if (d.tooBig) { d.fileError = true; links.push("מגן " + d.n + ": התמונה גדולה מדי ולא נשמרה – בקשו אותה מהלקוח"); } });
   data.forEach(function (d) { delete d.tooBig; });
   const readable = data.map(function (d) {
+    if (d.kind === "i") return "פריט " + d.n + " · " + d.product + (d.model ? " · " + d.label + ": " + d.model : "") + (d.bundle ? " · (" + d.bundle + ")" : "");
     return "מגן " + d.n + " · " + d.product + " · דגם: " + (d.model || "—") +
-      (d.kind === "t" ? " · מגן מוכן: " + d.designName : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : ""));
+      (d.kind === "t" ? " · מגן מוכן: " + d.designName : (d.text ? " · טקסט: " + d.text : "") + (d.file ? " · יש תמונה" : "")) + (d.bundle ? " · (" + d.bundle + ")" : "");
   }).join("\n");
   data.forEach(function (d) { delete d.image; });
   const sh = sheet_();
@@ -605,6 +629,7 @@ function stockNeeds_(cases) {
   const add = function (k) { need[k] = (need[k] || 0) + 1; };
   (cases || []).forEach(function (c) {
     const m = String(c.model || "");
+    if (c.kind === "i") { if (/^⚠/.test(m)) return; if (m) add(c.pid + "|" + m); add(c.pid + "|" + GENERAL); return; }
     if (!m || /^⚠/.test(m)) return;
     if (c.kind === "p") add(BLANK + "|" + m);
     else if (c.design || c.pid) { const id = c.design || c.pid; add(id + "|" + m); add(id + "|" + GENERAL); }
@@ -712,7 +737,9 @@ function stockSet_(p) {
     delete s.payment.enabled; delete s.whatsapp;
     c.products = (c.products || []).map(p => {
       const q = Object.assign({ kind: "personal", desc: "", category: "", count: 1, oldPrice: 0, color: "#111114" }, p);
-      if (q.kind !== "ready") q.kind = "personal";
+      if (!["ready", "item", "bundle"].includes(q.kind)) q.kind = "personal";
+      if (q.kind === "item") Object.keys({ choiceLabel: "", choices: "", byPhone: false }).forEach(k => { if (q[k] == null) q[k] = k === "byPhone" ? false : ""; });
+      if (q.kind === "bundle" && !Array.isArray(q.parts)) q.parts = [];
       if (p.count == null && (p.t != null || p.p != null)) q.count = Math.max(1, (Number(p.t) || 0) + (Number(p.p) || 0));
       delete q.t; delete q.p;
       return q;
@@ -792,7 +819,7 @@ function stockSet_(p) {
     products: () => `
       <h2>עיצוב אישי</h2>
       <div class="hint">המגנים שהלקוח מעצב בעצמו: מעלה תמונה (חובה), רואה אותה על המגן של הדגם שלו, ואפשר להוסיף טקסט. בדרך כלל מספיק מוצר אחד. אפשר להוסיף גם חבילה (למשל 2 מגנים בעיצוב אישי במחיר מיוחד). ⧉ משכפל.</div>
-      ${C.products.map((p, i) => p.kind === "ready" ? "" : (() => {
+      ${C.products.map((p, i) => p.kind !== "personal" ? "" : (() => {
         const save = Number(p.oldPrice || 0) - Number(p.price || 0);
         return `<div class="card">
           <div class="card-head">
@@ -851,6 +878,52 @@ function stockSet_(p) {
         </div>`;
       }).join("")}
       <button class="add-btn" data-add="ready">+ הוספת מגן מוכן</button>`;
+    },
+
+    more: () => {
+      const I = C.products.map((p, i) => [p, i]).filter(([p]) => p.kind === "item");
+      const B = C.products.map((p, i) => [p, i]).filter(([p]) => p.kind === "bundle");
+      const cats = [...new Set(I.map(([p]) => String(p.category || "").trim()).filter(Boolean))];
+      const parts = C.products.filter(p => p.kind !== "bundle");
+      const head = (p, i, extra) => { const save = Number(p.oldPrice || 0) - Number(p.price || 0);
+        return `<div class="card-head"><b>${esc(p.he || "מוצר חדש")} ${p.visible === false ? '<span class="pill off">מוסתר</span>' : extra || (save > 0 ? `<span class="pill">חוסכים ${ils(save)}</span>` : "")}</b>${listBtns("products", i, C.products.length)}</div>`; };
+      const common = i => `
+          <div class="row">${num("מחיר ₪", `products.${i}.price`)}${num("מחיר לפני הנחה ₪ (לא חובה)", `products.${i}.oldPrice`)}</div>
+          <div class="row">${text("תגית (לא חובה)", `products.${i}.badge`, { ph: "למשל: חדש!" })}
+            <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:4px">${check("תגית בכחול", `products.${i}.gold`)}${check("מוצג באתר", `products.${i}.visible`)}</div></div>`;
+      return `
+      <h2>אביזרים ומארזים</h2>
+      <div class="hint">שעונים, רצועות, כיסויים לאיירפודס, מגני מסך וכל מוצר אחר שאינו מגן לטלפון. "קטגוריה" יוצרת כפתור סינון באתר. בלי תמונה מופיע ציור לפי הקטגוריה. ⧉ משכפל.</div>
+      <datalist id="accCats">${["שעונים חכמים", "רצועות", "כיסויי איירפודס", "מגני מסך", ...cats].filter((x, j, a) => a.indexOf(x) === j).map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      ${I.map(([p, i]) => `<div class="card">
+          ${head(p, i)}
+          <div class="row">${text("שם המוצר", `products.${i}.he`, { ph: "למשל: שעון חכם" })}
+            <div class="field"><label>קטגוריה</label><input type="text" list="accCats" data-path="products.${i}.category" value="${esc(p.category || "")}" placeholder="למשל: רצועות"></div></div>
+          ${text("תיאור קצר (לא חובה)", `products.${i}.desc`)}
+          ${common(i)}
+          <div class="field" style="margin-top:6px"><label>מה הלקוח בוחר?</label>
+            ${check("את דגם הטלפון (כמו במגן מסך)", `products.${i}.byPhone`)}</div>
+          ${p.byPhone ? "" : `<div class="row">${text("שם הבחירה", `products.${i}.choiceLabel`, { ph: "למשל: צבע, מידה, דגם איירפודס" })}
+            ${area("האפשרויות – כל שורה אפשרות אחת", `products.${i}.choices`, { note: "ריק = אין מה לבחור, המוצר נכנס לסל ישר." })}</div>`}
+          ${image("תמונת המוצר (לא חובה)", `products.${i}.image`)}
+        </div>`).join("")}
+      <button class="add-btn" data-add="item">+ הוספת אביזר</button>
+
+      <h3 style="margin:30px 0 8px;font-size:18px;font-weight:500">מארזים</h3>
+      <div class="hint">כמה מוצרים יחד במחיר אחד. מסמנים כמה מכל מוצר נכנס למארז. הלקוח בוחר בסל את הדגם או המידה לכל פריט.</div>
+      ${B.map(([p, i]) => { const worth = (p.parts || []).reduce((t, id) => t + Number((C.products.find(x => x.id === id) || {}).price || 0), 0);
+        const has = id => (p.parts || []).filter(x => x === id).length;
+        return `<div class="card">
+          ${head(p, i, !(p.parts || []).length ? '<span class="pill off">אין מוצרים במארז</span>' : "")}
+          <div class="row">${text("שם המארז", `products.${i}.he`, { ph: "למשל: שעון + רצועה" })}${text("תיאור קצר (לא חובה)", `products.${i}.desc`)}</div>
+          ${common(i)}
+          <div class="field"><label>מה נכנס למארז</label>
+            <div class="stk-grid">${parts.map(q => `<label class="stk-row"><span style="direction:rtl">${esc(q.he || q.id)} <small style="color:var(--muted)">${ils(q.price)}</small></span>
+              <input type="number" min="0" max="9" step="1" data-bpart="${i}|${esc(q.id)}" value="${has(q.id) || ""}" placeholder="0" aria-label="כמה ${esc(q.he)} במארז"></label>`).join("")}</div>
+            <div class="note">המוצרים בנפרד שווים ${ils(worth)}. מחיר המארז: ${ils(p.price)}.</div></div>
+          ${image("תמונת המארז (לא חובה)", `products.${i}.image`, { note: "בלי תמונה – יוצגו המוצרים שבמארז." })}
+        </div>`; }).join("")}
+      <button class="add-btn" data-add="bundle">+ הוספת מארז</button>`;
     },
 
     styles: () => `
@@ -923,7 +996,7 @@ function stockSet_(p) {
   };
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
-  const SCRIPT_VERSION = 7;   // the version of the orders code shown in the dashboard (gsTemplate)
+  const SCRIPT_VERSION = 8;   // the version of the orders code shown in the dashboard (gsTemplate)
   const ORD_KEY = "nc-orders";
   const ORD_STATUS = ["חדשה", "בטיפול", "נשלחה", "הושלמה", "בוטלה"];
   const ORD_PAY = ["לא שולם", "ממתין לתשלום", "שולם", "הוחזר"];
@@ -1051,7 +1124,7 @@ function stockSet_(p) {
     });
   }
   // the picture of a catalog design, taken from the site's own design list
-  const designImg = c => { const d = c.design && (C.products || []).find(x => x.id === c.design); return d ? d.image : ""; };
+  const designImg = c => { const id = c.design || (c.kind === "i" ? c.pid : ""); const d = id && (C.products || []).find(x => x.id === id); return d ? d.image : ""; };
   function ordList() {
     if (ORD.error) return `<div class="card warn">${esc(ORD.error)}</div>`;
     if (!ORD.list) return `<div class="empty-o">טוען הזמנות…</div>`;
@@ -1068,9 +1141,9 @@ function stockSet_(p) {
       ${(o.cases || []).length ? `<div class="cases">${o.cases.map(c => `<div class="cs">
         ${c.file ? `<button class="cs-img" data-full="${esc(c.file)}" title="הגדלה והורדה"><img data-file="${esc(c.file)}" alt="תמונה למגן ${esc(c.n)}"></button>`
           : designImg(c) ? `<div class="cs-img"><img src="${esc(designImg(c))}" alt="${esc(c.designName)}"></div>`
-          : `<div class="cs-ph ${c.kind === "t" ? "t" : "p"}">${c.kind === "t" ? "▦" : "✎"}</div>`}
-        <div class="cs-t"><b>מגן ${esc(c.n)}</b> <small>${esc(c.product)}</small>
-          <div>📱 <span dir="ltr">${esc(c.model || "—")}</span></div>
+          : `<div class="cs-ph ${c.kind === "t" ? "t" : "p"}">${c.kind === "t" ? "▦" : c.kind === "i" ? "⌚" : "✎"}</div>`}
+        <div class="cs-t"><b>${c.kind === "i" ? "פריט" : "מגן"} ${esc(c.n)}</b> <small>${esc(c.product)}</small>${c.bundle ? ` <small>· ${esc(c.bundle)}</small>` : ""}
+          ${c.kind === "i" ? (c.model ? `<div>${esc(c.label || "בחירה")}: <span dir="ltr">${esc(c.model)}</span></div>` : "") : `<div>📱 <span dir="ltr">${esc(c.model || "—")}</span></div>`}
           ${c.kind === "t" ? `<div class="cs-verse">מגן מוכן: ${esc(c.designName || c.product)}</div>` : (c.text ? `<div>✎ ${esc(c.text)}</div>` : "")}
           ${c.fileError ? `<div class="o-memo">התמונה לא נשמרה – בקשו אותה מהלקוח</div>` : ""}
         </div></div>`).join("")}</div>` : ""}
@@ -1152,8 +1225,8 @@ function stockSet_(p) {
     const models = String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
     const ready = (C.products || []).filter(p => p.kind === "ready");
     const changed = Object.keys(STK.edits).length;
-    const sumOf = id => {
-      const g = stkVal(id, GENERAL), per = models.filter(m => stkVal(id, m) !== "");
+    const sumOf = (id, list = models) => {
+      const g = stkVal(id, GENERAL), per = list.filter(m => stkVal(id, m) !== "");
       const zero = per.filter(m => Number(stkVal(id, m)) <= 0).length;
       return [g !== "" ? `כללי: ${g}` : "", per.length === 1 ? "דגם אחד במעקב" : per.length ? `${per.length} דגמים במעקב` : "", zero ? `${zero} אזלו` : "", g === "" && !per.length ? "ללא מעקב" : ""].filter(Boolean).join(" · ");
     };
@@ -1172,6 +1245,14 @@ function stockSet_(p) {
         <div class="note" style="margin-bottom:8px">ולפי דגם טלפון (לא חובה):</div>
         <div class="stk-grid">${models.map(m => stkCell(p.id, m)).join("")}</div>
       </details>`).join("") : `<div class="card">עוד אין מגנים מוכנים.</div>`}
+      <h3 style="margin:22px 0 10px;font-size:17px;font-weight:500">אביזרים</h3>
+      ${(C.products || []).filter(p => p.kind === "item").map(p => { const ch = p.byPhone ? models : String(p.choices || "").split("\n").map(x => x.trim()).filter(Boolean);
+        return `<details class="card">
+        <summary>${esc(p.he || p.id)}<span class="stk-sum">${esc(sumOf(p.id, ch))}</span></summary>
+        <div class="stk-gen">${stkCell(p.id, GENERAL, ch.length ? "מלאי כללי – כל האפשרויות יחד" : "כמה יש במלאי")}</div>
+        ${ch.length ? `<div class="note" style="margin-bottom:8px">ולפי ${esc(p.byPhone ? "דגם טלפון" : (p.choiceLabel || "אפשרות"))} (לא חובה):</div><div class="stk-grid">${ch.map(m => stkCell(p.id, m)).join("")}</div>` : ""}
+      </details>`; }).join("") || `<div class="card">עוד אין אביזרים.</div>`}
+      <div class="note" style="margin:6px 0 14px">מארזים לוקחים מהמלאי של המוצרים שבתוכם.</div>
       <div class="stk-bar"><button class="sbtn dark" data-o="stksave" ${changed ? "" : "disabled"}>שמירת המלאי${changed ? ` (${changed})` : ""}</button>
         ${changed ? `<button class="sbtn" data-o="stkundo">ביטול השינויים</button>` : `<span class="note">הכל שמור</span>`}</div>`;
   };
@@ -1302,6 +1383,8 @@ function stockSet_(p) {
     products: () => ({ id: "p" + Date.now().toString(36), kind: "personal", en: "", he: "מגן חדש", desc: "", category: "", count: 1, price: 89, oldPrice: 0, color: "#111114", badge: "", gold: false, image: "", visible: true }),
     personal: () => NEW_ITEMS.products(),
     ready: () => ({ ...NEW_ITEMS.products(), id: "r" + Date.now().toString(36), kind: "ready", he: "עיצוב חדש", price: 69, color: "#e8edf0" }),
+    item: () => ({ ...NEW_ITEMS.products(), id: "i" + Date.now().toString(36), kind: "item", he: "אביזר חדש", price: 35, choiceLabel: "", choices: "", byPhone: false }),
+    bundle: () => ({ ...NEW_ITEMS.products(), id: "b" + Date.now().toString(36), kind: "bundle", he: "מארז חדש", price: 99, parts: [], badge: "מארז" }),
     testimonials: () => ({ name: "", detail: "", text: "", stars: 5, photo: "" }),
     faq: () => ({ q: "", a: "" }),
     templates: () => ({ model: "", image: "", w: 0, h: 0 }),
@@ -1334,18 +1417,29 @@ function stockSet_(p) {
     set(path, v);
     if (el.closest(".color-field")) el.closest(".color-field").querySelectorAll("[data-path]").forEach(x => { if (x !== el && (x.type === "text" || /^#[\da-f]{6}$/i.test(v))) x.value = v; });
   });
+  // what goes into a bundle: a number per product
+  $("#editor").addEventListener("input", e => {
+    const el = e.target.closest("[data-bpart]"); if (!el) return;
+    const [i, id] = el.dataset.bpart.split("|"), b = C.products[+i]; if (!b) return;
+    const n = Math.max(0, Math.min(9, Math.round(Number(el.value) || 0)));
+    b.parts = (b.parts || []).filter(x => x !== id).concat(Array(n).fill(id));
+    changed();
+  });
+  $("#editor").addEventListener("change", e => { if (e.target.closest("[data-bpart]") || /\.byPhone$/.test(e.target.dataset.path || "")) renderTab(true); });
   // refresh labels (savings, hidden tag, card titles) once a field is finished, so typing keeps focus
   $("#editor").addEventListener("change", e => { if (e.target.dataset.type === "bool" || /^templates\./.test(e.target.dataset.path || "")) renderTab(true); });
 
   $("#editor").addEventListener("click", async e => {
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.add) { const L = /^(ready|personal)$/.test(t.dataset.add) ? "products" : t.dataset.add; C[L] = C[L] || []; C[L].push(NEW_ITEMS[t.dataset.add]()); changed(); renderTab(true); setTimeout(() => $("#editor").scrollTop = 1e6, 0); return; }
+    if (t.dataset.add) { const L = /^(ready|personal|item|bundle)$/.test(t.dataset.add) ? "products" : t.dataset.add; C[L] = C[L] || []; C[L].push(NEW_ITEMS[t.dataset.add]()); changed(); renderTab(true); setTimeout(() => $("#editor").scrollTop = 1e6, 0); return; }
     if (t.dataset.act) {
       const arr = C[t.dataset.list], i = +t.dataset.i;
       if (t.dataset.act === "del") {
         const name = arr[i].en || arr[i].he || arr[i].name || arr[i].q || arr[i].title || "הפריט";
         if (!(await ask(`למחוק את "${name}"?`, "מחיקה"))) return;
+        const gone = arr[i].id;
         arr.splice(i, 1);
+        if (t.dataset.list === "products") C.products.forEach(b => { if (Array.isArray(b.parts)) b.parts = b.parts.filter(x => x !== gone); });
       }
       if (t.dataset.act === "dup") { const copy = clone(arr[i]); copy.id = "p" + Date.now().toString(36); copy.he = (copy.he || "") + " (עותק)"; arr.splice(i + 1, 0, copy); }
       if (t.dataset.act === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
@@ -1410,7 +1504,7 @@ function stockSet_(p) {
   /* ---------- save / backup ---------- */
   // t/p counts and torahDesigns are also written for orders scripts made by the earlier version of this dashboard
   const compat = data => ({ ...data,
-    products: (data.products || []).map(p => { const n = Math.max(1, parseInt(p.count, 10) || 1); return { ...p, t: p.kind === "ready" ? n : 0, p: p.kind === "ready" ? 0 : n }; }),
+    products: (data.products || []).map(p => { const n = Math.max(1, parseInt(p.count, 10) || 1); return { ...p, t: p.kind === "ready" ? n : 0, p: p.kind === "personal" ? n : 0 }; }),
     torahDesigns: (data.products || []).filter(p => p.kind === "ready").map(p => ({ id: p.id, name: p.he, image: p.image || "" })) });
   const textOf = data => "window.SITE_CONTENT = " + JSON.stringify(compat(data), null, 2) + ";\n";
   const fileText = () => textOf(C);   // backups keep the pictures inside, so one file restores everything
