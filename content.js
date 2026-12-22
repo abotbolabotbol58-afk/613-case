@@ -12,7 +12,7 @@ window.SITE_CONTENT = {
     "siteUrl": "",
     "payment": {
       "provider": "",
-      "url": "PAYMENT_LINK_HERE",
+      "url": "https://nextcaseshop.co.il/thanks.html?order={order}",
       "button": "לתשלום"
     },
     "githubRepo": "abotbolabotbol58-afk/613-case",
