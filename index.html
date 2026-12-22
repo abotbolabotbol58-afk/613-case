@@ -903,7 +903,7 @@
   let openAfterAdd = false;
   function startPersonal(id) { openAfterAdd = true; askModel(id, null); }
   function renderAllPersonal() {
-    const P = (C.products || []).filter(p => !isReady(p) && p.visible !== false);
+    const P = personalList();   // only phone cases have personal design
     $("#personalOpts").innerHTML = P.map(p => { const save = saving(p);
       return `<div class="p-opt"><div><b>${esc(p.he)}</b>${p.badge ? ` <span class="tag p">${esc(p.badge)}</span>` : ""}<small>${esc(p.desc || contains(p))}</small></div>
         <div class="r"><span class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</span>
@@ -1045,7 +1045,7 @@
     const last = usesPhone(p) ? store.get("nclastModel", "") : "", n = isItem(p) ? 1 : count(p);
     $("#mpSelect").innerHTML = `<option value="">${usesPhone(p) ? "בחרו דגם…" : "בחרו…"}</option>` + modelOptions(choicesOf(p).includes(last) && canTake(p, last, n) ? last : "", p, null, n);
     $("#mpSelect").classList.remove("err");
-    $("#mpGo").textContent = openAfterAdd && !isReady(p) ? "המשך לעיצוב ←" : "הוספה לסל";
+    $("#mpGo").textContent = openAfterAdd && isPersonal(p) ? "המשך לעיצוב ←" : "הוספה לסל";
     $("#modelPicker").classList.add("show");
     setTimeout(() => $("#mpSelect").focus(), 60);
   }
@@ -1068,7 +1068,7 @@
       designs[u.key] = { model: m, text: "", crop: { x: 0, y: 0, z: 1 } }; delete images[u.key]; });
     save(); saveDesigns(); updateCart();
     toast(`נוסף לסל ✓ ${p.en || p.he}`);
-    if (openAfterAdd) { openAfterAdd = false; if (isReady(p)) openCart(); else openStudio(`${id}:${c}:p0`, true); }
+    if (openAfterAdd) { openAfterAdd = false; if (isPersonal(p)) openStudio(`${id}:${c}:p0`, true); else openCart(); }
     if (btn) { btn.classList.add("done"); btn.textContent = "נוסף ✓"; setTimeout(() => { btn.classList.remove("done"); btn.textContent = "הוספה לסל"; }, 1400); }
   }
   function addToCart(id, btn) { openAfterAdd = false; askModel(id, btn); }
