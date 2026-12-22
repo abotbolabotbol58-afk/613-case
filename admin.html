@@ -754,6 +754,15 @@ function stockSet_(p) {
     return c;
   }
   norm(ORIGINAL); norm(C);
+  // a draft made by an older dashboard turned accessories and bundles into "personal" cases: take their kind back from the site
+  C.products.forEach((p, i) => {
+    const o = ORIGINAL.products.find(x => x.id === p.id);
+    if (o && (o.kind === "item" || o.kind === "bundle") && p.kind !== o.kind) {
+      const keep = o.kind === "item" ? ["kind", "category", "choiceLabel", "choices", "byPhone"] : ["kind", "parts"];
+      keep.forEach(k => p[k] = clone(o[k])); delete p.t; delete p.p;
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(C)); } catch (e) {}
+    }
+  });
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -894,7 +903,7 @@ function stockSet_(p) {
       return `
       <h2>אביזרים ומארזים</h2>
       <div class="hint">שעונים, רצועות, כיסויים לאיירפודס, מגני מסך וכל מוצר אחר שאינו מגן לטלפון. כל קטגוריה מקבלת באתר אזור משלה וכפתור בתפריט העליון (למשל: שעונים ורצועות, כיסויי אוזניות). עיצוב אישי יש רק למגני טלפון. בלי תמונה מופיע ציור לפי הקטגוריה. ⧉ משכפל.</div>
-      <datalist id="accCats">${["שעונים ורצועות", "כיסויי אוזניות", "מגני מסך", ...cats].filter((x, j, a) => a.indexOf(x) === j).map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      <datalist id="accCats">${["שעונים ורצועות", "כיסויי אוזניות", "אקססוריז", ...cats].filter((x, j, a) => a.indexOf(x) === j).map(c => `<option value="${esc(c)}">`).join("")}</datalist>
       ${I.map(([p, i]) => `<div class="card">
           ${head(p, i)}
           <div class="row">${text("שם המוצר", `products.${i}.he`, { ph: "למשל: שעון חכם" })}

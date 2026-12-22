@@ -467,7 +467,7 @@ window.SITE_CONTENT = {
       "id": "i-screen",
       "kind": "item",
       "he": "מגן מסך",
-      "category": "מגני מסך",
+      "category": "אקססוריז",
       "price": 35,
       "choiceLabel": "דגם הטלפון",
       "choices": "",
@@ -512,27 +512,6 @@ window.SITE_CONTENT = {
       "price": 95,
       "parts": [
         "personal",
-        "i-screen"
-      ]
-    },
-    {
-      "en": "",
-      "desc": "",
-      "count": 1,
-      "oldPrice": 70,
-      "color": "#111114",
-      "badge": "מארז",
-      "gold": false,
-      "image": "",
-      "visible": true,
-      "t": 0,
-      "p": 0,
-      "id": "b-airpods",
-      "kind": "bundle",
-      "he": "כיסוי לאיירפודס + מגן מסך",
-      "price": 59,
-      "parts": [
-        "i-airpods",
         "i-screen"
       ]
     }

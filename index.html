@@ -849,8 +849,8 @@
       </article>`;
   }
   // every accessory category gets its own section and its own link in the menu
-  const CAT_SUB = { "שעונים ורצועות": "שעונים חכמים ורצועות להחלפה.", "כיסויי אוזניות": "כיסויים לאיירפודס – שומרים על הקופסה מנפילות ושריטות.", "מגני מסך": "מגן מסך לדגם המדויק של הטלפון שלכם." };
-  const catSlug = (k, i) => ({ "שעונים ורצועות": "watches", "כיסויי אוזניות": "earbuds", "מגני מסך": "screen" })[k] || "cat-" + (i + 1);
+  const CAT_SUB = { "שעונים ורצועות": "שעונים חכמים ורצועות להחלפה.", "כיסויי אוזניות": "כיסויים לאיירפודס – שומרים על הקופסה מנפילות ושריטות.", "אקססוריז": "מגני מסך ועוד אביזרים לטלפון.", "מגני מסך": "מגן מסך לדגם המדויק של הטלפון שלכם." };
+  const catSlug = (k, i) => ({ "שעונים ורצועות": "watches", "כיסויי אוזניות": "earbuds", "אקססוריז": "accessories", "מגני מסך": "screen" })[k] || "cat-" + (i + 1);
   function renderAccessories() {
     const I = itemList(), B = bundleList(), H = C.headings || {};
     const cats = [...new Set(I.map(p => catOf(p) || "אביזרים"))];
