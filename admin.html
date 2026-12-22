@@ -1150,7 +1150,7 @@ function stockSet_(p) {
     ORD.loading = false; updateOrdBadge();
     if (tab === "orders") renderTab(true);
   }
-  // a tablet left open on the orders screen: check for new orders every 40 seconds, with a sound and a message
+  // a tablet left open on the orders screen: new orders appear by themselves, with a sound when one is paid
   let beepCtx = null;
   document.addEventListener("pointerdown", () => { try { beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume(); } catch (e) {} }, { once: false });
   function beep() {
@@ -1160,20 +1160,41 @@ function stockSet_(p) {
         o.connect(g).connect(a.destination); o.start(a.currentTime + d); o.stop(a.currentTime + d + .22); });
     } catch (e) {}
   }
-  setInterval(async () => {
-    if (!ordersReady() || ORD.loading || !ORD.list || document.visibilityState !== "visible") return;
+  // new orders show up by themselves: a check every 15 seconds while the dashboard is on screen,
+  // right away when you come back to it, and the screen is redrawn as soon as you're not typing
+  const sigOf = list => JSON.stringify((list || []).map(o => [o.id, o.status, o.payment]));
+  let checking = false;
+  async function checkOrders() {
+    if (!ordersReady() || ORD.loading || checking || document.visibilityState !== "visible") return;
+    if (!ORD.list) return loadOrders();
+    checking = true;
     try {
       const list = (await ordCall({ action: "list" })).orders || [];
-      const known = new Set(ORD.list.filter(o => o.payment === "שולם").map(o => String(o.id)));
-      const fresh = list.filter(o => o.payment === "שולם" && !known.has(String(o.id)));   // only paid orders ring the bell
-      const changed = fresh.length || JSON.stringify(list.map(o => [o.id, o.status, o.payment])) !== JSON.stringify(ORD.list.map(o => [o.id, o.status, o.payment]));
-      if (!changed) return;
-      ORD.list = list; updateOrdBadge();
-      if (tab === "orders" && !document.activeElement.closest("#editor select, #editor input, #editor textarea")) renderTab(true);
-      if (fresh.length) { beep(); toast(fresh.length > 1 ? `${fresh.length} הזמנות חדשות! 🎉` : `הזמנה חדשה מ${fresh[0].name || "לקוח"}! 🎉`); document.title = "🔔 הזמנה חדשה – ניהול"; }
+      const known = new Set(ORD.list.map(o => String(o.id)));
+      const fresh = list.filter(o => !known.has(String(o.id)));
+      const paidNow = list.filter(o => o.payment === "שולם" && !ORD.list.some(x => String(x.id) === String(o.id) && x.payment === "שולם"));
+      if (sigOf(list) !== sigOf(ORD.list)) { ORD.list = list; updateOrdBadge(); }
+      if (paidNow.length) { beep(); toast(paidNow.length > 1 ? `${paidNow.length} הזמנות ששולמו! 🎉` : `הזמנה ששולמה מ${paidNow[0].name || "לקוח"}! 🎉`); document.title = "🔔 הזמנה חדשה – ניהול"; }
+      else if (fresh.length) toast(fresh.length > 1 ? `${fresh.length} הזמנות חדשות (עוד לא שולמו)` : `הזמנה חדשה מ${fresh[0].name || "לקוח"} (עוד לא שולמה)`);
+      ORD.checked = Date.now();
     } catch (e) {}
-  }, 40000);
-  addEventListener("focus", () => { if (/^🔔/.test(document.title)) document.title = "ניהול האתר"; });
+    checking = false;
+    drawOrdersIfIdle();
+  }
+  function drawOrdersIfIdle() {
+    if (tab !== "orders" || !ORD.list) return;
+    const shown = $("#ordList") && $("#ordList").dataset.sig;
+    const st = $("#ordChecked"); if (st) st.textContent = ORD.checked ? "עודכן עכשיו" : "";
+    if (shown === sigOf(ORD.list)) return;
+    if (document.activeElement && document.activeElement.closest("#editor select, #editor input, #editor textarea")) return;   // don't jump while typing
+    renderTab(true);
+  }
+  setInterval(checkOrders, 15000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkOrders(); });
+  document.addEventListener("focusout", () => setTimeout(drawOrdersIfIdle, 50));
+  addEventListener("focus", () => { checkOrders(); if (/^🔔/.test(document.title)) document.title = "ניהול האתר"; });
+  // the badge in the menu counts new paid orders even before the orders screen is opened
+  setTimeout(() => { if (ordersReady() && !ORD.list) loadOrders(); }, 1500);
 
   function updateOrdBadge() {
     const n = (ORD.list || []).filter(o => o.status === "חדשה" && o.payment === "שולם").length, b = $("#ordBadge");
@@ -1273,7 +1294,7 @@ function stockSet_(p) {
     const paidMonth = all.filter(o => { const d = new Date(o.date); return o.payment === "שולם" && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
     const F = { all: "הכל", new: "חדשות ששולמו", unpaid: "לא שולמו", open: "בטיפול", sent: "נשלחו" };
     const notLive = C.settings.ordersUrl !== ORIGINAL.settings.ordersUrl;
-    return `<div class="ord-head"><h2>הזמנות</h2><button class="sbtn" data-o="refresh">↻ רענון</button></div>
+    return `<div class="ord-head"><h2>הזמנות</h2><span class="note" style="margin-inline-start:auto;color:var(--muted);font-size:13px">🟢 מתעדכן לבד <span id="ordChecked"></span></span><button class="sbtn" data-o="refresh">↻ רענון</button></div>
       ${notLive ? `<div class="card warn"><b>עוד צעד אחד:</b> לחצו <b>שמירה</b> למעלה, כדי שהאתר יתחיל לשלוח לכאן את ההזמנות.</div>` : ""}
       <div class="stats">
         <div><b>${all.filter(o => o.status === "חדשה" && o.payment === "שולם").length}</b><span>חדשות ששולמו</span></div>
@@ -1284,7 +1305,7 @@ function stockSet_(p) {
         <div class="chips">${Object.entries(F).map(([k, t]) => `<button class="chip ${ORD.filter === k ? "on" : ""}" data-o="filter" data-f="${k}">${t}</button>`).join("")}</div>
         <input type="search" data-osearch placeholder="חיפוש לפי שם, טלפון או מספר" value="${esc(ORD.q)}">
       </div>
-      <div id="ordList">${ordList()}</div>
+      <div id="ordList" data-sig="${esc(sigOf(ORD.list))}">${ordList()}</div>
       ${ORD.ver != null && ORD.ver < SCRIPT_VERSION ? `<div class="card warn" style="margin-top:20px"><b>יש עדכון לקוד שבגיליון</b> (ניהול מלאי, והגנה מפני הזמנות מזויפות). לוקח 2 דקות:
         <ol style="margin:8px 0 10px;padding-inline-start:20px;line-height:1.8">
           <li>לוחצים כאן: <button class="sbtn dark" data-o="copy">העתקת הקוד המעודכן</button></li>
