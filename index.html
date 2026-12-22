@@ -484,16 +484,16 @@
       <span data-brand></span>
     </a>
     <nav class="links">
-      <a href="#ready">כיסויי טלפון</a>
+      <a href="#ready" data-t="nav_phone">כיסויי טלפון</a>
       <span id="navCats" style="display:contents"></span>
-      <a href="#bundles" id="navBundles">מארזים</a>
-      <a href="#how">איך זה עובד</a>
-      <a href="#reviews" id="navReviews">ממליצים</a>
-      <a href="#faq">שאלות</a>
+      <a href="#bundles" id="navBundles" data-t="nav_bundles">מארזים</a>
+      <a href="#how" data-t="nav_how">איך זה עובד</a>
+      <a href="#reviews" id="navReviews" data-t="nav_reviews">ממליצים</a>
+      <a href="#faq" data-t="nav_faq">שאלות</a>
     </nav>
     <button class="cart-btn" onclick="openCart()" aria-label="סל קניות">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-      סל <span class="cart-count" id="cartCount">0</span>
+      <span data-t="nav_cart">סל</span> <span class="cart-count" id="cartCount">0</span>
     </button>
   </div>
 </header>
@@ -507,8 +507,8 @@
         <h1 id="heroTitle"></h1>
         <p class="lead" id="heroLead"></p>
         <div class="cta-row">
-          <a href="#personal" class="btn btn-blue">לעצב מגן משלי</a>
-          <a href="#ready" class="btn btn-light">למגנים המוכנים</a>
+          <a href="#personal" class="btn btn-blue" data-t="hero_cta1">לעצב מגן משלי</a>
+          <a href="#ready" class="btn btn-light" data-t="hero_cta2">למגנים המוכנים</a>
         </div>
         <ul class="ticks" id="trust"></ul>
       </div>
@@ -520,7 +520,7 @@
 <!-- TWO WAYS -->
 <section style="padding-top:50px">
   <div class="wrap">
-    <div class="row-head reveal"><div><h2>שתי דרכים למגן שלכם</h2><p>מעצבים לבד עם התמונה שלכם, או בוחרים עיצוב מוכן מהקולקציה. שתיהן על מגן איכותי, לדגם המדויק שלכם.</p></div></div>
+    <div class="row-head reveal"><div><h2 data-t="ways_title">שתי דרכים למגן שלכם</h2><p data-t="ways_sub">מעצבים לבד עם התמונה שלכם, או בוחרים עיצוב מוכן מהקולקציה. שתיהן על מגן איכותי, לדגם המדויק שלכם.</p></div></div>
     <div class="ways" id="ways"></div>
   </div>
 </section>
@@ -564,7 +564,7 @@
 <section class="how" id="how">
   <div class="wrap">
     <div class="row-head" style="margin-bottom:0"><div><h2 data-h="howTitle"></h2><p data-h="howSub"></p></div>
-      <a href="#personal" class="btn" style="background:#fff;color:var(--ink)">להתחיל לעצב</a></div>
+      <a href="#personal" class="btn" style="background:#fff;color:var(--ink)" data-t="how_cta">להתחיל לעצב</a></div>
     <ol class="how3 steps" id="steps"></ol>
   </div>
 </section>
@@ -572,12 +572,12 @@
 <!-- VALUES -->
 <section>
   <div class="wrap">
-    <div class="row-head reveal"><div><h2>מה מקבלים אצלנו</h2><p>מגן הוא הדבר שהכי הרבה אנשים רואים בטלפון שלכם. שיהיה שווה.</p></div></div>
+    <div class="row-head reveal"><div><h2 data-t="values_title">מה מקבלים אצלנו</h2><p data-t="values_sub">מגן הוא הדבר שהכי הרבה אנשים רואים בטלפון שלכם. שיהיה שווה.</p></div></div>
     <div class="values">
-      <div class="val reveal"><div class="ic">✦</div><h4>אחד ויחיד</h4><p>התמונה, השם או המשפט שלכם – על מגן שאין לאף אחד אחר.</p></div>
-      <div class="val reveal"><div class="ic">◎</div><h4>רואים לפני שמזמינים</h4><p>תצוגה על המגן של הדגם שלכם, כדי שלא יהיו הפתעות כשהחבילה מגיעה.</p></div>
-      <div class="val reveal"><div class="ic">◈</div><h4>הגנה אמיתית</h4><p>מגן איכותי שמחבק את הטלפון ושומר עליו מנפילות ושריטות יומיומיות.</p></div>
-      <div class="val reveal"><div class="ic">❤</div><h4>מתנה שזוכרים</h4><p>ליום הולדת, לזוגיות, לחג – או סתם כי בא לכם לשמח מישהו.</p></div>
+      <div class="val reveal"><div class="ic" data-t="val1_ic">✦</div><h4 data-t="val1_title">אחד ויחיד</h4><p data-t="val1_text">התמונה שלכם על מגן שאין לאף אחד אחר.</p></div>
+      <div class="val reveal"><div class="ic" data-t="val2_ic">◎</div><h4 data-t="val2_title">רואים לפני שמזמינים</h4><p data-t="val2_text">תצוגה על המגן של הדגם שלכם, כדי שלא יהיו הפתעות כשהחבילה מגיעה.</p></div>
+      <div class="val reveal"><div class="ic" data-t="val3_ic">◈</div><h4 data-t="val3_title">הגנה אמיתית</h4><p data-t="val3_text">מגן איכותי שמחבק את הטלפון ושומר עליו מנפילות ושריטות יומיומיות.</p></div>
+      <div class="val reveal"><div class="ic" data-t="val4_ic">❤</div><h4 data-t="val4_title">מתנה שזוכרים</h4><p data-t="val4_text">ליום הולדת, לזוגיות, לחג – או סתם כי בא לכם לשמח מישהו.</p></div>
     </div>
   </div>
 </section>
@@ -603,7 +603,7 @@
   <div class="wrap faq-grid">
     <div class="faq-side">
       <h2 class="h2" data-h="faqTitle"></h2>
-      <p>לא מצאתם תשובה? כתבו לנו ונחזור אליכם.</p>
+      <p data-t="faq_side">לא מצאתם תשובה? כתבו לנו ונחזור אליכם.</p>
     </div>
     <div class="faq" id="faqList"></div>
   </div>
@@ -614,7 +614,7 @@
   <div class="wrap">
     <div class="final-box">
       <div><h2 id="finalTitle"></h2><p id="finalText"></p></div>
-      <div class="cta-row" style="margin:0"><a href="#personal" class="btn">לעצב מגן משלי</a><a href="#ready" class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">למגנים המוכנים</a></div>
+      <div class="cta-row" style="margin:0"><a href="#personal" class="btn" data-t="final_cta1">לעצב מגן משלי</a><a href="#ready" class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-t="final_cta2">למגנים המוכנים</a></div>
     </div>
   </div>
 </div>
@@ -627,16 +627,16 @@
         <p id="footAbout"></p>
       </div>
       <div>
-        <h5>חנות</h5>
-        <nav><a href="#personal">עיצוב אישי</a><a href="#ready">מגנים מוכנים</a><a href="#" onclick="openCart();return false">הסל שלי</a></nav>
+        <h5 data-t="foot_shop">חנות</h5>
+        <nav><a href="#personal" data-t="foot_personal">עיצוב אישי</a><a href="#ready" data-t="foot_ready">מגנים מוכנים</a><a href="#" onclick="openCart();return false" data-t="foot_cart">הסל שלי</a></nav>
       </div>
       <div>
-        <h5>עזרה</h5>
-        <nav><a href="#how">איך זה עובד</a><a href="#faq">שאלות נפוצות</a><a href="legal.html#shipping">משלוחים והחזרות</a><a href="legal.html#terms">תקנון</a><a href="legal.html#privacy">מדיניות פרטיות</a></nav>
+        <h5 data-t="foot_help">עזרה</h5>
+        <nav><a href="#how" data-t="foot_how">איך זה עובד</a><a href="#faq" data-t="foot_faq">שאלות נפוצות</a><a href="legal.html#shipping" data-t="foot_shipping">משלוחים והחזרות</a><a href="legal.html#terms" data-t="foot_terms">תקנון</a><a href="legal.html#privacy" data-t="foot_privacy">מדיניות פרטיות</a></nav>
       </div>
     </div>
     <div class="foot-bottom">
-      <div>© <span id="year"></span> <span data-brand dir="ltr"></span>. כל הזכויות שמורות.</div>
+      <div>© <span id="year"></span> <span data-brand dir="ltr"></span>. <span data-t="foot_rights">כל הזכויות שמורות.</span></div>
       <a href="admin.html" style="opacity:.6">ניהול</a>
     </div>
   </div>
@@ -646,12 +646,12 @@
 <div class="overlay" id="overlay" onclick="closeCart()"></div>
 <aside class="drawer" id="drawer" aria-label="סל קניות">
   <div class="drawer-head">
-    <h3>הסל שלי</h3>
+    <h3 data-t="cart_title">הסל שלי</h3>
     <button class="x" onclick="closeCart()" aria-label="סגירה">×</button>
   </div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-foot" id="cartFoot">
-    <div class="total"><span>סה״כ</span><b id="cartTotal">₪0</b></div>
+    <div class="total"><span data-t="cart_total">סה״כ</span><b id="cartTotal">₪0</b></div>
     <div id="checkoutActions"></div>
   </div>
 </aside>
@@ -662,12 +662,12 @@
     <h3 id="mpTitle">לאיזה טלפון המגן?</h3>
     <div class="mp-name" id="mpName"></div>
     <select id="mpSelect" aria-label="דגם הטלפון"></select>
-    <div class="mp-note" id="mpNote">הדגם יחול על כל המגנים בחבילה. בסל אפשר לשנות כל מגן בנפרד.</div>
+    <div class="mp-note" id="mpNote" data-t="mp_note">הדגם יחול על כל המגנים בחבילה. בסל אפשר לשנות כל מגן בנפרד.</div>
     <div class="mp-acts">
       <button class="btn btn-dark" id="mpGo" onclick="confirmModel()">הוספה לסל</button>
-      <button class="btn btn-light" onclick="closeModelPicker()">ביטול</button>
+      <button class="btn btn-light" onclick="closeModelPicker()" data-t="mp_cancel">ביטול</button>
     </div>
-    <div class="mp-help">כרגע אנחנו מייצרים מגנים לדגמים שברשימה בלבד.</div>
+    <div class="mp-help" data-t="mp_help">כרגע אנחנו מייצרים מגנים לדגמים שברשימה בלבד.</div>
   </div>
 </div>
 
@@ -680,6 +680,14 @@
   const PREVIEW = location.hash === "#preview" || new URLSearchParams(location.search).has("preview");
 
   const $ = s => document.querySelector(s);
+  // every fixed word on the site can be changed in the dashboard (טקסטים נוספים); empty = the default below
+  const T = (k, d) => { const v = (C.texts || {})[k]; return v != null && String(v).trim() !== "" ? String(v) : d; };
+  function applyTexts() {
+    document.querySelectorAll("[data-t]").forEach(el => {
+      if (el.dataset.d == null) el.dataset.d = el.textContent;
+      el.textContent = T(el.dataset.t, el.dataset.d);
+    });
+  }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const nl = s => esc(s).replace(/\n/g, "<br>");
   const ils = n => "₪" + Number(n || 0).toLocaleString("he-IL");
@@ -750,6 +758,7 @@
     document.querySelectorAll(".brand span[data-brand]").forEach(el => { const w = String(S.brand || "").trim().split(/\s+/); el.innerHTML = `<b>${esc(w[0] || "")}</b>${esc(w.slice(1).join(""))}`; });
     document.querySelectorAll("[data-h]").forEach(el => el.innerHTML = nl(H[el.dataset.h]));
     $("#year").textContent = new Date().getFullYear();
+    applyTexts();
 
     $("#announce").textContent = S.announce || "";
     $("#announce").style.display = S.announce ? "" : "none";
@@ -764,8 +773,8 @@
     const maxSave = Math.max(0, ...vis.map(saving));
     $("#trust").innerHTML = [
       S.trustNote ? `<li>${esc(S.trustNote)}</li>` : "",
-      [...R, ...P].length ? `<li>מגנים החל מ-${ils(fromPrice([...R, ...P]))}</li>` : "",
-      maxSave > 0 ? `<li>עד ${ils(maxSave)} חיסכון</li>` : ""
+      [...R, ...P].length ? `<li>${esc(T("trust_from", "מגנים החל מ-"))}${ils(fromPrice([...R, ...P]))}</li>` : "",
+      maxSave > 0 ? `<li>${esc(T("trust_save1", "עד"))} ${ils(maxSave)} ${esc(T("trust_save2", "חיסכון"))}</li>` : ""
     ].join("");
 
     // hero: a personal case in the middle, ready designs on the sides
@@ -775,11 +784,11 @@
 
     // the two ways
     $("#ways").innerHTML = `
-      ${P.length ? `<div class="way dark reveal in"><div class="tag-k">עיצוב אישי</div><h3>${nl(H.stylesTitle)}</h3><p>${nl(H.stylesSub)}</p>
-        <div class="from">החל מ-<b>${ils(fromPrice(P))}</b></div><a href="#personal" class="btn">לעצב עכשיו</a>
+      ${P.length ? `<div class="way dark reveal in"><div class="tag-k">${esc(T("ways_tag1", "עיצוב אישי"))}</div><h3>${nl(H.stylesTitle)}</h3><p>${nl(H.stylesSub)}</p>
+        <div class="from">${esc(T("from", "החל מ-"))}<b>${ils(fromPrice(P))}</b></div><a href="#personal" class="btn">${esc(T("ways_btn1", "לעצב עכשיו"))}</a>
         <div class="pics">${pcase(p0, "", 0)}${pcase(p0, "", 1)}</div></div>` : ""}
-      ${R.length ? `<div class="way light reveal in"><div class="tag-k">מגנים מוכנים</div><h3>${nl(H.shopTitle)}</h3><p>${nl(H.shopSub)}</p>
-        <div class="from">החל מ-<b>${ils(fromPrice(R))}</b></div><a href="#ready" class="btn btn-dark">לקולקציה</a>
+      ${R.length ? `<div class="way light reveal in"><div class="tag-k">${esc(T("ways_tag2", "מגנים מוכנים"))}</div><h3>${nl(H.shopTitle)}</h3><p>${nl(H.shopSub)}</p>
+        <div class="from">${esc(T("from", "החל מ-"))}<b>${ils(fromPrice(R))}</b></div><a href="#ready" class="btn btn-dark">${esc(T("ways_btn2", "לקולקציה"))}</a>
         <div class="pics">${R.slice(0, 3).map(r => pcase(r)).join("")}</div></div>` : ""}`;
 
     // ready collection + its filters
@@ -841,33 +850,41 @@
           <div class="bottom">
             <div>
               <div class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</div>
-              ${save > 0 ? `<div class="save">חוסכים ${ils(save)}</div>` : ""}
+              ${save > 0 ? `<div class="save">${esc(T("save", "חוסכים"))} ${ils(save)}</div>` : ""}
             </div>
-            ${allSoldOut(p) ? `<button class="add" disabled style="opacity:.5;cursor:not-allowed">אזל מהמלאי</button>` : `<button class="add" onclick="addToCart('${esc(p.id)}', this)">הוספה לסל</button>`}
+            ${allSoldOut(p) ? `<button class="add" disabled style="opacity:.5;cursor:not-allowed">${esc(T("btn_soldout", "אזל מהמלאי"))}</button>` : `<button class="add" onclick="addToCart('${esc(p.id)}', this)">${esc(T("btn_add", "הוספה לסל"))}</button>`}
           </div>
         </div>
       </article>`;
   }
   // every accessory category gets its own section and its own link in the menu
   const CAT_SUB = { "שעונים ורצועות": "שעונים חכמים ורצועות להחלפה.", "כיסויי אוזניות": "כיסויים לאיירפודס – שומרים על הקופסה מנפילות ושריטות.", "אקססוריז": "מגני מסך ועוד אביזרים לטלפון.", "מגני מסך": "מגן מסך לדגם המדויק של הטלפון שלכם." };
+  // the dashboard's category list: order, title, menu label and a line under the title (all optional)
+  const catInfo = k => (C.categories || []).find(c => c && c.name === k) || {};
+  const catSub = k => catInfo(k).sub != null && String(catInfo(k).sub).trim() !== "" ? catInfo(k).sub : (CAT_SUB[k] || "");
+  function catOrder(I) {
+    const used = [...new Set(I.map(p => catOf(p) || "אביזרים"))];
+    const order = (C.categories || []).map(c => c && c.name).filter(Boolean);
+    return [...order.filter(k => used.includes(k)), ...used.filter(k => !order.includes(k))];
+  }
   const catSlug = (k, i) => ({ "שעונים ורצועות": "watches", "כיסויי אוזניות": "earbuds", "אקססוריז": "accessories", "מגני מסך": "screen" })[k] || "cat-" + (i + 1);
   function renderAccessories() {
     const I = itemList(), B = bundleList(), H = C.headings || {};
-    const cats = [...new Set(I.map(p => catOf(p) || "אביזרים"))];
+    const cats = catOrder(I);
     $("#catSections").innerHTML = cats.map((k, ci) => `<section id="${catSlug(k, ci)}" style="padding-top:30px">
       <div class="wrap">
-        <div class="row-head reveal in"><div><h2>${esc(k)}</h2>${CAT_SUB[k] ? `<p>${esc(CAT_SUB[k])}</p>` : ""}</div></div>
+        <div class="row-head reveal in"><div><h2>${esc(catInfo(k).title || k)}</h2>${catSub(k) ? `<p>${esc(catSub(k))}</p>` : ""}</div></div>
         <div class="ready-grid">${I.filter(p => (catOf(p) || "אביזרים") === k).map(p => prodCard(p, accArt(p), esc(p.desc || ""))).join("")}</div>
       </div></section>`).join("");
-    $("#navCats").innerHTML = cats.map((k, ci) => `<a href="#${catSlug(k, ci)}">${esc(k)}</a>`).join("");
+    $("#navCats").innerHTML = cats.map((k, ci) => `<a href="#${catSlug(k, ci)}">${esc(catInfo(k).nav || k)}</a>`).join("");
     $("#bundles").style.display = B.length ? "" : "none";
     $("#navBundles").style.display = B.length ? "" : "none";
-    $("#bundlesTitle").textContent = H.bundlesTitle || "מארזים משתלמים";
-    $("#bundlesSub").textContent = H.bundlesSub || "כמה מוצרים יחד, במחיר נמוך יותר.";
+    $("#bundlesTitle").textContent = T("bundles_title", "מארזים משתלמים");
+    $("#bundlesSub").textContent = T("bundles_sub", "כמה מוצרים יחד, במחיר נמוך יותר.");
     $("#bundleProducts").innerHTML = B.map(p => {
       const parts = partsOf(p);
       const art = p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="acc-set">${parts.slice(0, 3).map(q => isItem(q) ? accArt(q) : pcase(q)).join("")}</div>`;
-      return prodCard(p, art, `${esc(p.desc ? p.desc + " · " : "")}כולל: ${parts.map(q => esc(q.he)).join(" + ")}`);
+      return prodCard(p, art, `${esc(p.desc ? p.desc + " · " : "")}${esc(T("bundles_includes", "כולל:"))} ${parts.map(q => esc(q.he)).join(" + ")}`);
     }).join("");
   }
   function renderProducts() {
@@ -884,9 +901,9 @@
           <div class="bottom">
             <div>
               <div class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</div>
-              ${save > 0 ? `<div class="save">חוסכים ${ils(save)}</div>` : ""}
+              ${save > 0 ? `<div class="save">${esc(T("save", "חוסכים"))} ${ils(save)}</div>` : ""}
             </div>
-            ${allSoldOut(p) ? `<button class="add" disabled style="opacity:.5;cursor:not-allowed">אזל מהמלאי</button>` : `<button class="add" onclick="addToCart('${esc(p.id)}', this)">הוספה לסל</button>`}
+            ${allSoldOut(p) ? `<button class="add" disabled style="opacity:.5;cursor:not-allowed">${esc(T("btn_soldout", "אזל מהמלאי"))}</button>` : `<button class="add" onclick="addToCart('${esc(p.id)}', this)">${esc(T("btn_add", "הוספה לסל"))}</button>`}
           </div>
         </div>
       </article>`;
@@ -907,7 +924,7 @@
     $("#personalOpts").innerHTML = P.map(p => { const save = saving(p);
       return `<div class="p-opt"><div><b>${esc(p.he)}</b>${p.badge ? ` <span class="tag p">${esc(p.badge)}</span>` : ""}<small>${esc(p.desc || contains(p))}</small></div>
         <div class="r"><span class="pr">${ils(p.price)}${save > 0 ? `<span class="old">${ils(p.oldPrice)}</span>` : ""}</span>
-        ${allSoldOut(p) ? `<button class="btn btn-blue" disabled style="opacity:.5">אזל מהמלאי</button>` : `<button class="btn btn-blue" onclick="startPersonal('${esc(p.id)}')">להתחיל לעצב</button>`}</div></div>`; }).join("");
+        ${allSoldOut(p) ? `<button class="btn btn-blue" disabled style="opacity:.5">${esc(T("btn_soldout", "אזל מהמלאי"))}</button>` : `<button class="btn btn-blue" onclick="startPersonal('${esc(p.id)}')">${esc(T("btn_design", "להתחיל לעצב"))}</button>`}</div></div>`; }).join("");
   }
 
   /* ---------- cart ---------- */
@@ -1264,7 +1281,7 @@
     const n = Object.values(cart).reduce((a, b) => a + b, 0);
     $("#cartCount").textContent = n;
     if (!n) {
-      $("#cartBody").innerHTML = `<div class="empty">הסל ריק כרגע.<br><br><a href="#shop" class="btn btn-dark" onclick="closeCart()">לחנות</a></div>`;
+      $("#cartBody").innerHTML = `<div class="empty">${esc(T("cart_empty", "הסל ריק כרגע."))}<br><br><a href="#ready" class="btn btn-dark" onclick="closeCart()">${esc(T("cart_shop", "לחנות"))}</a></div>`;
       $("#cartFoot").style.display = "none"; return;
     }
     $("#cartFoot").style.display = "";
@@ -1278,14 +1295,14 @@
       </div>`;
     }).join("") + `
       ${overStock().length ? `<div class="warn-s" style="display:block;margin:10px 0;padding:10px 12px;border-radius:10px;background:#fdecec;color:#a12f2f">⚠ יש בסל יותר מגנים ממה שנשאר במלאי. סמנו דגם אחר או הורידו כמות.</div>` : ""}
-      <h4 class="cart-sec">הפרטים של כל פריט</h4>
+      <h4 class="cart-sec">${esc(T("cart_items", "הפרטים של כל פריט"))}</h4>
       ${cases.map((c, i) => caseCard(c, i + 1, cases.length)).join("")}
-      <h4 class="cart-sec">פרטים למשלוח</h4>
+      <h4 class="cart-sec">${esc(T("cart_ship", "פרטים למשלוח"))}</h4>
       <div class="form">
-        <input data-info="name" value="${esc(info.name)}" placeholder="שם מלא" autocomplete="name">
-        <input data-info="phone" value="${esc(info.phone)}" placeholder="טלפון" inputmode="tel" autocomplete="tel">
-        <input data-info="address" value="${esc(info.address)}" placeholder="עיר וכתובת למשלוח" autocomplete="street-address">
-        <textarea data-info="notes" placeholder="הערות (לא חובה)">${esc(info.notes)}</textarea>
+        <input data-info="name" value="${esc(info.name)}" placeholder="${esc(T("cart_name", "שם מלא"))}" autocomplete="name">
+        <input data-info="phone" value="${esc(info.phone)}" placeholder="${esc(T("cart_phone", "טלפון"))}" inputmode="tel" autocomplete="tel">
+        <input data-info="address" value="${esc(info.address)}" placeholder="${esc(T("cart_address", "עיר וכתובת למשלוח"))}" autocomplete="street-address">
+        <textarea data-info="notes" placeholder="${esc(T("cart_notes", "הערות (לא חובה)"))}">${esc(info.notes)}</textarea>
         <input id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
       </div>`;
     $("#cartBody").scrollTop = y;
@@ -1417,11 +1434,11 @@
   function renderCheckout() {
     const el = $("#checkoutActions"); if (!el) return;
     // an order is only ever sent on the way to payment: without a payment link there is nothing to press
-    if (!payReady()) { el.innerHTML = `<div class="btn btn-dark" aria-disabled="true" style="opacity:.55;cursor:default">ההזמנות באתר ייפתחו בקרוב</div>`; return; }
+    if (!payReady()) { el.innerHTML = `<div class="btn btn-dark" aria-disabled="true" style="opacity:.55;cursor:default">${esc(T("cart_closed", "ההזמנות באתר ייפתחו בקרוב"))}</div>`; return; }
     const label = PAY().button || "לתשלום";
     el.innerHTML = `<label class="agree"><input type="checkbox" id="agree" ${agreed ? "checked" : ""}><span>קראתי ואני מסכים/ה ל<a href="legal.html#terms" target="_blank">תקנון</a>, ל<a href="legal.html#shipping" target="_blank">מדיניות המשלוחים וההחזרות</a> ול<a href="legal.html#privacy" target="_blank">מדיניות הפרטיות</a></span></label>
       <a class="btn btn-dark" id="payBtn" href="${esc(payReady() ? payUrl() : "#")}" target="_blank" rel="noopener">${esc(label)}</a>
-      ${payReady() ? `<div class="secure">🔒 התשלום מתבצע בעמוד המאובטח של חברת הסליקה</div>` : ""}`;
+      ${payReady() ? `<div class="secure">${esc(T("cart_secure", "🔒 התשלום מתבצע בעמוד המאובטח של חברת הסליקה"))}</div>` : ""}`;
   }
 
   function fillPay(tpl, vals) {
@@ -1501,9 +1518,9 @@
     $("#cartFoot").style.display = "none";
     $("#cartBody").innerHTML = `<div class="done">
       <div class="ok">🔒</div>
-      <h4>ממשיכים לתשלום</h4>
+      <h4>${esc(T("pay_title", "ממשיכים לתשלום"))}</h4>
       ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
-      <p>עמוד התשלום נפתח בלשונית חדשה. אחרי התשלום המגן נכנס להדפסה.</p>
+      <p>${esc(T("pay_text", "עמוד התשלום נפתח בלשונית חדשה. אחרי התשלום ההזמנה נכנסת לטיפול."))}</p>
       <a class="btn btn-dark" href="${esc(url)}" target="_blank" rel="noopener">לא נפתח? לחצו כאן לתשלום</a>
       <a href="#" class="btn btn-light" onclick="updateCart();renderCheckout();return false">חזרה לסל</a>
     </div>`;

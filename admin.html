@@ -236,7 +236,7 @@
     <button data-tab="business"><span class="ico">§</span>פרטי העסק ותקנון</button>
     <button data-tab="reviews"><span class="ico">★</span>ממליצים</button>
     <button data-tab="faq"><span class="ico">?</span>שאלות נפוצות</button>
-    <button data-tab="texts"><span class="ico">✎</span>טקסטים נוספים</button>
+    <button data-tab="texts"><span class="ico">✎</span>כל הטקסטים באתר</button>
     <hr>
     <div class="tools">
       <button onclick="downloadBackup()">⤓ הורדת גיבוי</button>
@@ -751,6 +751,8 @@ function stockSet_(p) {
     s.business = Object.assign({ name: "", id: "", email: "", phone: "", address: "", shipDays: "", shipPrice: "", defectDays: "7", updated: "" }, s.business || {});
     if (s.phoneModels == null) s.phoneModels = (window.SITE_CONTENT.settings || {}).phoneModels || "";
     c.headings = c.headings || {};
+    if (!c.texts || typeof c.texts !== "object") c.texts = {};
+    if (!Array.isArray(c.categories)) c.categories = [];
     return c;
   }
   norm(ORIGINAL); norm(C);
@@ -918,6 +920,17 @@ function stockSet_(p) {
         </div>`).join("")}
       <button class="add-btn" data-add="item">+ הוספת אביזר</button>
 
+      <h3 style="margin:30px 0 8px;font-size:18px;font-weight:500">הקטגוריות</h3>
+      <div class="hint">כל קטגוריה היא אזור באתר וכפתור בתפריט העליון. כאן משנים לה שם, כותרת, משפט ומיקום. שינוי שם מעביר אליה את כל המוצרים שלה.</div>
+      ${catList().map((c, ci, all) => `<div class="card">
+        <div class="card-head"><b>${esc(c.name)} <span class="stk-sum">${I.filter(([p]) => (p.category || "אביזרים") === c.name).length} מוצרים</span></b>
+          <div class="mini-btns"><button class="mini" data-catmove="${ci}|-1" ${ci ? "" : "disabled"} title="למעלה">↑</button><button class="mini" data-catmove="${ci}|1" ${ci < all.length - 1 ? "" : "disabled"} title="למטה">↓</button></div></div>
+        <div class="row"><div class="field"><label>שם הקטגוריה</label><input type="text" data-catname="${esc(c.name)}" value="${esc(c.name)}"></div>
+          <div class="field"><label>הכיתוב בתפריט העליון (לא חובה)</label><input type="text" data-catf="${esc(c.name)}|nav" value="${esc(c.nav || "")}" placeholder="${esc(c.name)}"></div></div>
+        <div class="row"><div class="field"><label>כותרת האזור (לא חובה)</label><input type="text" data-catf="${esc(c.name)}|title" value="${esc(c.title || "")}" placeholder="${esc(c.name)}"></div>
+          <div class="field"><label>משפט מתחת לכותרת</label><input type="text" data-catf="${esc(c.name)}|sub" value="${esc(c.sub || "")}" placeholder="${esc(CAT_SUB_DEF[c.name] || "")}"></div></div>
+      </div>`).join("") || `<div class="card">עוד אין קטגוריות – הן נוצרות מהשדה "קטגוריה" של האביזרים.</div>`}
+
       <h3 style="margin:30px 0 8px;font-size:18px;font-weight:500">מארזים</h3>
       <div class="hint">כמה מוצרים יחד במחיר אחד. מסמנים כמה מכל מוצר נכנס למארז. הלקוח בוחר בסל את הדגם או המידה לכל פריט.</div>
       ${B.map(([p, i]) => { const worth = (p.parts || []).reduce((t, id) => t + Number((C.products.find(x => x.id === id) || {}).price || 0), 0);
@@ -985,14 +998,16 @@ function stockSet_(p) {
       <button class="add-btn" data-add="faq">+ הוספת שאלה</button>`,
 
     texts: () => `
-      <h2>טקסטים נוספים</h2>
-      <div class="hint">כותרות של האזורים באתר, שלבי "איך זה עובד", הסיפור וסיום העמוד.</div>
+      <h2>כל הטקסטים באתר</h2>
+      <div class="hint">כל מילה שמופיעה באתר. שדה ריק = הטקסט הרגיל (הוא מופיע באפור בתוך השדה). כותבים, ורואים מיד בתצוגה. שמות מוצרים, מחירים ותיאורים עורכים במסכי המוצרים.</div>
       <div class="card"><div class="card-head"><b>כותרות האזורים</b></div>
-        ${text("עיצובים – כותרת", "headings.stylesTitle")}${text("עיצובים – משפט", "headings.stylesSub")}
-        ${text("חנות – כותרת", "headings.shopTitle")}${text("חנות – משפט", "headings.shopSub")}
+        ${text("עיצוב אישי – כותרת", "headings.stylesTitle")}${text("עיצוב אישי – משפט", "headings.stylesSub")}
+        ${text("מגנים מוכנים – כותרת", "headings.shopTitle")}${text("מגנים מוכנים – משפט", "headings.shopSub")}
         ${text("איך זה עובד – כותרת", "headings.howTitle")}${text("איך זה עובד – משפט", "headings.howSub")}
-        ${text("ממליצים – כותרת", "headings.reviewsTitle")}
+        ${text("ממליצים – כותרת", "headings.reviewsTitle")}${text("שאלות נפוצות – כותרת", "headings.faqTitle")}
       </div>
+      ${TEXT_GROUPS.map(([g, items]) => `<details class="card"><summary>${esc(g)}<span class="stk-sum">${items.filter(([k]) => String((C.texts || {})[k] || "").trim()).length ? "יש שינויים" : ""}</span></summary>
+        ${items.map(([k, l, d]) => text(esc(l), `texts.${k}`, { ph: d })).join("")}</details>`).join("")}
       ${C.steps.map((s, i) => `<div class="card">
         <div class="card-head"><b>שלב ${i + 1}</b>${listBtns("steps", i, C.steps.length)}</div>
         ${text("כותרת", `steps.${i}.title`)}${area("הסבר", `steps.${i}.text`)}
@@ -1003,6 +1018,39 @@ function stockSet_(p) {
       <div class="card"><div class="card-head"><b>סיום העמוד</b></div>
         ${area("כותרת", "final.title")}${area("טקסט", "final.text")}</div>`
   };
+
+  const TEXT_GROUPS = [["התפריט העליון", [["nav_phone", "כיסויי טלפון", "כיסויי טלפון"], ["nav_bundles", "מארזים", "מארזים"], ["nav_how", "איך זה עובד", "איך זה עובד"], ["nav_reviews", "ממליצים", "ממליצים"], ["nav_faq", "שאלות", "שאלות"], ["nav_cart", "כפתור הסל", "סל"]]], ["אזור הפתיחה", [["hero_cta1", "כפתור ראשון", "לעצב מגן משלי"], ["hero_cta2", "כפתור שני", "למגנים המוכנים"], ["trust_from", "\"החל מ-\" בשורת האמון", "מגנים החל מ-"], ["trust_save1", "\"עד\" לפני החיסכון", "עד"], ["trust_save2", "\"חיסכון\" אחרי הסכום", "חיסכון"]]], ["שתי דרכים למגן", [["ways_title", "כותרת", "שתי דרכים למגן שלכם"], ["ways_sub", "משפט", "מעצבים לבד עם התמונה שלכם, או בוחרים עיצוב מוכן מהקולקציה. שתיהן על מגן איכותי, לדגם המדויק שלכם."], ["ways_tag1", "תגית – עיצוב אישי", "עיצוב אישי"], ["ways_btn1", "כפתור – עיצוב אישי", "לעצב עכשיו"], ["ways_tag2", "תגית – מגנים מוכנים", "מגנים מוכנים"], ["ways_btn2", "כפתור – מגנים מוכנים", "לקולקציה"], ["from", "\"החל מ-\" בכרטיסים", "החל מ-"]]], ["כפתורים בכרטיסי המוצרים", [["btn_add", "הוספה לסל", "הוספה לסל"], ["btn_design", "להתחיל לעצב", "להתחיל לעצב"], ["btn_soldout", "אזל מהמלאי", "אזל מהמלאי"], ["save", "\"חוסכים\" ליד המחיר", "חוסכים"]]], ["מארזים", [["bundles_title", "כותרת", "מארזים משתלמים"], ["bundles_sub", "משפט", "כמה מוצרים יחד, במחיר נמוך יותר."], ["bundles_includes", "\"כולל:\" בכרטיס", "כולל:"]]], ["איך זה עובד", [["how_cta", "הכפתור", "להתחיל לעצב"]]], ["מה מקבלים אצלנו", [["values_title", "כותרת", "מה מקבלים אצלנו"], ["values_sub", "משפט", "מגן הוא הדבר שהכי הרבה אנשים רואים בטלפון שלכם. שיהיה שווה."], ["val1_ic", "סמל 1", "✦"], ["val1_title", "כותרת 1", "אחד ויחיד"], ["val1_text", "טקסט 1", "התמונה שלכם על מגן שאין לאף אחד אחר."], ["val2_ic", "סמל 2", "◎"], ["val2_title", "כותרת 2", "רואים לפני שמזמינים"], ["val2_text", "טקסט 2", "תצוגה על המגן של הדגם שלכם, כדי שלא יהיו הפתעות כשהחבילה מגיעה."], ["val3_ic", "סמל 3", "◈"], ["val3_title", "כותרת 3", "הגנה אמיתית"], ["val3_text", "טקסט 3", "מגן איכותי שמחבק את הטלפון ושומר עליו מנפילות ושריטות יומיומיות."], ["val4_ic", "סמל 4", "❤"], ["val4_title", "כותרת 4", "מתנה שזוכרים"], ["val4_text", "טקסט 4", "ליום הולדת, לזוגיות, לחג – או סתם כי בא לכם לשמח מישהו."]]], ["שאלות וסיום העמוד", [["faq_side", "משפט ליד השאלות", "לא מצאתם תשובה? כתבו לנו ונחזור אליכם."], ["final_cta1", "כפתור ראשון בסיום", "לעצב מגן משלי"], ["final_cta2", "כפתור שני בסיום", "למגנים המוכנים"]]], ["הסל", [["cart_title", "כותרת הסל", "הסל שלי"], ["cart_empty", "סל ריק", "הסל ריק כרגע."], ["cart_shop", "כפתור בסל ריק", "לחנות"], ["cart_items", "כותרת הפריטים", "הפרטים של כל פריט"], ["cart_ship", "כותרת המשלוח", "פרטים למשלוח"], ["cart_name", "שדה שם", "שם מלא"], ["cart_phone", "שדה טלפון", "טלפון"], ["cart_address", "שדה כתובת", "עיר וכתובת למשלוח"], ["cart_notes", "שדה הערות", "הערות (לא חובה)"], ["cart_total", "\"סה״כ\"", "סה״כ"], ["cart_closed", "כשההזמנות עוד סגורות", "ההזמנות באתר ייפתחו בקרוב"], ["cart_secure", "שורת התשלום המאובטח", "🔒 התשלום מתבצע בעמוד המאובטח של חברת הסליקה"], ["pay_title", "אחרי הלחיצה לתשלום – כותרת", "ממשיכים לתשלום"], ["pay_text", "אחרי הלחיצה לתשלום – טקסט", "עמוד התשלום נפתח בלשונית חדשה. אחרי התשלום ההזמנה נכנסת לטיפול."]]], ["בחירת דגם", [["mp_note", "הערה בחבילה", "הדגם יחול על כל המגנים בחבילה. בסל אפשר לשנות כל מגן בנפרד."], ["mp_help", "שורה תחתונה", "כרגע אנחנו מייצרים מגנים לדגמים שברשימה בלבד."], ["mp_cancel", "כפתור ביטול", "ביטול"]]], ["תחתית האתר", [["foot_shop", "כותרת \"חנות\"", "חנות"], ["foot_personal", "קישור עיצוב אישי", "עיצוב אישי"], ["foot_ready", "קישור מגנים מוכנים", "מגנים מוכנים"], ["foot_cart", "קישור הסל", "הסל שלי"], ["foot_help", "כותרת \"עזרה\"", "עזרה"], ["foot_how", "קישור איך זה עובד", "איך זה עובד"], ["foot_faq", "קישור שאלות", "שאלות נפוצות"], ["foot_shipping", "קישור משלוחים", "משלוחים והחזרות"], ["foot_terms", "קישור תקנון", "תקנון"], ["foot_privacy", "קישור פרטיות", "מדיניות פרטיות"], ["foot_rights", "זכויות", "כל הזכויות שמורות."]]]];
+
+  /* ---------- accessory categories: their order, names and texts ---------- */
+  const CAT_SUB_DEF = { "שעונים ורצועות": "שעונים חכמים ורצועות להחלפה.", "כיסויי אוזניות": "כיסויים לאיירפודס – שומרים על הקופסה מנפילות ושריטות.", "אקססוריז": "מגני מסך ועוד אביזרים לטלפון.", "מגני מסך": "מגן מסך לדגם המדויק של הטלפון שלכם." };
+  // the saved list, plus categories that products use but the list doesn't have yet; categories no product uses are left out
+  function catList() {
+    const used = [...new Set(C.products.filter(p => p.kind === "item").map(p => String(p.category || "").trim() || "אביזרים"))];
+    C.categories = (C.categories || []).filter(c => c && c.name);
+    used.forEach(k => { if (!C.categories.some(c => c.name === k)) C.categories.push({ name: k, nav: "", title: "", sub: "" }); });
+    return C.categories.filter(c => used.includes(c.name));
+  }
+  $("#editor").addEventListener("change", e => {
+    const n = e.target.closest("[data-catname]"); if (!n) return;
+    const from = n.dataset.catname, to = n.value.trim();
+    if (!to || to === from) { n.value = from; return; }
+    if (C.categories.some(c => c.name === to)) { toast("כבר יש קטגוריה בשם הזה"); n.value = from; return; }
+    C.products.forEach(p => { if (p.kind === "item" && (String(p.category || "").trim() || "אביזרים") === from) p.category = to; });
+    const c = C.categories.find(x => x.name === from); if (c) c.name = to;
+    changed(); renderTab(true); toast("השם הוחלף ✓");
+  });
+  $("#editor").addEventListener("input", e => {
+    const f = e.target.closest("[data-catf]"); if (!f) return;
+    const [name, field] = f.dataset.catf.split("|"), c = C.categories.find(x => x.name === name); if (!c) return;
+    c[field] = f.value; changed();
+  });
+  $("#editor").addEventListener("click", e => {
+    const b = e.target.closest("[data-catmove]"); if (!b) return;
+    const [ci, d] = b.dataset.catmove.split("|").map(Number), list = catList(), a = list[ci], z = list[ci + d]; if (!a || !z) return;
+    const ia = C.categories.indexOf(a), iz = C.categories.indexOf(z);
+    [C.categories[ia], C.categories[iz]] = [C.categories[iz], C.categories[ia]];
+    changed(); renderTab(true);
+  });
 
   /* ---------- orders (kept in the owner's Google Sheet) ---------- */
   const SCRIPT_VERSION = 8;   // the version of the orders code shown in the dashboard (gsTemplate)
