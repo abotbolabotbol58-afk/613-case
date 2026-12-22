@@ -560,7 +560,7 @@ function image_(p) {
 
 // called by the payment company after a successful payment (secret address with PAY_KEY)
 function markPaid_(p) {
-  if (p.pay !== PAY_KEY) return { ok: false, error: "key" };
+  if (!PAY_KEY || p.pay !== PAY_KEY) return { ok: false, error: "key" };
   const id = p.order || p.cField1 || p.more_info || p.custom || p.orderId || p.order_id || p.ref_order;
   const sh = sheet_();
   const row = findRow_(sh, id);
@@ -933,11 +933,14 @@ function stockSet_(p) {
   function ensureKeys() {
     const k = ordKeys();
     const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, "0")).join("");
-    if (!k.key) { k.key = rnd(); k.pay = rnd(); saveKeys(k); }
+    if (!k.key || !k.pay) { k.key = k.key || rnd(); k.pay = k.pay || rnd(); saveKeys(k); }
     return k;
   }
   const liveSite = () => (ONLINE && !DEMO) ? new URL(".", location.href).href : String(C.settings.siteUrl || "");
-  const ordersReady = () => !!(C.settings.ordersUrl && ordKeys().key);
+  // the sheet is connected, and this browser (each web address has its own memory) holds the matching key
+  const ordersReady = () => !!(C.settings.ordersUrl && ordKeys().key && !ORD.badKey);
+  // one text that carries both keys to another computer or web address
+  const keyText = () => { const k = ordKeys(); return k.key ? k.key + (k.pay ? "." + k.pay : "") : ""; };
   const scriptCode = () => { const k = ensureKeys(); return $("#gsTemplate").textContent.trim()
     .replace("__ADMIN_KEY__", k.key).replace("__PAY_KEY__", k.pay || "").replace("__SITE__", liveSite()); };
   const waOf = ph => { let d = String(ph || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "972" + d.slice(1); return d; };
@@ -959,7 +962,7 @@ function stockSet_(p) {
       ORD.list = (await ordCall({ action: "list" })).orders;
       if (ORD.ver == null) { try { ORD.ver = Number((await ordCall({ action: "ping" })).version) || 0; } catch (e) { ORD.ver = 0; } }
     }
-    catch (e) { ORD.error = e.message === "key" ? "המפתח בדשבורד לא תואם לקוד שבגיליון. אפשר לחבר מחדש בהגדרות החיבור למטה." : "לא הצלחתי לטעון את ההזמנות. בדקו את החיבור לאינטרנט ונסו לרענן."; }
+    catch (e) { if (e.message === "key") ORD.badKey = true; else ORD.error = "לא הצלחתי לטעון את ההזמנות. בדקו את החיבור לאינטרנט ונסו לרענן."; }
     ORD.loading = false; updateOrdBadge();
     if (tab === "orders") renderTab(true);
   }
@@ -996,6 +999,22 @@ function stockSet_(p) {
       <div class="copy-row"><input type="text" readonly dir="ltr" value="${esc(value)}"><button class="sbtn" data-o="copyval">העתקה</button></div>
       ${note ? `<div class="note">${note}</div>` : ""}</div>`;
 
+  // the store already has a sheet, but this browser doesn't hold its key: only the key is needed (never a new code)
+  function ordersConnect() {
+    return `<h2>הזמנות</h2>
+      <div class="card"><div class="card-head"><b>חיבור הדשבורד להזמנות שלך</b></div>
+        <div class="hint">הגיליון כבר מחובר לאתר והכל נשמר בו. רק הדפדפן הזה, בכתובת הזאת, עוד לא מכיר את המפתח.</div>
+        <div class="stp"><b>1</b><div>פותחים את הדשבורד במקום שבו ההזמנות כבר מופיעות (הכתובת הקודמת או המחשב הראשון).</div></div>
+        <div class="stp"><b>2</b><div>במסך <b>הזמנות</b>, למטה, פותחים <b>הגדרות חיבור</b> ולוחצים <b>העתקה</b> ליד המפתח.</div></div>
+        <div class="stp"><b>3</b><div>מדביקים כאן:
+          <input type="hidden" id="ordUrl2" value="${esc(C.settings.ordersUrl)}">
+          <input type="password" id="ordKey2" dir="ltr" autocomplete="off" aria-label="מפתח הדשבורד">
+          <div class="acts-row"><button class="sbtn dark" data-o="usekey">חיבור</button></div></div></div>
+      </div>
+      <details class="card"><summary>איבדתי את המפתח</summary>
+        <div class="note" style="margin-bottom:10px">אפשר להגדיר מפתח חדש, אבל אז צריך להדביק קוד חדש בגיליון, וכל דשבורד שכבר מחובר יתנתק.</div>
+        <button class="sbtn" data-o="newsetup">הגדרה מחדש</button></details>`;
+  }
   function ordersSetup() {
     const site = liveSite();
     return `<h2>הזמנות</h2>
@@ -1091,11 +1110,11 @@ function stockSet_(p) {
       <details class="card" style="margin-top:20px"><summary>הגדרות חיבור</summary>
         <div style="margin-bottom:12px"><button class="sbtn" data-o="copy">העתקת הקוד העדכני לגיליון</button></div>
         <div class="note" style="margin-bottom:10px">ההזמנות נשמרות בגיליון Google שלך. כדי לראות אותן גם ממחשב או טלפון אחר, תצטרכו את מפתח הדשבורד:</div>
-        <div class="copy-row" style="margin-bottom:14px"><input type="password" readonly dir="ltr" value="${esc(ordKeys().key)}" id="ordKeyShow"><button class="sbtn" data-o="showkey">הצגה</button><button class="sbtn" data-o="copyval">העתקה</button></div>
+        <div class="copy-row" style="margin-bottom:14px"><input type="password" readonly dir="ltr" value="${esc(keyText())}" id="ordKeyShow"><button class="sbtn" data-o="showkey">הצגה</button><button class="sbtn" data-o="copyval">העתקה</button></div>
         <button class="sbtn danger" data-o="disconnect">ניתוק הדשבורד מהגיליון</button>
       </details>`;
   }
-  TABS.orders = () => ordersReady() ? ordersView() : ordersSetup();
+  TABS.orders = () => ordersReady() ? ordersView() : C.settings.ordersUrl && !ORD.newSetup ? ordersConnect() : ordersSetup();
 
   /* ---------- stock (kept in the "מלאי" sheet, next to the orders) ----------
      Empty = not tracked (always available). 0 = sold out: the site greys the model out and the sheet refuses it.
@@ -1107,9 +1126,9 @@ function stockSet_(p) {
     if (!ordersReady() || STK.loading) return;
     STK.loading = true; STK.error = "";
     try {
-      if (ORD.ver == null) { try { ORD.ver = Number((await ordCall({ action: "ping" })).version) || 0; } catch (e) { ORD.ver = 0; } }
+      if (ORD.ver == null) ORD.ver = Number((await ordCall({ action: "ping" })).version) || 0;
       if (ORD.ver >= 6) STK.rows = (await ordCall({ action: "stockGet" })).rows || [];
-    } catch (e) { STK.error = "לא הצלחתי לטעון את המלאי. בדקו את החיבור לאינטרנט ונסו לרענן."; }
+    } catch (e) { if (e.message === "key") ORD.badKey = true; else STK.error = "לא הצלחתי לטעון את המלאי. בדקו את החיבור לאינטרנט ונסו לרענן."; }
     STK.loading = false;
     if (tab === "stock") renderTab(true);
   }
@@ -1120,7 +1139,7 @@ function stockSet_(p) {
       <input type="number" inputmode="numeric" min="0" step="1" data-stk="${esc(k)}" value="${esc(v)}" placeholder="—" aria-label="מלאי ${esc(label || m)}"></label>`;
   }
   TABS.stock = () => {
-    if (!ordersReady()) return `<h2>מלאי</h2><div class="card warn">קודם מחברים את גיליון ההזמנות (במסך <b>הזמנות</b>). המלאי נשמר באותו גיליון.</div>`;
+    if (!ordersReady()) return `<h2>מלאי</h2><div class="card warn">קודם מחברים את ההזמנות (במסך <b>הזמנות</b>). המלאי נשמר באותו גיליון.</div>`;
     if (STK.error) return `<h2>מלאי</h2><div class="card warn">${esc(STK.error)}</div>`;
     if (ORD.ver == null || (ORD.ver >= 6 && !STK.rows)) { loadStock(); return `<h2>מלאי</h2><div class="empty-o">טוען את המלאי…</div>`; }
     if (ORD.ver < 6) return `<h2>מלאי</h2><div class="card warn"><b>כדי להשתמש במלאי צריך לעדכן את הקוד שבגיליון.</b> לוקח 2 דקות:
@@ -1240,19 +1259,22 @@ function stockSet_(p) {
       return renderTab(true);
     }
     if (act === "filter") { ORD.filter = b.dataset.f; return renderTab(true); }
+    if (act === "newsetup") { ORD.newSetup = true; return renderTab(); }
     if (act === "test" || act === "usekey") {
+      const keysBefore = ordKeys();
       const url = (act === "test" ? $("#ordUrl") : $("#ordUrl2")).value.trim();
       if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url)) { toast("הכתובת צריכה להתחיל ב-https://script.google.com"); return; }
-      if (act === "usekey") { const key = $("#ordKey2").value.trim(); if (!key) { toast("צריך להדביק את המפתח"); return; } saveKeys({ ...ordKeys(), key }); }
+      if (act === "usekey") { const key = $("#ordKey2").value.trim(); if (!key) { toast("צריך להדביק את המפתח"); return; } const [k1, k2] = key.split("."); saveKeys(k2 ? { key: k1, pay: k2 } : { key: k1 }); }
       b.disabled = true; b.textContent = "בודק…";
       try {
         await ordCall({ action: "ping" }, false, url);
-        set("settings.ordersUrl", url);
-        ORD.list = null; renderTab(); toast("מחובר ✓");
+        if (C.settings.ordersUrl !== url) set("settings.ordersUrl", url);
+        ORD.badKey = ORD.newSetup = false; ORD.error = STK.error = ""; ORD.ver = null; STK.rows = null; ORD.list = null; renderTab(); toast("מחובר ✓");
         loadOrders();
       } catch (err) {
+        if (act === "usekey") saveKeys(keysBefore);
         b.disabled = false; b.textContent = act === "test" ? "חיבור ובדיקה" : "חיבור";
-        toast(err.message === "key" ? "הקוד בגיליון לא תואם למפתח. העתיקו את הקוד שוב ופרסו מחדש." : "לא הצלחתי להתחבר. בדקו שבחרתם Anyone ושהכתובת מסתיימת ב-exec.");
+        toast(err.message === "key" ? act === "usekey" ? "המפתח לא מתאים לגיליון. העתיקו אותו שוב." : "הקוד בגיליון לא תואם למפתח. העתיקו את הקוד שוב ופרסו מחדש." : "לא הצלחתי להתחבר. בדקו שבחרתם Anyone ושהכתובת מסתיימת ב-exec.");
       }
       return;
     }
