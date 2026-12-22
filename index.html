@@ -45,7 +45,7 @@
   .links{display:flex;gap:28px;font-size:15px;color:var(--ink-2);margin-inline-start:40px;flex:1}
   .links a:hover{color:var(--ink)}
   .links a{white-space:nowrap}
-  @media (max-width:1180px){.links{gap:18px;margin-inline-start:24px;font-size:14.5px}.links a[href="#how"]{display:none}}
+  @media (max-width:1280px){.links{gap:18px;margin-inline-start:24px;font-size:14.5px}.links a[href="#how"],.links a[href="#faq"]{display:none}}
   .cart-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:14.5px;display:flex;align-items:center;gap:9px}
   .cart-btn svg{width:17px;height:17px}
   .cart-count{background:#fff;color:var(--ink);border-radius:999px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;padding:0 6px}
@@ -484,9 +484,8 @@
       <span data-brand></span>
     </a>
     <nav class="links">
-      <a href="#personal">עיצוב אישי</a>
-      <a href="#ready">מגנים מוכנים</a>
-      <a href="#more" id="navMore">אביזרים</a>
+      <a href="#ready">כיסויי טלפון</a>
+      <span id="navCats" style="display:contents"></span>
       <a href="#bundles" id="navBundles">מארזים</a>
       <a href="#how">איך זה עובד</a>
       <a href="#reviews" id="navReviews">ממליצים</a>
@@ -537,16 +536,8 @@
   </div>
 </section>
 
-<!-- ACCESSORIES -->
-<section id="more" style="padding-top:30px;display:none">
-  <div class="wrap">
-    <div class="row-head reveal">
-      <div><h2 id="moreTitle"></h2><p id="moreSub"></p></div>
-      <div class="filters" id="accFilters"></div>
-    </div>
-    <div class="ready-grid" id="accProducts"></div>
-  </div>
-</section>
+<!-- ACCESSORIES: one section per category (watches & straps, earbud covers, screen protectors…) -->
+<div id="catSections"></div>
 
 <!-- BUNDLES -->
 <section id="bundles" style="padding-top:30px;display:none">
@@ -732,8 +723,9 @@
     screen: `<svg viewBox="0 0 64 64"><rect x="18" y="4" width="28" height="56" rx="6"/><path d="M26 9h12"/><path d="M22 44l18-18M24 54l20-20" opacity=".55"/></svg>`,
     box: `<svg viewBox="0 0 64 64"><path d="M8 20l24-12 24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12M32 32v26"/></svg>`
   };
-  const iconOf = p => { const t = (p.category || "") + " " + (p.he || "");
-    return /רצוע/.test(t) ? ICONS.strap : /שעון/.test(t) ? ICONS.watch : /איירפוד|airpod/i.test(t) ? ICONS.airpods : /מסך/.test(t) ? ICONS.screen : ICONS.box; };
+  // the drawing follows the product's name first, then its category
+  const iconOf = p => { const pick = t => /רצוע/.test(t) ? ICONS.strap : /שעון/.test(t) ? ICONS.watch : /איירפוד|אוזני|airpod/i.test(t) ? ICONS.airpods : /מסך/.test(t) ? ICONS.screen : null;
+    return pick(p.he || "") || pick(p.category || "") || ICONS.box; };
   // an accessory's picture: the uploaded image, or a clean drawing by its category
   const accArt = p => p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="acc-ic">${iconOf(p)}</div>`;
   const LENS = `<span class="lens"><i></i><i></i><i></i><i></i></span>`;
@@ -749,7 +741,7 @@
   const bundleList = () => visible().filter(p => isBundle(p) && partsOf(p).length);
   const fromPrice = list => list.length ? Math.min(...list.map(p => Number(p.price))) : 0;
 
-  let filter = "all", accFilter = "all";
+  let filter = "all";
 
   function renderAll() {
     const S = C.settings, H = C.headings || {};
@@ -843,7 +835,7 @@
         ${p.badge ? `<span class="badge ${p.gold ? "gold" : ""}">${esc(p.badge)}</span>` : ""}
         <div class="stage">${art}</div>
         <div class="info">
-          ${catOf(p) && !isBundle(p) ? `<div class="cat-t">${esc(catOf(p))}</div>` : ""}
+          ${catOf(p) && isReady(p) ? `<div class="cat-t">${esc(catOf(p))}</div>` : ""}
           <h3>${p.en ? `<span class="en">${esc(p.en)}</span> · ` : ""}${esc(p.he)}</h3>
           ${sub ? `<div class="contains">${sub}</div>` : ""}
           <div class="bottom">
@@ -856,19 +848,18 @@
         </div>
       </article>`;
   }
+  // every accessory category gets its own section and its own link in the menu
+  const CAT_SUB = { "שעונים ורצועות": "שעונים חכמים ורצועות להחלפה.", "כיסויי אוזניות": "כיסויים לאיירפודס – שומרים על הקופסה מנפילות ושריטות.", "מגני מסך": "מגן מסך לדגם המדויק של הטלפון שלכם." };
+  const catSlug = (k, i) => ({ "שעונים ורצועות": "watches", "כיסויי אוזניות": "earbuds", "מגני מסך": "screen" })[k] || "cat-" + (i + 1);
   function renderAccessories() {
     const I = itemList(), B = bundleList(), H = C.headings || {};
-    const cats = [...new Set(I.map(catOf).filter(Boolean))];
-    if (accFilter !== "all" && !cats.includes(accFilter)) accFilter = "all";
-    $("#more").style.display = I.length ? "" : "none";
-    $("#navMore").style.display = I.length ? "" : "none";
-    $("#moreTitle").textContent = H.moreTitle || "שעונים ואביזרים";
-    $("#moreSub").textContent = H.moreSub || "שעונים חכמים, רצועות, כיסויים לאיירפודס ומגני מסך.";
-    $("#accFilters").style.display = cats.length > 1 ? "" : "none";
-    $("#accFilters").innerHTML = [`<button class="chip ${accFilter === "all" ? "on" : ""}" data-f="all">הכל</button>`,
-      ...cats.map(k => `<button class="chip ${accFilter === k ? "on" : ""}" data-f="${esc(k)}">${esc(k)}</button>`)].join("");
-    $("#accProducts").innerHTML = I.filter(p => accFilter === "all" || catOf(p) === accFilter)
-      .map(p => prodCard(p, accArt(p), esc(p.desc || ""))).join("");
+    const cats = [...new Set(I.map(p => catOf(p) || "אביזרים"))];
+    $("#catSections").innerHTML = cats.map((k, ci) => `<section id="${catSlug(k, ci)}" style="padding-top:30px">
+      <div class="wrap">
+        <div class="row-head reveal in"><div><h2>${esc(k)}</h2>${CAT_SUB[k] ? `<p>${esc(CAT_SUB[k])}</p>` : ""}</div></div>
+        <div class="ready-grid">${I.filter(p => (catOf(p) || "אביזרים") === k).map(p => prodCard(p, accArt(p), esc(p.desc || ""))).join("")}</div>
+      </div></section>`).join("");
+    $("#navCats").innerHTML = cats.map((k, ci) => `<a href="#${catSlug(k, ci)}">${esc(k)}</a>`).join("");
     $("#bundles").style.display = B.length ? "" : "none";
     $("#navBundles").style.display = B.length ? "" : "none";
     $("#bundlesTitle").textContent = H.bundlesTitle || "מארזים משתלמים";
@@ -902,10 +893,6 @@
     }).join("");
   }
 
-  $("#accFilters").addEventListener("click", e => {
-    const c = e.target.closest(".chip"); if (!c) return;
-    accFilter = c.dataset.f; renderAccessories();
-  });
   $("#filters").addEventListener("click", e => {
     const c = e.target.closest(".chip"); if (!c) return;
     filter = c.dataset.f;

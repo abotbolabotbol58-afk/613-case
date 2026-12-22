@@ -893,12 +893,12 @@ function stockSet_(p) {
             <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:4px">${check("תגית בכחול", `products.${i}.gold`)}${check("מוצג באתר", `products.${i}.visible`)}</div></div>`;
       return `
       <h2>אביזרים ומארזים</h2>
-      <div class="hint">שעונים, רצועות, כיסויים לאיירפודס, מגני מסך וכל מוצר אחר שאינו מגן לטלפון. "קטגוריה" יוצרת כפתור סינון באתר. בלי תמונה מופיע ציור לפי הקטגוריה. ⧉ משכפל.</div>
-      <datalist id="accCats">${["שעונים חכמים", "רצועות", "כיסויי איירפודס", "מגני מסך", ...cats].filter((x, j, a) => a.indexOf(x) === j).map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      <div class="hint">שעונים, רצועות, כיסויים לאיירפודס, מגני מסך וכל מוצר אחר שאינו מגן לטלפון. כל קטגוריה מקבלת באתר אזור משלה וכפתור בתפריט העליון (למשל: שעונים ורצועות, כיסויי אוזניות). עיצוב אישי יש רק למגני טלפון. בלי תמונה מופיע ציור לפי הקטגוריה. ⧉ משכפל.</div>
+      <datalist id="accCats">${["שעונים ורצועות", "כיסויי אוזניות", "מגני מסך", ...cats].filter((x, j, a) => a.indexOf(x) === j).map(c => `<option value="${esc(c)}">`).join("")}</datalist>
       ${I.map(([p, i]) => `<div class="card">
           ${head(p, i)}
           <div class="row">${text("שם המוצר", `products.${i}.he`, { ph: "למשל: שעון חכם" })}
-            <div class="field"><label>קטגוריה</label><input type="text" list="accCats" data-path="products.${i}.category" value="${esc(p.category || "")}" placeholder="למשל: רצועות"></div></div>
+            <div class="field"><label>קטגוריה</label><input type="text" list="accCats" data-path="products.${i}.category" value="${esc(p.category || "")}" placeholder="למשל: שעונים ורצועות"></div></div>
           ${text("תיאור קצר (לא חובה)", `products.${i}.desc`)}
           ${common(i)}
           <div class="field" style="margin-top:6px"><label>מה הלקוח בוחר?</label>
