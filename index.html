@@ -1123,7 +1123,7 @@
     if (d.type === "nc-lab-ready") {
       const kept = images[key] || keptDesign[key];
       const pp = (unitByKey(key) || {}).p || byId(String(key).split(":")[0]);
-      fr.contentWindow.postMessage({ type: "nc-lab-init", models: phoneModels().filter(m => canTake(pp, m, 1, key)), model: D(key).model,
+      fr.contentWindow.postMessage({ type: "nc-lab-init", texts: C.texts || {}, models: phoneModels().filter(m => canTake(pp, m, 1, key)), model: D(key).model,
         src: kept ? kept.src : "", state: kept ? kept.state : null }, location.origin);
     }
     if (d.type === "nc-lab-close") closeStudio();

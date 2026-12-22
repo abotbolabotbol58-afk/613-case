@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Michroma&display=swap" rel="stylesheet">
 <script>document.write('<script src="content.js?v=' + Date.now() + '"><' + '/script>')</script>
+<script src="legal-default.js"></script>
 <style>
   :root{--ink:#121214;--ink-2:#3d3d42;--muted:#6c6c72;--cream:#f4f4f1;--line:#e6e6e3;--gold:#2563eb}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -40,7 +41,7 @@
   <nav class="tabs" id="tabs"></nav>
   <article id="doc"></article>
 </main>
-<footer><div class="wrap">© <span id="year"></span> <span id="brand2" dir="ltr"></span>. כל הזכויות שמורות.</div></footer>
+<footer><div class="wrap">© <span id="year"></span> <span id="brand2" dir="ltr"></span>. <span id="rights">כל הזכויות שמורות.</span></div></footer>
 <script>
 {
   const C = window.SITE_CONTENT || { settings: {} };
@@ -53,69 +54,42 @@
   const shipDays = f("shipDays", "זמן משלוח"), shipPrice = f("shipPrice", "מחיר משלוח"), defectDays = f("defectDays", "מספר ימים");
   const contact = `${name}, ${id}${String(B.address || "").trim() ? ", " + esc(B.address) : ""} · טלפון: <span dir="ltr">${phone}</span> · אימייל: <span dir="ltr">${email}</span>`;
 
-  const DOCS = {
-    terms: { t: "תקנון האתר", h: `
-      <h2>1. כללי</h2>
-      <p>האתר ${brand} (להלן: "האתר") מופעל על ידי ${name}, ${id} (להלן: "העסק"). ביצוע הזמנה באתר מהווה הסכמה לתנאי התקנון. התקנון מנוסח בלשון רבים ופונה לכל המינים.</p>
-      <h2>2. המוצרים</h2>
-      <p>באתר נמכרים מגני טלפון בשני סוגים: <b>מגן בעיצוב אישי</b> – מודפס לפי תמונה ו/או טקסט שהלקוח מעלה; ו<b>מגן מוכן</b> – עיצוב מתוך הקולקציה של העסק. התמונות והתצוגות באתר נועדו להמחשה. ייתכנו הבדלים קלים בגוון ובמיקום בין התצוגה במסך לבין המוצר המודפס.</p>
-      <h2>3. הזמנה ותשלום</h2>
-      <p>המחירים באתר הם בשקלים והם המחירים הסופיים לתשלום, ${String(B.shipPrice || "").trim() ? "בתוספת דמי משלוח כמפורט להלן" : "למעט דמי משלוח אם יחולו"}. התשלום מתבצע בעמוד מאובטח של חברת הסליקה; פרטי כרטיס האשראי אינם נשמרים אצל העסק. העסק רשאי לבטל הזמנה במקרה של טעות בולטת במחיר או בתיאור, או אם המוצר אינו זמין, ובמקרה כזה יוחזר כל סכום ששולם.</p>
-      <h2>4. תמונות ותוכן שהלקוח מעלה</h2>
-      <p>בהעלאת תמונה או טקסט הלקוח מצהיר שיש לו את הזכות להשתמש בהם ושאין בהם פגיעה בזכויות של אחרים (זכויות יוצרים, סימני מסחר, פרטיות). האחריות לתוכן היא של הלקוח. העסק רשאי לסרב להדפיס תוכן פוגעני, בלתי חוקי או מפר זכויות, ובמקרה כזה יוחזר התשלום. איכות ההדפסה תלויה באיכות התמונה שהועלתה.</p>
-      <h2>5. משלוחים</h2>
-      <p>זמן אספקה משוער: ${shipDays} ממועד התשלום. דמי משלוח: ${shipPrice}. פרטים נוספים בעמוד <a href="#shipping">משלוחים והחזרות</a>.</p>
-      <h2>6. ביטול עסקה והחזרות</h2>
-      <p>ביטול עסקה ייעשה בהתאם לחוק הגנת הצרכן, התשמ"א–1981, כמפורט בעמוד <a href="#shipping">משלוחים והחזרות</a>. <b>מגן בעיצוב אישי הוא מוצר שמיוצר במיוחד עבור הלקוח, ולכן לא ניתן לבטל את העסקה לאחר שהעיצוב נשלח לייצור</b>, למעט במקרה של פגם.</p>
-      <h2>7. אחריות</h2>
-      <p>המגן נועד להגן על הטלפון משריטות ומפגיעות יומיומיות, אך אינו מבטיח הגנה מלאה מכל נזק. העסק אינו אחראי לנזק שנגרם לטלפון. האחריות של העסק מוגבלת למחיר ששולם עבור המוצר.</p>
-      <h2>8. קניין רוחני</h2>
-      <p>כל הזכויות באתר, בעיצובי הקולקציה, בלוגו ובתכנים שייכים לעסק. אין להעתיק, להפיץ או לעשות בהם שימוש מסחרי ללא אישור בכתב.</p>
-      <h2>9. פרטיות</h2>
-      <p>השימוש במידע האישי מתואר ב<a href="#privacy">מדיניות הפרטיות</a>.</p>
-      <h2>10. שונות</h2>
-      <p>העסק רשאי לעדכן את התקנון מעת לעת; הנוסח המחייב הוא זה שהיה באתר בעת ההזמנה. על התקנון יחולו דיני מדינת ישראל, וסמכות השיפוט נתונה לבתי המשפט המוסמכים בישראל.</p>
-      <h2>11. יצירת קשר</h2>
-      <p>${contact}</p>` },
-    shipping: { t: "משלוחים והחזרות", h: `
-      <h2>משלוחים</h2>
-      <ul><li>זמן אספקה משוער: ${shipDays} ממועד התשלום (כל מגן מודפס במיוחד).</li><li>דמי משלוח: ${shipPrice}.</li><li>המשלוח נשלח לכתובת שנמסרה בהזמנה. חשוב לבדוק שהכתובת והטלפון נכונים.</li></ul>
-      <h2>מגן בעיצוב אישי</h2>
-      <p>מגן בעיצוב אישי מיוצר במיוחד לפי התמונה והדגם שבחרתם. לפי חוק הגנת הצרכן, על טובין שיוצרו במיוחד עבור הצרכן לא חלה זכות ביטול, ולכן <b>אחרי שהעיצוב נשלח לייצור לא ניתן לבטל את ההזמנה</b>. לפני כן אפשר לפנות אלינו לביטול. אנא בדקו בסל את דגם הטלפון ואת מיקום התמונה לפני התשלום.</p>
-      <h2>מגן מוכן</h2>
-      <p>אפשר לבטל רכישה של מגן מוכן בתוך 14 ימים מיום קבלת המוצר, בהודעה אלינו בטלפון או באימייל. יש להחזיר את המגן כשהוא חדש, לא בשימוש ובאריזתו. דמי הביטול לפי החוק: 5% ממחיר העסקה או 100 ₪ – הנמוך מביניהם. עלות המשלוח חזרה על הלקוח, אלא אם המוצר פגום.</p>
-      <h2>מוצר פגום או טעות שלנו</h2>
-      <p>אם המגן הגיע פגום, שבור, או שונה ממה שהוזמן (דגם או עיצוב) – נחליף אותו ללא עלות. יש לפנות אלינו בתוך ${defectDays} ימים מקבלת המשלוח, עם תמונה של המגן.</p>
-      <h2>החזר כספי</h2>
-      <p>החזר כספי, כשמגיע, יבוצע לאמצעי התשלום שבו שולם, בתוך 14 ימים מקבלת הודעת הביטול (ובמגן מוכן – מקבלת המוצר חזרה).</p>
-      <h2>יצירת קשר</h2>
-      <p>${contact}</p>` },
-    privacy: { t: "מדיניות פרטיות", h: `
-      <h2>איזה מידע נאסף</h2>
-      <ul><li>פרטי הזמנה: שם, טלפון, כתובת למשלוח והערות.</li><li>התמונות והטקסטים שמעלים למגן בעיצוב אישי, ודגם הטלפון.</li><li>פרטי התשלום מוזנים בעמוד של חברת הסליקה בלבד, והעסק אינו רואה או שומר את פרטי כרטיס האשראי.</li></ul>
-      <h2>למה המידע משמש</h2>
-      <p>המידע משמש רק לביצוע ההזמנה: הדפסת המגן, משלוח, ויצירת קשר בנוגע להזמנה. התמונות משמשות רק להדפסת המגן שהוזמן.</p>
-      <h2>איפה המידע נשמר</h2>
-      <p>ההזמנות נשמרות בגיליון פרטי של העסק ב-Google, והתמונות בתיקייה פרטית ב-Google Drive של העסק. הסל שלכם (לפני ההזמנה) נשמר רק בדפדפן שלכם.</p>
-      <h2>העברה לצד שלישי</h2>
-      <p>המידע לא נמכר ולא מועבר לאחרים, למעט מה שנדרש לביצוע ההזמנה: חברת הסליקה (לתשלום), חברת המשלוחים (שם, טלפון וכתובת), ובית הדפוס (התמונה בלבד), או אם הדבר נדרש לפי חוק.</p>
-      <h2>הזכויות שלכם</h2>
-      <p>אפשר לבקש לעיין במידע שלכם, לתקן אותו, או למחוק את התמונות אחרי שההזמנה הסתיימה – בפנייה אלינו.</p>
-      <h2>יצירת קשר</h2>
-      <p>${contact}</p>` }
-  };
+  // the wording: the dashboard's edited copy (content.js → legal), or the original (legal-default.js)
+  const L0 = window.LEGAL_DEFAULT || {}, L1 = C.legal || {};
+  const tokens = { brand, name, id, email, phone, address: addr, shipDays, shipPrice, defectDays, contact,
+    shipNote: String(B.shipPrice || "").trim() ? "בתוספת דמי משלוח כמפורט להלן" : "למעט דמי משלוח אם יחולו" };
+  // plain text → safe HTML: **bold**, "- " bullets, [text](#tab or https://…) links, {tokens}
+  function fmt(t) {
+    const inline = x => esc(x)
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/\[([^\]]+)\]\((#[a-z]+|https:\/\/[^\s)]+)\)/g, (m, a, u) => `<a href="${u}"${u[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${a}</a>`)
+      .replace(/\{(\w+)\}/g, (m, k) => k in tokens ? tokens[k] : m);
+    return String(t || "").split(/\n{2,}/).map(block => {
+      const lines = block.split("\n").filter(x => x.trim());
+      if (lines.length && lines.every(x => /^\s*-\s+/.test(x))) return `<ul>${lines.map(x => `<li>${inline(x.replace(/^\s*-\s+/, ""))}</li>`).join("")}</ul>`;
+      return lines.length ? `<p>${lines.map(inline).join("<br>")}</p>` : "";
+    }).join("");
+  }
+  const DOCS = {};
+  ["terms", "shipping", "privacy"].forEach(k => {
+    const d0 = L0[k] || { title: k, sections: [] }, d1 = L1[k] || {};
+    const secs = Array.isArray(d1.sections) ? d1.sections : d0.sections;
+    DOCS[k] = { t: String(d1.title || "").trim() || d0.title, h: secs.map(x => `${String(x.h || "").trim() ? `<h2>${esc(x.h)}</h2>` : ""}${fmt(x.p)}`).join("") };
+  });
+  const updatedLabel = String(L1.updatedLabel || "").trim() || L0.updatedLabel || "עודכן לאחרונה:";
 
   function show() {
     const k = DOCS[location.hash.slice(1)] ? location.hash.slice(1) : "terms", d = DOCS[k];
     document.title = d.t + " | " + (S.brand || "Next Case");
-    document.getElementById("tabs").innerHTML = Object.entries(DOCS).map(([x, v]) => `<a href="#${x}" class="${x === k ? "on" : ""}">${v.t}</a>`).join("");
-    document.getElementById("doc").innerHTML = `<h1>${d.t}</h1><div class="upd">עודכן לאחרונה: ${esc(B.updated || new Date().toLocaleDateString("he-IL"))}</div>${d.h}`;
+    document.getElementById("tabs").innerHTML = Object.entries(DOCS).map(([x, v]) => `<a href="#${x}" class="${x === k ? "on" : ""}">${esc(v.t)}</a>`).join("");
+    document.getElementById("doc").innerHTML = `<h1>${esc(d.t)}</h1><div class="upd">${esc(updatedLabel)} ${esc(B.updated || new Date().toLocaleDateString("he-IL"))}</div>${d.h}`;
     scrollTo(0, 0);
   }
   addEventListener("hashchange", show);
   document.getElementById("brand").textContent = (S.brand || "Next Case").replace(/\s+/g, "");
   document.getElementById("brand2").textContent = S.brand || "Next Case";
   document.getElementById("year").textContent = new Date().getFullYear();
+  if (String((C.texts || {}).foot_rights || "").trim()) document.getElementById("rights").textContent = C.texts.foot_rights;
   show();
 }
 </script>

@@ -40,15 +40,18 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   document.getElementById("brand").textContent = (C.settings.brand || "Next Case").replace(/\s+/g,"");
   if (!failed) { try { localStorage.removeItem("nccart"); localStorage.removeItem("ncdesigns"); localStorage.removeItem("ncpending"); } catch (e) {} }
+  // every text can be changed in the dashboard (כל הטקסטים באתר → עמוד התודה)
+  const T = (k, d) => { const v = (C.texts || {})[k]; return esc(v != null && String(v).trim() !== "" ? String(v) : d); };
+  const num = id ? `<div class="num">${T("thx_num", "מספר הזמנה")} <b>#${esc(id)}</b></div>` : "";
   document.getElementById("card").innerHTML = failed
-    ? `<div class="ok bad">!</div><h1>התשלום לא הושלם</h1>
-       ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
-       <p>לא חויבתם. המוצרים עדיין מחכים לכם בסל, ואפשר לנסות שוב.</p>
-       <a class="btn" href="index.html#cart">חזרה לסל ולתשלום</a><a class="btn light" href="index.html">חזרה לאתר</a>`
-    : `<div class="ok">✓</div><h1>תודה! ההזמנה התקבלה</h1>
-       ${id ? `<div class="num">מספר הזמנה <b>#${esc(id)}</b></div>` : ""}
-       <p>המגן שלכם נכנס להדפסה. נעדכן אתכם כשהוא יוצא למשלוח.</p>
-       <a class="btn light" href="index.html">חזרה לאתר</a>`;
+    ? `<div class="ok bad">!</div><h1>${T("thx_fail_title", "התשלום לא הושלם")}</h1>
+       ${num}
+       <p>${T("thx_fail_text", "לא חויבתם. המוצרים עדיין מחכים לכם בסל, ואפשר לנסות שוב.")}</p>
+       <a class="btn" href="index.html#cart">${T("thx_fail_btn", "חזרה לסל ולתשלום")}</a><a class="btn light" href="index.html">${T("thx_home", "חזרה לאתר")}</a>`
+    : `<div class="ok">✓</div><h1>${T("thx_ok_title", "תודה! ההזמנה התקבלה")}</h1>
+       ${num}
+       <p>${T("thx_ok_text", "ההזמנה שלכם נכנסה לטיפול. נעדכן אתכם כשהיא יוצאת למשלוח.")}</p>
+       <a class="btn light" href="index.html">${T("thx_home", "חזרה לאתר")}</a>`;
   document.title = (failed ? "התשלום לא הושלם" : "תודה על ההזמנה") + " | " + (C.settings.brand || "Next Case");
 }
 </script>
