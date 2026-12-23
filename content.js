@@ -68,17 +68,17 @@ window.SITE_CONTENT = {
     {
       "kind": "ready",
       "desc": "",
-      "category": "מינימליסטי",
+      "category": "",
       "count": 1,
       "oldPrice": 0,
       "color": "#e8edf0",
       "id": "r-checker",
       "en": "",
-      "he": "משבצות כחולות",
+      "he": "מגן phlipp pleln ",
       "price": 39,
       "badge": "חדש",
       "gold": true,
-      "image": "ready-checker.svg",
+      "image": "media/17f81df777252deb.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -86,17 +86,17 @@ window.SITE_CONTENT = {
     {
       "kind": "ready",
       "desc": "",
-      "category": "צבעוני",
+      "category": "",
       "count": 1,
       "oldPrice": 0,
       "color": "#e8edf0",
       "id": "r-waves",
       "en": "",
-      "he": "גלים",
+      "he": "מגן טופאק",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "ready-waves.svg",
+      "image": "media/2d761d4acec77166.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -104,17 +104,17 @@ window.SITE_CONTENT = {
     {
       "kind": "ready",
       "desc": "",
-      "category": "צבעוני",
+      "category": "",
       "count": 1,
       "oldPrice": 0,
       "color": "#e8edf0",
       "id": "r-flowers",
       "en": "",
-      "he": "פרחי אביב",
+      "he": "מגן דובי ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "ready-flowers.svg",
+      "image": "media/db34e9095d266103.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -122,17 +122,17 @@ window.SITE_CONTENT = {
     {
       "kind": "ready",
       "desc": "",
-      "category": "מינימליסטי",
+      "category": "",
       "count": 1,
       "oldPrice": 0,
       "color": "#121214",
       "id": "r-mono",
       "en": "",
-      "he": "מעגלים שחור",
+      "he": "מגן נייק שחור",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "ready-mono.svg",
+      "image": "media/c32ffaa84016235d.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -146,11 +146,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfi9ek",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "לואי ויטון משבצות",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/3788f7c6ad8c3e70.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -164,11 +164,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfi9kw",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק just do it",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/7fcf9d5978ef92ac.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -182,11 +182,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfi9u4",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק ירוק ",
       "price": 69,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/68c4964553547d03.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -200,11 +200,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfi9zp",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן ריק ומורטי",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/264ee02c465c8733.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -218,11 +218,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfia58",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן FENDI ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/e83cd258303d9adf.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -236,11 +236,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfiaav",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן לואי ויטון שחור ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/df81fe61480d7db3.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -254,11 +254,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfiagd",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן JUST DO IT",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/5cfa53c1d0ee2ab7.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -272,11 +272,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfiam1",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק אייר ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/c5c2d534c089bc76.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -290,11 +290,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfias3",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק אייר ג׳ורדן ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/3c1421fd6b34f11e.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -308,11 +308,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfiay0",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן the north face ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/e24cd4674caac3d2.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -390,130 +390,132 @@ window.SITE_CONTENT = {
       "p": 0
     },
     {
-      "en": "",
+      "kind": "item",
       "desc": "",
+      "category": "שעונים ורצועות",
       "count": 1,
       "oldPrice": 0,
       "color": "#111114",
+      "en": "",
       "badge": "",
       "gold": false,
       "image": "",
       "visible": true,
-      "t": 0,
-      "p": 0,
       "id": "i-watch",
-      "kind": "item",
       "he": "שעון חכם",
-      "category": "שעונים ורצועות",
       "price": 199,
       "choiceLabel": "צבע",
       "choices": "",
-      "byPhone": false
+      "byPhone": false,
+      "t": 0,
+      "p": 0
     },
     {
-      "en": "",
+      "kind": "item",
       "desc": "",
+      "category": "שעונים ורצועות",
       "count": 1,
       "oldPrice": 0,
       "color": "#111114",
+      "en": "",
       "badge": "",
       "gold": false,
       "image": "",
       "visible": true,
-      "t": 0,
-      "p": 0,
       "id": "i-strap",
-      "kind": "item",
       "he": "רצועה לשעון חכם",
-      "category": "שעונים ורצועות",
       "price": 30,
       "choiceLabel": "מידה",
       "choices": "קטנה (38–41 מ״מ)\nגדולה (42–49 מ״מ)",
-      "byPhone": false
+      "byPhone": false,
+      "t": 0,
+      "p": 0
     },
     {
-      "en": "",
+      "kind": "item",
       "desc": "",
+      "category": "כיסויי אוזניות",
       "count": 1,
       "oldPrice": 0,
       "color": "#111114",
+      "en": "",
       "badge": "",
       "gold": false,
       "image": "",
       "visible": true,
-      "t": 0,
-      "p": 0,
       "id": "i-airpods",
-      "kind": "item",
       "he": "כיסוי לאיירפודס",
-      "category": "כיסויי אוזניות",
       "price": 35,
       "choiceLabel": "דגם איירפודס",
       "choices": "AirPods 4\nAirPods Pro 3\nAirPods Pro 2\nAirPods 3\nAirPods 2",
-      "byPhone": false
+      "byPhone": false,
+      "t": 0,
+      "p": 0
     },
     {
-      "en": "",
+      "kind": "item",
       "desc": "",
+      "category": "אקססוריז",
       "count": 1,
       "oldPrice": 0,
       "color": "#111114",
+      "en": "",
       "badge": "",
       "gold": false,
       "image": "",
       "visible": true,
-      "t": 0,
-      "p": 0,
       "id": "i-screen",
-      "kind": "item",
       "he": "מגן מסך",
-      "category": "אקססוריז",
       "price": 35,
       "choiceLabel": "דגם הטלפון",
       "choices": "",
-      "byPhone": true
+      "byPhone": true,
+      "t": 0,
+      "p": 0
     },
     {
-      "en": "",
+      "kind": "bundle",
       "desc": "שעון חכם ועוד רצועה להחלפה",
+      "category": "",
       "count": 1,
       "oldPrice": 229,
       "color": "#111114",
+      "en": "",
       "badge": "מארז",
       "gold": false,
       "image": "",
       "visible": true,
-      "t": 0,
-      "p": 0,
       "id": "b-watch",
-      "kind": "bundle",
       "he": "שעון חכם + רצועה נוספת",
       "price": 219,
       "parts": [
         "i-watch",
         "i-strap"
-      ]
+      ],
+      "t": 0,
+      "p": 0
     },
     {
-      "en": "",
+      "kind": "bundle",
       "desc": "המגן עם התמונה שלכם, ומגן מסך לאותו טלפון",
+      "category": "",
       "count": 1,
       "oldPrice": 104,
       "color": "#111114",
+      "en": "",
       "badge": "מארז",
       "gold": false,
       "image": "",
       "visible": true,
-      "t": 0,
-      "p": 0,
       "id": "b-personal",
-      "kind": "bundle",
       "he": "מגן בעיצוב אישי + מגן מסך",
       "price": 95,
       "parts": [
         "personal",
         "i-screen"
-      ]
+      ],
+      "t": 0,
+      "p": 0
     }
   ],
   "steps": [
@@ -587,76 +589,78 @@ window.SITE_CONTENT = {
     "text": "בחרו עכשיו את המגן שלכם – ותראו אותו עוד לפני שמזמינים."
   },
   "templates": [],
+  "texts": {},
+  "categories": [],
   "torahDesigns": [
     {
       "id": "r-checker",
-      "name": "משבצות כחולות",
-      "image": "ready-checker.svg"
+      "name": "מגן phlipp pleln ",
+      "image": "media/17f81df777252deb.jpg"
     },
     {
       "id": "r-waves",
-      "name": "גלים",
-      "image": "ready-waves.svg"
+      "name": "מגן טופאק",
+      "image": "media/2d761d4acec77166.jpg"
     },
     {
       "id": "r-flowers",
-      "name": "פרחי אביב",
-      "image": "ready-flowers.svg"
+      "name": "מגן דובי ",
+      "image": "media/db34e9095d266103.jpg"
     },
     {
       "id": "r-mono",
-      "name": "מעגלים שחור",
-      "image": "ready-mono.svg"
+      "name": "מגן נייק שחור",
+      "image": "media/c32ffaa84016235d.jpg"
     },
     {
       "id": "rmxwfi9ek",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "לואי ויטון משבצות",
+      "image": "media/3788f7c6ad8c3e70.jpg"
     },
     {
       "id": "rmxwfi9kw",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן נייק just do it",
+      "image": "media/7fcf9d5978ef92ac.jpg"
     },
     {
       "id": "rmxwfi9u4",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן נייק ירוק ",
+      "image": "media/68c4964553547d03.jpg"
     },
     {
       "id": "rmxwfi9zp",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן ריק ומורטי",
+      "image": "media/264ee02c465c8733.jpg"
     },
     {
       "id": "rmxwfia58",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן FENDI ",
+      "image": "media/e83cd258303d9adf.jpg"
     },
     {
       "id": "rmxwfiaav",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן לואי ויטון שחור ",
+      "image": "media/df81fe61480d7db3.jpg"
     },
     {
       "id": "rmxwfiagd",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן JUST DO IT",
+      "image": "media/5cfa53c1d0ee2ab7.jpg"
     },
     {
       "id": "rmxwfiam1",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן נייק אייר ",
+      "image": "media/c5c2d534c089bc76.jpg"
     },
     {
       "id": "rmxwfias3",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן נייק אייר ג׳ורדן ",
+      "image": "media/3c1421fd6b34f11e.jpg"
     },
     {
       "id": "rmxwfiay0",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן the north face ",
+      "image": "media/e24cd4674caac3d2.jpg"
     },
     {
       "id": "rmxwfib3j",
