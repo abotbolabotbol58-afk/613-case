@@ -326,11 +326,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfib3j",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן דונאלד דק לואי ויטון ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/f9a410fdd1aa4d82.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -344,11 +344,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfib92",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן פראדה שחור",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/fbe334dfe88ab14a.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -362,11 +362,11 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfibes",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "עיצוב מגן נייק ג׳ורדן לבן ",
       "price": 39,
       "badge": "",
       "gold": false,
-      "image": "",
+      "image": "media/0a5ec95cc5dfbfa3.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -590,7 +590,26 @@ window.SITE_CONTENT = {
   },
   "templates": [],
   "texts": {},
-  "categories": [],
+  "categories": [
+    {
+      "name": "שעונים ורצועות",
+      "nav": "",
+      "title": "",
+      "sub": ""
+    },
+    {
+      "name": "כיסויי אוזניות",
+      "nav": "",
+      "title": "",
+      "sub": ""
+    },
+    {
+      "name": "אקססוריז",
+      "nav": "",
+      "title": "",
+      "sub": ""
+    }
+  ],
   "torahDesigns": [
     {
       "id": "r-checker",
@@ -664,18 +683,18 @@ window.SITE_CONTENT = {
     },
     {
       "id": "rmxwfib3j",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן דונאלד דק לואי ויטון ",
+      "image": "media/f9a410fdd1aa4d82.jpg"
     },
     {
       "id": "rmxwfib92",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "מגן פראדה שחור",
+      "image": "media/fbe334dfe88ab14a.jpg"
     },
     {
       "id": "rmxwfibes",
-      "name": "עיצוב חדש",
-      "image": ""
+      "name": "עיצוב מגן נייק ג׳ורדן לבן ",
+      "image": "media/0a5ec95cc5dfbfa3.jpg"
     },
     {
       "id": "rmxwfibkw",
