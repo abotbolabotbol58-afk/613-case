@@ -1164,6 +1164,27 @@ window.SITE_CONTENT = {
       "visible": true,
       "t": 1,
       "p": 0
+    },
+    {
+      "id": "imy46uf41",
+      "kind": "item",
+      "en": "",
+      "he": "שעון חכם למכשירי אנדרויד",
+      "desc": "",
+      "category": "שעונים ורצועות",
+      "count": 1,
+      "price": 35,
+      "oldPrice": 0,
+      "color": "#111114",
+      "badge": "",
+      "gold": false,
+      "image": "",
+      "visible": true,
+      "choiceLabel": "",
+      "choices": "",
+      "byPhone": false,
+      "t": 0,
+      "p": 0
     }
   ],
   "steps": [
@@ -1253,6 +1274,12 @@ window.SITE_CONTENT = {
     },
     {
       "name": "אקססוריז",
+      "nav": "",
+      "title": "",
+      "sub": ""
+    },
+    {
+      "name": "אביזרים",
       "nav": "",
       "title": "",
       "sub": ""
