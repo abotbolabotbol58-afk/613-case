@@ -1156,7 +1156,7 @@ window.SITE_CONTENT = {
       "en": "",
       "he": "איירפודס",
       "desc": "",
-      "category": "כיסויי אוזניות",
+      "category": "אוזניות ואביזרים",
       "count": 1,
       "price": 139,
       "oldPrice": 0,
