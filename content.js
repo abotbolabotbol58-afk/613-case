@@ -183,7 +183,7 @@ window.SITE_CONTENT = {
       "id": "rmxwfi9u4",
       "en": "",
       "he": "מגן נייק ירוק ",
-      "price": 69,
+      "price": 39,
       "badge": "",
       "gold": false,
       "image": "media/68c4964553547d03.jpg",
@@ -416,7 +416,7 @@ window.SITE_CONTENT = {
     {
       "kind": "item",
       "desc": "",
-      "category": "כיסויי אוזניות",
+      "category": "אוזניות ואביזרים",
       "count": 1,
       "oldPrice": 0,
       "color": "#111114",
@@ -1137,7 +1137,28 @@ window.SITE_CONTENT = {
       "desc": "",
       "category": "שעונים ורצועות",
       "count": 1,
-      "price": 35,
+      "price": 199,
+      "oldPrice": 0,
+      "color": "#111114",
+      "badge": "",
+      "gold": false,
+      "image": "",
+      "visible": true,
+      "choiceLabel": "",
+      "choices": "",
+      "byPhone": false,
+      "t": 0,
+      "p": 0
+    },
+    {
+      "id": "imy49srhx",
+      "kind": "item",
+      "en": "",
+      "he": "איירפודס",
+      "desc": "",
+      "category": "כיסויי אוזניות",
+      "count": 1,
+      "price": 139,
       "oldPrice": 0,
       "color": "#111114",
       "badge": "",
@@ -1231,7 +1252,7 @@ window.SITE_CONTENT = {
       "sub": ""
     },
     {
-      "name": "כיסויי אוזניות",
+      "name": "אוזניות ואביזרים",
       "nav": "",
       "title": "",
       "sub": ""
@@ -1244,6 +1265,12 @@ window.SITE_CONTENT = {
     },
     {
       "name": "אביזרים",
+      "nav": "",
+      "title": "",
+      "sub": ""
+    },
+    {
+      "name": "כיסויי אוזניות",
       "nav": "",
       "title": "",
       "sub": ""
