@@ -362,7 +362,7 @@ window.SITE_CONTENT = {
       "color": "#e8edf0",
       "id": "rmxwfibkw",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן בלאנסיאגה ",
       "price": 39,
       "badge": "",
       "gold": false,
@@ -503,7 +503,7 @@ window.SITE_CONTENT = {
       "id": "rmy46d9xs",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן אייר גורדן אדום",
       "desc": "",
       "category": "",
       "count": 1,
@@ -521,7 +521,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dafp",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק אייר צהוב שחור",
       "desc": "",
       "category": "",
       "count": 1,
@@ -539,7 +539,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dalh",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן אפל תכלת ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -557,7 +557,7 @@ window.SITE_CONTENT = {
       "id": "rmy46darq",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק שקוף",
       "desc": "",
       "category": "",
       "count": 1,
@@ -575,7 +575,7 @@ window.SITE_CONTENT = {
       "id": "rmy46daxi",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן לואי ויטון ונייק ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -593,7 +593,7 @@ window.SITE_CONTENT = {
       "id": "rmy46db36",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן THE NORTH FACE צהוב",
       "desc": "",
       "category": "",
       "count": 1,
@@ -611,7 +611,7 @@ window.SITE_CONTENT = {
       "id": "rmy46db8z",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן KENZO",
       "desc": "",
       "category": "",
       "count": 1,
@@ -629,7 +629,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dbem",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן חתול",
       "desc": "",
       "category": "",
       "count": 1,
@@ -647,7 +647,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dbki",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן KAREL שחור",
       "desc": "",
       "category": "",
       "count": 1,
@@ -665,7 +665,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dbqn",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן THE NORTH FACE שחור",
       "desc": "",
       "category": "",
       "count": 1,
@@ -683,7 +683,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dbwk",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן JUST DO IT תכלת",
       "desc": "",
       "category": "",
       "count": 1,
@@ -701,7 +701,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dc3c",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק אייר שחור לבן",
       "desc": "",
       "category": "",
       "count": 1,
@@ -719,7 +719,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dc9e",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן SUPRNO",
       "desc": "",
       "category": "",
       "count": 1,
@@ -737,7 +737,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dcfk",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן שקוף",
       "desc": "",
       "category": "",
       "count": 1,
@@ -755,7 +755,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dcmt",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן TOMI כחול",
       "desc": "",
       "category": "",
       "count": 1,
@@ -773,7 +773,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dcsb",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן off wite",
       "desc": "",
       "category": "",
       "count": 1,
@@ -791,7 +791,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dcz6",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן אפל ורוד ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -809,7 +809,7 @@ window.SITE_CONTENT = {
       "id": "rmy46dd5n",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן off weite צהוב שחור",
       "desc": "",
       "category": "",
       "count": 1,
@@ -827,7 +827,7 @@ window.SITE_CONTENT = {
       "id": "rmy46ddcl",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן PHLIPP PLEN",
       "desc": "",
       "category": "",
       "count": 1,
@@ -845,7 +845,7 @@ window.SITE_CONTENT = {
       "id": "rmy46ddjr",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק אייר אדום",
       "desc": "",
       "category": "",
       "count": 1,
@@ -863,7 +863,7 @@ window.SITE_CONTENT = {
       "id": "rmy46ddqp",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן THE NORTH FACE ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -881,7 +881,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jlj4",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן לואי ויטון משבצות",
       "desc": "",
       "category": "",
       "count": 1,
@@ -899,7 +899,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jlwo",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק דיור ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -914,28 +914,10 @@ window.SITE_CONTENT = {
       "p": 0
     },
     {
-      "id": "rmy46jm32",
-      "kind": "ready",
-      "en": "",
-      "he": "עיצוב חדש",
-      "desc": "",
-      "category": "",
-      "count": 1,
-      "price": 39,
-      "oldPrice": 0,
-      "color": "#e8edf0",
-      "badge": "",
-      "gold": false,
-      "image": "",
-      "visible": true,
-      "t": 1,
-      "p": 0
-    },
-    {
       "id": "rmy46jm8m",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק JUST DO IT ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -950,28 +932,10 @@ window.SITE_CONTENT = {
       "p": 0
     },
     {
-      "id": "rmy46jmet",
-      "kind": "ready",
-      "en": "",
-      "he": "עיצוב חדש",
-      "desc": "",
-      "category": "",
-      "count": 1,
-      "price": 39,
-      "oldPrice": 0,
-      "color": "#e8edf0",
-      "badge": "",
-      "gold": false,
-      "image": "media/3de45e4621579772.jpg",
-      "visible": true,
-      "t": 1,
-      "p": 0
-    },
-    {
       "id": "rmy46jmku",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן נייק כתום ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -989,7 +953,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jmrv",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן PAUL SHARK",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1007,7 +971,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jmxa",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן DIOR",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1025,7 +989,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jn41",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן DSQUARED2 ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1043,7 +1007,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jna2",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן דובי שחור",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1061,7 +1025,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jnge",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן לואי ויטון ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1079,7 +1043,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jnmx",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן דובי אדום",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1097,7 +1061,7 @@ window.SITE_CONTENT = {
       "id": "rmy46jntg",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן OFF WEITE ורוד ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1115,7 +1079,7 @@ window.SITE_CONTENT = {
       "id": "rmy46n8hh",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן CHANEL",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1133,7 +1097,7 @@ window.SITE_CONTENT = {
       "id": "rmy46n8x1",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן WOOD ",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1151,7 +1115,7 @@ window.SITE_CONTENT = {
       "id": "rmy46n9ar",
       "kind": "ready",
       "en": "",
-      "he": "עיצוב חדש",
+      "he": "מגן DIOR שחור לבן",
       "desc": "",
       "category": "",
       "count": 1,
@@ -1368,192 +1332,182 @@ window.SITE_CONTENT = {
     },
     {
       "id": "rmxwfibkw",
-      "name": "עיצוב חדש",
+      "name": "מגן בלאנסיאגה ",
       "image": "media/36584eb528b5a2a7.jpg"
     },
     {
       "id": "rmy46d9xs",
-      "name": "עיצוב חדש",
+      "name": "מגן אייר גורדן אדום",
       "image": "media/b09b576b0fc04536.jpg"
     },
     {
       "id": "rmy46dafp",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק אייר צהוב שחור",
       "image": "media/2992c09ed729ac79.jpg"
     },
     {
       "id": "rmy46dalh",
-      "name": "עיצוב חדש",
+      "name": "מגן אפל תכלת ",
       "image": "media/8fdeba9c8eeab99f.jpg"
     },
     {
       "id": "rmy46darq",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק שקוף",
       "image": "media/f75a9f48ca70efda.jpg"
     },
     {
       "id": "rmy46daxi",
-      "name": "עיצוב חדש",
+      "name": "מגן לואי ויטון ונייק ",
       "image": "media/be46fc74797329fc.jpg"
     },
     {
       "id": "rmy46db36",
-      "name": "עיצוב חדש",
+      "name": "מגן THE NORTH FACE צהוב",
       "image": "media/0d83058969e625b3.jpg"
     },
     {
       "id": "rmy46db8z",
-      "name": "עיצוב חדש",
+      "name": "מגן KENZO",
       "image": "media/7a9efd25d4088f60.jpg"
     },
     {
       "id": "rmy46dbem",
-      "name": "עיצוב חדש",
+      "name": "מגן חתול",
       "image": "media/2e6e87c5b8e82a1b.jpg"
     },
     {
       "id": "rmy46dbki",
-      "name": "עיצוב חדש",
+      "name": "מגן KAREL שחור",
       "image": "media/bc8713eea911b72a.jpg"
     },
     {
       "id": "rmy46dbqn",
-      "name": "עיצוב חדש",
+      "name": "מגן THE NORTH FACE שחור",
       "image": "media/4809cdbfead27852.jpg"
     },
     {
       "id": "rmy46dbwk",
-      "name": "עיצוב חדש",
+      "name": "מגן JUST DO IT תכלת",
       "image": "media/56282a68398a80e5.jpg"
     },
     {
       "id": "rmy46dc3c",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק אייר שחור לבן",
       "image": "media/9211b4ec501a143e.jpg"
     },
     {
       "id": "rmy46dc9e",
-      "name": "עיצוב חדש",
+      "name": "מגן SUPRNO",
       "image": "media/a213ee005713199f.jpg"
     },
     {
       "id": "rmy46dcfk",
-      "name": "עיצוב חדש",
+      "name": "מגן שקוף",
       "image": "media/2d888cd803f5ed17.jpg"
     },
     {
       "id": "rmy46dcmt",
-      "name": "עיצוב חדש",
+      "name": "מגן TOMI כחול",
       "image": "media/2b324a2c7000a507.jpg"
     },
     {
       "id": "rmy46dcsb",
-      "name": "עיצוב חדש",
+      "name": "מגן off wite",
       "image": "media/ae01f8381c2fd312.jpg"
     },
     {
       "id": "rmy46dcz6",
-      "name": "עיצוב חדש",
+      "name": "מגן אפל ורוד ",
       "image": "media/48342d51b0629574.jpg"
     },
     {
       "id": "rmy46dd5n",
-      "name": "עיצוב חדש",
+      "name": "מגן off weite צהוב שחור",
       "image": "media/de162a40bfc5c248.jpg"
     },
     {
       "id": "rmy46ddcl",
-      "name": "עיצוב חדש",
+      "name": "מגן PHLIPP PLEN",
       "image": "media/920131f3155b546f.jpg"
     },
     {
       "id": "rmy46ddjr",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק אייר אדום",
       "image": "media/ddc6ce8869cb55ca.jpg"
     },
     {
       "id": "rmy46ddqp",
-      "name": "עיצוב חדש",
+      "name": "מגן THE NORTH FACE ",
       "image": "media/ff77a216876b0786.jpg"
     },
     {
       "id": "rmy46jlj4",
-      "name": "עיצוב חדש",
+      "name": "מגן לואי ויטון משבצות",
       "image": "media/c86d76cf62c89565.jpg"
     },
     {
       "id": "rmy46jlwo",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק דיור ",
       "image": "media/5f5c9c3fadbecafc.jpg"
     },
     {
-      "id": "rmy46jm32",
-      "name": "עיצוב חדש",
-      "image": ""
-    },
-    {
       "id": "rmy46jm8m",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק JUST DO IT ",
       "image": "media/a7d16dd16bed7941.jpg"
     },
     {
-      "id": "rmy46jmet",
-      "name": "עיצוב חדש",
-      "image": "media/3de45e4621579772.jpg"
-    },
-    {
       "id": "rmy46jmku",
-      "name": "עיצוב חדש",
+      "name": "מגן נייק כתום ",
       "image": "media/c1238770b5b52c67.jpg"
     },
     {
       "id": "rmy46jmrv",
-      "name": "עיצוב חדש",
+      "name": "מגן PAUL SHARK",
       "image": "media/9615fecb97e12a03.jpg"
     },
     {
       "id": "rmy46jmxa",
-      "name": "עיצוב חדש",
+      "name": "מגן DIOR",
       "image": "media/9bbb82146c63f9fb.jpg"
     },
     {
       "id": "rmy46jn41",
-      "name": "עיצוב חדש",
+      "name": "מגן DSQUARED2 ",
       "image": "media/23d2eefd679b4ddb.jpg"
     },
     {
       "id": "rmy46jna2",
-      "name": "עיצוב חדש",
+      "name": "מגן דובי שחור",
       "image": "media/fe9bc5982ed23602.jpg"
     },
     {
       "id": "rmy46jnge",
-      "name": "עיצוב חדש",
+      "name": "מגן לואי ויטון ",
       "image": "media/714c0b729b29302d.jpg"
     },
     {
       "id": "rmy46jnmx",
-      "name": "עיצוב חדש",
+      "name": "מגן דובי אדום",
       "image": "media/f6ec8e24b12484fc.jpg"
     },
     {
       "id": "rmy46jntg",
-      "name": "עיצוב חדש",
+      "name": "מגן OFF WEITE ורוד ",
       "image": "media/157cd40842256878.jpg"
     },
     {
       "id": "rmy46n8hh",
-      "name": "עיצוב חדש",
+      "name": "מגן CHANEL",
       "image": "media/00a7267a44de18c6.jpg"
     },
     {
       "id": "rmy46n8x1",
-      "name": "עיצוב חדש",
+      "name": "מגן WOOD ",
       "image": "media/e245790f29ceeeae.jpg"
     },
     {
       "id": "rmy46n9ar",
-      "name": "עיצוב חדש",
+      "name": "מגן DIOR שחור לבן",
       "image": "media/8fbacd919666f581.jpg"
     }
   ]
