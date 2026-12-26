@@ -118,6 +118,8 @@
   .pc .shot img{width:100%;height:100%;object-fit:cover;display:block}
   .pc .lens{top:7%;left:9%;width:30%;border-radius:26%;padding:9%;gap:9%}
   .pc .lens i{box-shadow:none}
+  .pc.photo{background:none;padding:0;border-radius:14px}
+  .pc.photo .shot{border-radius:14px;background:var(--cream)}
 
   /* sections */
   section{padding:90px 0}
@@ -740,6 +742,8 @@
   const colOf = p => /^#[\da-f]{6}$/i.test((p || {}).color || "") ? p.color : "#121214";
   // a case with a picture printed on it; personal cases show a sample photo (or the dashboard's sample image)
   const pcase = (p, cls = "", sample = 0) => {
+    // a ready case with its own picture: just the picture, no phone frame or camera drawn over it
+    if (isReady(p) && p.image) return `<div class="pc photo ${cls}"><div class="shot"><img src="${esc(p.image)}" alt="" loading="lazy"></div></div>`;
     const src = isReady(p) ? p.image : (C.settings.heroImage || "");
     const inner = src ? `<img src="${esc(src)}" alt="">` : `<span class="art a0">${sample ? `<span class="nm">NOA</span>` : ""}</span>`;
     return `<div class="pc ${cls}" style="--mb:${colOf(p)}"><div class="shot">${inner}</div>${LENS}</div>`; };
@@ -893,7 +897,7 @@
       const save = saving(p);
       return `<article class="prod">
         ${p.badge ? `<span class="badge ${p.gold ? "gold" : ""}">${esc(p.badge)}</span>` : ""}
-        <div class="stage">${pcase(p)}</div>
+        <div class="stage">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.he || "")}" loading="lazy">` : pcase(p)}</div>
         <div class="info">
           ${catOf(p) ? `<div class="cat-t">${esc(catOf(p))}</div>` : ""}
           <h3>${p.en ? `<span class="en">${esc(p.en)}</span> · ` : ""}${esc(p.he)}</h3>
