@@ -866,42 +866,6 @@ window.SITE_CONTENT = {
       "count": 1,
       "oldPrice": 0,
       "color": "#e8edf0",
-      "id": "rmy46ddqp",
-      "en": "",
-      "he": "מגן THE NORTH FACE ",
-      "price": 39,
-      "badge": "",
-      "gold": false,
-      "image": "media/ff77a216876b0786.jpg",
-      "visible": true,
-      "t": 1,
-      "p": 0
-    },
-    {
-      "kind": "ready",
-      "desc": "",
-      "category": "",
-      "count": 1,
-      "oldPrice": 0,
-      "color": "#e8edf0",
-      "id": "rmy46jlj4",
-      "en": "",
-      "he": "מגן לואי ויטון משבצות",
-      "price": 39,
-      "badge": "",
-      "gold": false,
-      "image": "media/c86d76cf62c89565.jpg",
-      "visible": true,
-      "t": 1,
-      "p": 0
-    },
-    {
-      "kind": "ready",
-      "desc": "",
-      "category": "",
-      "count": 1,
-      "oldPrice": 0,
-      "color": "#e8edf0",
       "id": "rmy46jlwo",
       "en": "",
       "he": "מגן נייק דיור ",
@@ -909,24 +873,6 @@ window.SITE_CONTENT = {
       "badge": "",
       "gold": false,
       "image": "media/5f5c9c3fadbecafc.jpg",
-      "visible": true,
-      "t": 1,
-      "p": 0
-    },
-    {
-      "kind": "ready",
-      "desc": "",
-      "category": "",
-      "count": 1,
-      "oldPrice": 0,
-      "color": "#e8edf0",
-      "id": "rmy46jm8m",
-      "en": "",
-      "he": "מגן נייק JUST DO IT ",
-      "price": 39,
-      "badge": "",
-      "gold": false,
-      "image": "media/a7d16dd16bed7941.jpg",
       "visible": true,
       "t": 1,
       "p": 0
@@ -1463,24 +1409,9 @@ window.SITE_CONTENT = {
       "image": "media/ddc6ce8869cb55ca.jpg"
     },
     {
-      "id": "rmy46ddqp",
-      "name": "מגן THE NORTH FACE ",
-      "image": "media/ff77a216876b0786.jpg"
-    },
-    {
-      "id": "rmy46jlj4",
-      "name": "מגן לואי ויטון משבצות",
-      "image": "media/c86d76cf62c89565.jpg"
-    },
-    {
       "id": "rmy46jlwo",
       "name": "מגן נייק דיור ",
       "image": "media/5f5c9c3fadbecafc.jpg"
-    },
-    {
-      "id": "rmy46jm8m",
-      "name": "מגן נייק JUST DO IT ",
-      "image": "media/a7d16dd16bed7941.jpg"
     },
     {
       "id": "rmy46jmku",
