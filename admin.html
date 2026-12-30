@@ -1365,6 +1365,9 @@ function stockSet_(p) {
     return `<div class="ord-head"><h2>מלאי</h2><button class="sbtn" data-o="stkreload">↻ רענון</button></div>
       <div class="hint">כותבים כמה מגנים יש לכם. <b>משאירים ריק</b> = לא עוקבים (תמיד אפשר להזמין). <b>0</b> = אזל: באתר הדגם יופיע כ"אזל מהמלאי" ואי אפשר יהיה להזמין אותו.
         כשהזמנה משולמת, המלאי יורד לבד. אם מבטלים הזמנה ששולמה או מחזירים כסף, המלאי חוזר.</div>
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="font-size:14px">כל שדה <b>ריק</b> יקבל <b>0</b> (אזל). שדות שכתוב בהם מספר לא משתנים. אחר כך לוחצים <b>שמירת המלאי</b>.</div>
+        <button class="sbtn dark" data-o="stkzero">כל הריקים ← 0</button></div>
       <div class="card">
         <div class="card-head"><b>עיצוב אישי – מגנים ריקים לפי דגם טלפון</b></div>
         <div class="note" style="margin-bottom:10px">כל מגן בעיצוב אישי לוקח מגן ריק אחד של הדגם שהלקוח בחר.</div>
@@ -1463,12 +1466,44 @@ function stockSet_(p) {
     if (act === "refresh") { ORD.list = null; return loadOrders(); }
     if (act === "stkreload") { if (Object.keys(STK.edits).length && !(await ask("יש שינויים במלאי שלא נשמרו. לטעון מחדש בלי לשמור אותם?", "טעינה מחדש"))) return; STK.edits = {}; STK.rows = null; if (ORD.ver < 6) ORD.ver = null; renderTab(true); return; }
     if (act === "stkundo") { STK.edits = {}; return renderTab(true); }
+    // every empty stock field becomes 0; fields with a number are never touched.
+    // Stock is the lower of a product's general field and its model field, so a 0 in one of them closes the other:
+    // a product with a general number keeps its models empty, and one with model numbers keeps its general field empty.
+    if (act === "stkzero") {
+      const models = String(C.settings.phoneModels || "").split("\n").map(x => x.trim()).filter(Boolean);
+      const empty = (p, m) => String(stkVal(p, m)).trim() === "";
+      const plan = [];
+      models.forEach(m => plan.push([BLANK, m]));
+      (C.products || []).forEach(p => {
+        if (p.kind !== "ready" && p.kind !== "item") return;
+        const ch = p.kind === "ready" || p.byPhone ? models : String(p.choices || "").split("\n").map(x => x.trim()).filter(Boolean);
+        // a number in the general field covers all the models; a number in some model leaves the general field to them
+        if (!empty(p.id, GENERAL)) return;
+        const anyNumber = ch.some(m => !empty(p.id, m));
+        ch.forEach(m => plan.push([p.id, m]));
+        if (!anyNumber) plan.push([p.id, GENERAL]);
+      });
+      let n = 0;
+      plan.forEach(([p, m]) => { if (empty(p, m)) { STK.edits[p + "|" + m] = "0"; n++; } });
+      renderTab(true);
+      toast(n ? `${n} שדות ריקים סומנו 0 – עכשיו לוחצים "שמירת המלאי"` : "אין שדות ריקים");
+      return;
+    }
     if (act === "stksave") {
       const changes = Object.entries(STK.edits).map(([k, q]) => { const [pp, mm] = k.split("|"); return { p: pp, m: mm, q }; });
       if (!changes.length) return;
       b.disabled = true; b.textContent = "שומר…";
-      try { STK.rows = (await ordCall({ action: "stockSet", changes }, true)).rows || []; STK.edits = {}; toast("המלאי נשמר ✓"); }
-      catch (err) { toast("המלאי לא נשמר – נסו שוב"); }
+      // the sheet takes up to 2000 changes a call, so big updates go in parts; a part that fails stays in the edits to try again
+      try {
+        for (let i = 0; i < changes.length; i += 1000) {
+          const part = changes.slice(i, i + 1000);
+          if (changes.length > 1000) b.textContent = `שומר… ${Math.min(i + 1000, changes.length)}/${changes.length}`;
+          STK.rows = (await ordCall({ action: "stockSet", changes: part }, true)).rows || [];
+          part.forEach(c => delete STK.edits[c.p + "|" + c.m]);
+        }
+        toast("המלאי נשמר ✓");
+      }
+      catch (err) { toast(Object.keys(STK.edits).length < changes.length ? "חלק מהמלאי נשמר – לחצו שוב שמירה כדי לשמור את השאר" : "המלאי לא נשמר – נסו שוב"); }
       return renderTab(true);
     }
     if (act === "filter") { ORD.filter = b.dataset.f; return renderTab(true); }
